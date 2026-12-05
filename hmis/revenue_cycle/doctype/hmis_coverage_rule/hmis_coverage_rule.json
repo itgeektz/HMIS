@@ -1,0 +1,130 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "applies_to_type",
+  "applies_to",
+  "excluded",
+  "override_coverage",
+  "coverage_pct",
+  "copay_pct",
+  "copay_amount",
+  "cb_1",
+  "max_qty_per_visit",
+  "frequency_days",
+  "max_claims_per_year",
+  "preauth_required",
+  "min_age",
+  "max_age",
+  "gender",
+  "required_icd11_prefixes"
+ ],
+ "fields": [
+  {
+   "fieldname": "applies_to_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Applies To Type",
+   "options": "Item\nItem Group\nOrder Type",
+   "reqd": 1
+  },
+  {
+   "description": "Item code, Item Group name, or Drug/Lab/Radiology/Procedure/Therapy/Consultation",
+   "fieldname": "applies_to",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Applies To",
+   "reqd": 1
+  },
+  {
+   "fieldname": "excluded",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Excluded"
+  },
+  {
+   "description": "Use the coverage % below instead of the plan default",
+   "fieldname": "override_coverage",
+   "fieldtype": "Check",
+   "label": "Override Coverage"
+  },
+  {
+   "fieldname": "coverage_pct",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Coverage %"
+  },
+  {
+   "fieldname": "copay_pct",
+   "fieldtype": "Percent",
+   "label": "Co-pay %"
+  },
+  {
+   "fieldname": "copay_amount",
+   "fieldtype": "Currency",
+   "label": "Co-pay Amount (per line)"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "max_qty_per_visit",
+   "fieldtype": "Float",
+   "label": "Max Qty Per Visit"
+  },
+  {
+   "fieldname": "frequency_days",
+   "fieldtype": "Int",
+   "label": "Once every N days"
+  },
+  {
+   "fieldname": "max_claims_per_year",
+   "fieldtype": "Int",
+   "label": "Max Claims Per Year"
+  },
+  {
+   "fieldname": "preauth_required",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Pre-authorisation Required"
+  },
+  {
+   "fieldname": "min_age",
+   "fieldtype": "Float",
+   "label": "Min Age"
+  },
+  {
+   "fieldname": "max_age",
+   "fieldtype": "Float",
+   "label": "Max Age"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Gender",
+   "options": "\nMale\nFemale"
+  },
+  {
+   "description": "Comma separated, e.g. 5A1 for diabetes",
+   "fieldname": "required_icd11_prefixes",
+   "fieldtype": "Small Text",
+   "label": "Required ICD-11 Prefixes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Revenue Cycle",
+ "name": "HMIS Coverage Rule",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -1,0 +1,151 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Engine unit tests (py${{ matrix.python }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - run: pip install pytest
+      - run: python -m pytest
+
+  integration:
+    name: Frappe ${{ matrix.frappe }}
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - frappe: v14
+            frappe_branch: version-14
+            erpnext_branch: version-14
+            healthcare_repo: earthians/marley
+            healthcare_branch: version-14
+            python: "3.10"
+            node: "18"
+            mariadb: "10.6"
+            experimental: false
+          - frappe: v15
+            frappe_branch: version-15
+            erpnext_branch: version-15
+            healthcare_repo: earthians/marley
+            healthcare_branch: version-15
+            python: "3.11"
+            node: "20"
+            mariadb: "10.6"
+            experimental: false
+          - frappe: v16
+            frappe_branch: version-16
+            erpnext_branch: version-16
+            healthcare_repo: earthians/marley
+            healthcare_branch: version-16
+            python: "3.14"
+            node: "24"
+            mariadb: "11.8"
+            experimental: false
+          - frappe: v17-develop
+            frappe_branch: develop
+            erpnext_branch: develop
+            healthcare_repo: earthians/marley
+            healthcare_branch: develop
+            python: "3.14"
+            node: "24"
+            mariadb: "11.8"
+            experimental: true
+
+    services:
+      mariadb:
+        image: mariadb:${{ matrix.mariadb }}
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=2s --health-retries=20
+      redis-cache:
+        image: redis:alpine
+        ports: ["13000:6379"]
+      redis-queue:
+        image: redis:alpine
+        ports: ["11000:6379"]
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: hmis
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: System dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libmariadb-dev mariadb-client pkg-config wkhtmltopdf
+          npm install -g yarn
+          pip install frappe-bench
+
+      - name: MariaDB charset
+        run: |
+          mysql --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
+          mysql --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+
+      - name: Bench init
+        working-directory: /home/runner
+        run: |
+          bench init --skip-redis-config-generation --skip-assets --frappe-branch ${{ matrix.frappe_branch }} --python "$(which python)" frappe-bench
+          cd frappe-bench
+          bench set-config -g db_host 127.0.0.1
+          bench set-config -g redis_cache redis://127.0.0.1:13000
+          bench set-config -g redis_queue redis://127.0.0.1:11000
+          bench set-config -g redis_socketio redis://127.0.0.1:13000
+          sed -i '/redis/d' Procfile || true
+
+      - name: Get apps
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench get-app --skip-assets --branch ${{ matrix.erpnext_branch }} erpnext https://github.com/frappe/erpnext
+          bench get-app --skip-assets --branch ${{ matrix.healthcare_branch }} healthcare https://github.com/${{ matrix.healthcare_repo }}
+          bench get-app --skip-assets hmis $GITHUB_WORKSPACE/hmis
+
+      - name: Create site
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench new-site test_site --db-root-password root --admin-password admin --db-host 127.0.0.1 \
+            || bench new-site test_site --mariadb-root-password root --admin-password admin
+          bench --site test_site set-config allow_tests true
+          bench --site test_site install-app erpnext
+          bench --site test_site install-app healthcare
+          bench --site test_site install-app hmis
+
+      - name: Run HMIS integration tests
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test_site run-tests --app hmis
+
+      - name: Migrate is idempotent
+        working-directory: /home/runner/frappe-bench
+        run: bench --site test_site migrate

@@ -1,0 +1,66 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "icd11_code",
+  "diagnosis_title",
+  "diagnosis_type",
+  "is_primary",
+  "chapter",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "icd11_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "ICD-11 Code",
+   "reqd": 1
+  },
+  {
+   "fieldname": "diagnosis_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Diagnosis Title"
+  },
+  {
+   "default": "Provisional",
+   "fieldname": "diagnosis_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Diagnosis Type",
+   "options": "Provisional\nFinal\nDifferential"
+  },
+  {
+   "fieldname": "is_primary",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Is Primary"
+  },
+  {
+   "fieldname": "chapter",
+   "fieldtype": "Data",
+   "label": "Chapter",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Clinical",
+ "name": "HMIS Encounter Diagnosis",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

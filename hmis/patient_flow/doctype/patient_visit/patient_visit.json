@@ -1,0 +1,325 @@
+{
+ "actions": [],
+ "autoname": "format:VIS-{YYYY}-{######}",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "patient",
+  "patient_name",
+  "company",
+  "visit_date",
+  "cb_1",
+  "status",
+  "visit_type",
+  "restricted",
+  "sb_consultation",
+  "practitioner",
+  "medical_department",
+  "cb_2",
+  "service_point",
+  "queue_token",
+  "appointment",
+  "sb_payer",
+  "payer_type",
+  "patient_policy",
+  "payer_plan",
+  "cb_3",
+  "preauth_number",
+  "payer_invoice",
+  "patient_invoice",
+  "sb_clinical",
+  "vital_signs",
+  "news2_score",
+  "news2_risk",
+  "cb_4",
+  "encounter",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.patient_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Patient Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "visit_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Visit Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Registered",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Booked\nRegistered\nAwaiting Vitals\nReady for Consultation\nIn Consultation\nOrders Pending\nCompleted\nCancelled"
+  },
+  {
+   "default": "OPD",
+   "fieldname": "visit_type",
+   "fieldtype": "Select",
+   "label": "Visit Type",
+   "options": "OPD\nEmergency\nFollow-up\nTelemedicine\nDay Care"
+  },
+  {
+   "description": "Set automatically for restricted patients / sensitive diagnoses",
+   "fieldname": "restricted",
+   "fieldtype": "Check",
+   "label": "Restricted",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_consultation",
+   "fieldtype": "Section Break",
+   "label": "Consultation"
+  },
+  {
+   "fieldname": "practitioner",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "medical_department",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Medical Department",
+   "options": "Medical Department"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "service_point",
+   "fieldtype": "Link",
+   "label": "Service Point",
+   "options": "HMIS Service Point"
+  },
+  {
+   "fieldname": "queue_token",
+   "fieldtype": "Link",
+   "label": "Queue Token",
+   "options": "HMIS Queue Token",
+   "read_only": 1
+  },
+  {
+   "fieldname": "appointment",
+   "fieldtype": "Link",
+   "label": "Appointment",
+   "options": "Patient Appointment"
+  },
+  {
+   "fieldname": "sb_payer",
+   "fieldtype": "Section Break",
+   "label": "Payer"
+  },
+  {
+   "default": "Cash",
+   "fieldname": "payer_type",
+   "fieldtype": "Select",
+   "label": "Payer Type",
+   "options": "Cash\nInsurance\nCorporate",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.payer_type!='Cash'",
+   "fieldname": "patient_policy",
+   "fieldtype": "Link",
+   "label": "Patient Policy",
+   "options": "HMIS Patient Policy"
+  },
+  {
+   "fetch_from": "patient_policy.payer_plan",
+   "fieldname": "payer_plan",
+   "fieldtype": "Link",
+   "label": "Payer Plan",
+   "options": "HMIS Payer Plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "fieldname": "preauth_number",
+   "fieldtype": "Data",
+   "label": "Pre-authorisation No."
+  },
+  {
+   "fieldname": "payer_invoice",
+   "fieldtype": "Link",
+   "label": "Payer Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "patient_invoice",
+   "fieldtype": "Link",
+   "label": "Patient Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_clinical",
+   "fieldtype": "Section Break",
+   "label": "Clinical"
+  },
+  {
+   "fieldname": "vital_signs",
+   "fieldtype": "Link",
+   "label": "Vital Signs",
+   "options": "Vital Signs",
+   "read_only": 1
+  },
+  {
+   "fieldname": "news2_score",
+   "fieldtype": "Int",
+   "label": "NEWS2 Score",
+   "read_only": 1
+  },
+  {
+   "fieldname": "news2_risk",
+   "fieldtype": "Data",
+   "label": "NEWS2 Risk",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break",
+   "label": "Cb 4"
+  },
+  {
+   "fieldname": "encounter",
+   "fieldtype": "Link",
+   "label": "Encounter",
+   "options": "Patient Encounter",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Patient Flow",
+ "name": "Patient Visit",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "patient_name",
+ "track_changes": 1
+}

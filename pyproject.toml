@@ -1,0 +1,39 @@
+[project]
+name = "hmis"
+authors = [{ name = "itgeektz", email = "info@itgeektz.com" }]
+description = "Global Hospital Management Information System on Frappe/ERPNext Healthcare (v14-v17)"
+requires-python = ">=3.10"
+readme = "README.md"
+license = { text = "MIT" }
+dynamic = ["version"]
+dependencies = [
+    # frappe, erpnext and healthcare are installed by bench
+]
+
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "hmis.__version__" }
+
+[tool.setuptools.packages.find]
+include = ["hmis*"]
+
+[tool.setuptools.package-data]
+"*" = ["*.json", "*.js", "*.html", "*.css", "*.svg", "*.txt", "*.md"]
+
+[tool.bench.frappe-dependencies]
+frappe = ">=14.0.0,<18.0.0"
+erpnext = ">=14.0.0,<18.0.0"
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.format]
+indent-style = "tab"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "-q"

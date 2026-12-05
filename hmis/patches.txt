@@ -1,0 +1,5 @@
+[pre_model_sync]
+
+[post_model_sync]
+hmis.patches.v1_0.sync_custom_fields
+hmis.patches.v1_0.default_settings

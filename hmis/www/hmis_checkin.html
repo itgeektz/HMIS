@@ -1,0 +1,117 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<div class="hmis-ci" style="max-width:440px;margin:24px auto;font-size:16px">
+	{% if not sp %}
+	<div class="alert alert-warning">{{ _("This check-in link is not valid. Please scan the QR code at the reception.") }}</div>
+	{% else %}
+	<h3 style="margin-bottom:4px">{{ sp.label }}</h3>
+	<div class="text-muted" style="margin-bottom:16px">{{ sp.company }}</div>
+
+	<div id="ci-status" style="display:none" class="card" >
+		<div class="card-body text-center">
+			<div class="text-muted">{{ _("Your token") }}</div>
+			<div id="ci-number" style="font-size:48px;font-weight:700;letter-spacing:2px"></div>
+			<div id="ci-state" style="font-size:18px"></div>
+			<div id="ci-eta" class="text-muted" style="margin-top:8px"></div>
+			<button id="ci-here" class="btn btn-primary btn-lg btn-block" style="margin-top:16px;display:none">{{ _("I have arrived – check me in") }}</button>
+			<div class="small text-muted" style="margin-top:8px" id="ci-hint"></div>
+		</div>
+	</div>
+
+	<form id="ci-form" style="display:none">
+		<div class="form-group"><label>{{ _("Your name") }}</label><input class="form-control" name="provisional_name" autocomplete="name" required></div>
+		<div class="form-group"><label>{{ _("Mobile number") }}</label><input class="form-control" name="mobile_no" type="tel" autocomplete="tel" required></div>
+		<button class="btn btn-primary btn-lg btn-block" type="submit">{{ _("Get my token") }}</button>
+		{% if not qr and not sp.allow_remote %}<div class="alert alert-info" style="margin-top:12px">{{ _("Tokens for this desk are issued on arrival. Scan the QR code at the reception.") }}</div>{% endif %}
+	</form>
+	<div id="ci-msg" class="alert" style="display:none;margin-top:12px"></div>
+	{% endif %}
+</div>
+
+{% if sp %}
+<script>
+(function () {
+	const SP = {{ sp.name | tojson }};
+	const QR = {{ qr | tojson }};
+	const HAS_GEO = {{ (sp.has_geo and 1 or 0) | tojson }};
+	const KEY = "hmis_token_" + SP;
+	const today = new Date().toISOString().slice(0, 10);
+	const $ = (s) => document.querySelector(s);
+	const msg = (text, kind) => { const m = $("#ci-msg"); m.className = "alert alert-" + (kind || "danger"); m.textContent = text; m.style.display = text ? "block" : "none"; };
+
+	async function call(method, args) {
+		const body = new URLSearchParams();
+		Object.entries(args).forEach(([k, v]) => v != null && body.append(k, v));
+		const headers = { "Accept": "application/json", "Content-Type": "application/x-www-form-urlencoded" };
+		const csrf = (window.frappe && frappe.csrf_token) || window.csrf_token;
+		if (csrf && csrf !== "None") headers["X-Frappe-CSRF-Token"] = csrf;
+		const r = await fetch("/api/method/" + method, { method: "POST", headers, body, credentials: "same-origin" });
+		const data = await r.json().catch(() => ({}));
+		if (!r.ok) {
+			let text = "Something went wrong";
+			try { text = JSON.parse(JSON.parse(data._server_messages)[0]).message; } catch (e) { text = data.exception || text; }
+			throw new Error(String(text).replace(/<[^>]+>/g, ""));
+		}
+		return data.message;
+	}
+
+	const load = () => { try { const t = JSON.parse(localStorage.getItem(KEY) || "null"); return t && t.date === today ? t : null; } catch (e) { return null; } };
+	const save = (t) => { try { localStorage.setItem(KEY, JSON.stringify({ ...t, date: today })); } catch (e) { /* private mode */ } };
+
+	function show(t) {
+		$("#ci-form").style.display = "none";
+		$("#ci-status").style.display = "block";
+		$("#ci-number").textContent = t.token_number;
+		$("#ci-state").textContent = t.status;
+		const waiting = t.status === "Issued";
+		$("#ci-here").style.display = waiting && HAS_GEO ? "block" : "none";
+		$("#ci-hint").textContent = waiting ? (QR ? "" : "{{ _('When you arrive, tap the button or scan the QR code at the reception.') }}") : "";
+		if (waiting && t.provisional_time) $("#ci-eta").textContent = "{{ _('Indicative time') }}: " + t.provisional_time.slice(11, 16) + " · {{ _('your place is confirmed on arrival') }}";
+		else if (t.queue_position) $("#ci-eta").textContent = "{{ _('Position') }} " + t.queue_position + " · ~" + (t.estimated_wait_minutes || 0) + " {{ _('min') }}";
+		else $("#ci-eta").textContent = "";
+	}
+
+	async function checkInQR(t) {
+		try { const r = await call("hmis.api.token.check_in", { token: t.name, access_key: t.access_key, qr_payload: QR }); save({ ...t, ...r }); show({ ...t, ...r }); msg("{{ _('Checked in. Please take a seat.') }}", "success"); }
+		catch (e) { msg(e.message); }
+	}
+
+	function checkInGeo(t) {
+		if (!navigator.geolocation) return msg("{{ _('Location is not available on this phone. Please scan the QR code at the reception.') }}");
+		msg("{{ _('Getting your location...') }}", "info");
+		navigator.geolocation.getCurrentPosition(async (pos) => {
+			try {
+				const r = await call("hmis.api.token.check_in", { token: t.name, access_key: t.access_key, latitude: pos.coords.latitude, longitude: pos.coords.longitude, accuracy: pos.coords.accuracy });
+				save({ ...t, ...r }); show({ ...t, ...r }); msg("{{ _('Checked in. Please take a seat.') }}", "success");
+			} catch (e) { msg(e.message); }
+		}, () => msg("{{ _('Location permission denied. Please scan the QR code at the reception.') }}"), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+	}
+
+	async function poll(t) {
+		try { const r = await call("hmis.api.token.token_status", { token: t.name, access_key: t.access_key }); save({ ...t, ...r }); show({ ...t, ...r }); } catch (e) { /* keep last */ }
+	}
+
+	$("#ci-form").addEventListener("submit", async (e) => {
+		e.preventDefault();
+		const f = new FormData(e.target);
+		try {
+			const t = await call("hmis.api.token.issue_token", { service_point: SP, provisional_name: f.get("provisional_name"), mobile_no: f.get("mobile_no"), source: QR ? "Kiosk" : "Online" });
+			save(t); show(t); msg("");
+			if (QR) await checkInQR(t);
+		} catch (err) { msg(err.message); }
+	});
+	$("#ci-here").addEventListener("click", () => { const t = load(); if (t) checkInGeo(t); });
+
+	const existing = load();
+	if (existing) {
+		show(existing);
+		if (QR && existing.status === "Issued") checkInQR(existing); else poll(existing);
+	} else {
+		$("#ci-form").style.display = "block";
+	}
+	setInterval(() => { const t = load(); if (t && !["Completed", "Cancelled", "Expired", "No Show"].includes(t.status)) poll(t); }, 20000);
+})();
+</script>
+{% endif %}
+{% endblock %}

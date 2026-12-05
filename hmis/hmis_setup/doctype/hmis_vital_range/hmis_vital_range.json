@@ -1,0 +1,74 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "parameter",
+  "min_age",
+  "max_age",
+  "low",
+  "high",
+  "critical_low",
+  "critical_high"
+ ],
+ "fields": [
+  {
+   "fieldname": "parameter",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Parameter",
+   "options": "temperature\npulse\nrespiratory_rate\nbp_systolic\nbp_diastolic\nspo2\nblood_glucose",
+   "reqd": 1
+  },
+  {
+   "fieldname": "min_age",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Min Age (years)"
+  },
+  {
+   "default": "200",
+   "fieldname": "max_age",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Max Age (years)"
+  },
+  {
+   "fieldname": "low",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Low"
+  },
+  {
+   "fieldname": "high",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "High"
+  },
+  {
+   "fieldname": "critical_low",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Critical Low"
+  },
+  {
+   "fieldname": "critical_high",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Critical High"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Setup",
+ "name": "HMIS Vital Range",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

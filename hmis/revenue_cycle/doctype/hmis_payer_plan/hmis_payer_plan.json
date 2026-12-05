@@ -1,0 +1,197 @@
+{
+ "actions": [],
+ "autoname": "field:plan_name",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "plan_name",
+  "payer",
+  "company",
+  "enabled",
+  "cb_1",
+  "mode",
+  "price_list",
+  "preauth_all",
+  "sb_defaults_limits",
+  "default_coverage_pct",
+  "default_copay_pct",
+  "cb_2",
+  "visit_limit_amount",
+  "annual_limit_amount",
+  "sb_rules",
+  "rules"
+ ],
+ "fields": [
+  {
+   "fieldname": "plan_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Plan Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "payer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Payer (Customer)",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "description": "Leave blank to use in all companies",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Inclusion",
+   "description": "Inclusion: only listed items are covered. Exclusion: everything except excluded items.",
+   "fieldname": "mode",
+   "fieldtype": "Select",
+   "label": "Coverage Mode",
+   "options": "Inclusion\nExclusion"
+  },
+  {
+   "fieldname": "price_list",
+   "fieldtype": "Link",
+   "label": "Price List",
+   "options": "Price List"
+  },
+  {
+   "fieldname": "preauth_all",
+   "fieldtype": "Check",
+   "label": "Pre-authorisation for All Services"
+  },
+  {
+   "fieldname": "sb_defaults_limits",
+   "fieldtype": "Section Break",
+   "label": "Defaults & Limits"
+  },
+  {
+   "default": "100",
+   "fieldname": "default_coverage_pct",
+   "fieldtype": "Percent",
+   "label": "Default Coverage Pct"
+  },
+  {
+   "fieldname": "default_copay_pct",
+   "fieldtype": "Percent",
+   "label": "Default Copay Pct"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "visit_limit_amount",
+   "fieldtype": "Currency",
+   "label": "Visit Limit Amount"
+  },
+  {
+   "fieldname": "annual_limit_amount",
+   "fieldtype": "Currency",
+   "label": "Annual Limit Amount"
+  },
+  {
+   "fieldname": "sb_rules",
+   "fieldtype": "Section Break",
+   "label": "Rules"
+  },
+  {
+   "fieldname": "rules",
+   "fieldtype": "Table",
+   "label": "Rules",
+   "options": "HMIS Coverage Rule"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Revenue Cycle",
+ "name": "HMIS Payer Plan",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

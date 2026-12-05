@@ -1,0 +1,113 @@
+{
+ "actions": [],
+ "autoname": "field:company",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company",
+  "sb_dispensing_warehouses",
+  "opd_cash_warehouse",
+  "opd_insurance_warehouse",
+  "cb_1",
+  "ipd_warehouse",
+  "default_price_list",
+  "sb_record_authority",
+  "authority_users"
+ ],
+ "fields": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "sb_dispensing_warehouses",
+   "fieldtype": "Section Break",
+   "label": "Dispensing Warehouses"
+  },
+  {
+   "fieldname": "opd_cash_warehouse",
+   "fieldtype": "Link",
+   "label": "OPD Cash Pharmacy",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "opd_insurance_warehouse",
+   "fieldtype": "Link",
+   "label": "OPD Insurance Pharmacy",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "ipd_warehouse",
+   "fieldtype": "Link",
+   "label": "IPD Pharmacy",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "default_price_list",
+   "fieldtype": "Link",
+   "label": "Default Price List",
+   "options": "Price List"
+  },
+  {
+   "description": "Users who hold authority over medical records of this company (approve access requests, receive break-glass alerts)",
+   "fieldname": "sb_record_authority",
+   "fieldtype": "Section Break",
+   "label": "Record Authority"
+  },
+  {
+   "fieldname": "authority_users",
+   "fieldtype": "Table",
+   "label": "Authority Users",
+   "options": "HMIS User Link"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Setup",
+ "name": "HMIS Company Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

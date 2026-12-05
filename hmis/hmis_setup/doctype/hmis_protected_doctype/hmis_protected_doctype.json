@@ -1,0 +1,76 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "document_type",
+  "enabled",
+  "patient_field",
+  "company_field",
+  "department_field",
+  "practitioner_field",
+  "bypass_roles"
+ ],
+ "fields": [
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Document Type",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "default": "patient",
+   "fieldname": "patient_field",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Patient Field"
+  },
+  {
+   "default": "company",
+   "fieldname": "company_field",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Company Field"
+  },
+  {
+   "fieldname": "department_field",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Department Field"
+  },
+  {
+   "fieldname": "practitioner_field",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Practitioner Field"
+  },
+  {
+   "description": "One role per line: these roles see all records of this type within their companies",
+   "fieldname": "bypass_roles",
+   "fieldtype": "Small Text",
+   "label": "Bypass Roles"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Setup",
+ "name": "HMIS Protected DocType",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

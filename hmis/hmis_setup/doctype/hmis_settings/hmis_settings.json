@@ -1,0 +1,320 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sb_medical_record_security",
+  "enforce_record_access",
+  "allow_same_department",
+  "care_relationship_days",
+  "audit_record_views",
+  "cb_1",
+  "break_glass_hours",
+  "notify_authority_on_break_glass",
+  "unrestricted_roles",
+  "sensitive_icd11_prefixes",
+  "protected_doctypes",
+  "sb_queue_tokens",
+  "token_validity_minutes",
+  "appointment_grace_minutes",
+  "priority_bonus_minutes",
+  "cb_2",
+  "qr_rotate_minutes",
+  "max_gps_accuracy_m",
+  "sb_patient_flow",
+  "auto_create_visit_from_appointment",
+  "require_vitals_before_consultation",
+  "cb_3",
+  "news2_alert_threshold",
+  "vital_ranges",
+  "sb_clinical_orders",
+  "require_icd11_on_submit",
+  "stock_check_severity",
+  "cb_4",
+  "coverage_check_severity",
+  "allergy_severity",
+  "sb_billing",
+  "auto_correct_payer",
+  "preauth_missing_moves_to_patient",
+  "sb_who_icd_11_api",
+  "who_icd_client_id",
+  "who_icd_client_secret",
+  "cb_5",
+  "icd_release",
+  "icd_language"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_medical_record_security",
+   "fieldtype": "Section Break",
+   "label": "Medical Record Security"
+  },
+  {
+   "default": "1",
+   "description": "Apply care-relationship based access to protected clinical documents",
+   "fieldname": "enforce_record_access",
+   "fieldtype": "Check",
+   "label": "Enforce Record Access"
+  },
+  {
+   "default": "1",
+   "description": "Staff can open non-restricted records of their own department",
+   "fieldname": "allow_same_department",
+   "fieldtype": "Check",
+   "label": "Allow Same Department"
+  },
+  {
+   "default": "30",
+   "description": "An appointment/visit with the patient in the last N days grants access",
+   "fieldname": "care_relationship_days",
+   "fieldtype": "Int",
+   "label": "Care Relationship Days"
+  },
+  {
+   "default": "1",
+   "fieldname": "audit_record_views",
+   "fieldtype": "Check",
+   "label": "Audit Record Views"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "4",
+   "fieldname": "break_glass_hours",
+   "fieldtype": "Int",
+   "label": "Emergency (Break-Glass) Access Hours"
+  },
+  {
+   "default": "1",
+   "fieldname": "notify_authority_on_break_glass",
+   "fieldtype": "Check",
+   "label": "Notify Authority On Break Glass"
+  },
+  {
+   "description": "One role per line. Bypasses record access (e.g. auditors). Use sparingly.",
+   "fieldname": "unrestricted_roles",
+   "fieldtype": "Small Text",
+   "label": "Unrestricted Roles"
+  },
+  {
+   "default": "1C6\n6\nH",
+   "description": "Encounters with these diagnoses become restricted. 1C6 = HIV, 6 = mental health, H = sexual health",
+   "fieldname": "sensitive_icd11_prefixes",
+   "fieldtype": "Small Text",
+   "label": "Sensitive ICD-11 Prefixes"
+  },
+  {
+   "fieldname": "protected_doctypes",
+   "fieldtype": "Table",
+   "label": "Protected Doctypes",
+   "options": "HMIS Protected DocType"
+  },
+  {
+   "fieldname": "sb_queue_tokens",
+   "fieldtype": "Section Break",
+   "label": "Queue Tokens"
+  },
+  {
+   "default": "240",
+   "description": "Issued tokens not checked in within this time expire",
+   "fieldname": "token_validity_minutes",
+   "fieldtype": "Int",
+   "label": "Token Validity Minutes"
+  },
+  {
+   "default": "15",
+   "fieldname": "appointment_grace_minutes",
+   "fieldtype": "Int",
+   "label": "Appointment Grace Minutes"
+  },
+  {
+   "default": "10",
+   "description": "Queue credit for priority groups (elderly, pregnant, disabled)",
+   "fieldname": "priority_bonus_minutes",
+   "fieldtype": "Int",
+   "label": "Priority Bonus Minutes"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "default": "0",
+   "description": "0 = QR changes daily",
+   "fieldname": "qr_rotate_minutes",
+   "fieldtype": "Int",
+   "label": "Qr Rotate Minutes"
+  },
+  {
+   "default": "100",
+   "fieldname": "max_gps_accuracy_m",
+   "fieldtype": "Float",
+   "label": "Max GPS Accuracy (m)"
+  },
+  {
+   "fieldname": "sb_patient_flow",
+   "fieldtype": "Section Break",
+   "label": "Patient Flow"
+  },
+  {
+   "default": "1",
+   "fieldname": "auto_create_visit_from_appointment",
+   "fieldtype": "Check",
+   "label": "Auto Create Visit From Appointment"
+  },
+  {
+   "default": "1",
+   "fieldname": "require_vitals_before_consultation",
+   "fieldtype": "Check",
+   "label": "Require Vitals Before Consultation"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "default": "5",
+   "fieldname": "news2_alert_threshold",
+   "fieldtype": "Int",
+   "label": "NEWS2 Alert Threshold"
+  },
+  {
+   "fieldname": "vital_ranges",
+   "fieldtype": "Table",
+   "label": "Vital Ranges",
+   "options": "HMIS Vital Range"
+  },
+  {
+   "fieldname": "sb_clinical_orders",
+   "fieldtype": "Section Break",
+   "label": "Clinical Orders"
+  },
+  {
+   "default": "1",
+   "fieldname": "require_icd11_on_submit",
+   "fieldtype": "Check",
+   "label": "Require ICD-11 Primary Diagnosis on Submit"
+  },
+  {
+   "default": "warn",
+   "fieldname": "stock_check_severity",
+   "fieldtype": "Select",
+   "label": "Stock Check Severity",
+   "options": "warn\nblock"
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break",
+   "label": "Cb 4"
+  },
+  {
+   "default": "warn",
+   "fieldname": "coverage_check_severity",
+   "fieldtype": "Select",
+   "label": "Coverage Check Severity",
+   "options": "warn\nblock"
+  },
+  {
+   "default": "block",
+   "fieldname": "allergy_severity",
+   "fieldtype": "Select",
+   "label": "Allergy Severity",
+   "options": "block\nwarn"
+  },
+  {
+   "fieldname": "sb_billing",
+   "fieldtype": "Section Break",
+   "label": "Billing"
+  },
+  {
+   "default": "1",
+   "description": "Move non-covered lines from payer invoices to a patient invoice automatically",
+   "fieldname": "auto_correct_payer",
+   "fieldtype": "Check",
+   "label": "Auto Correct Payer"
+  },
+  {
+   "default": "0",
+   "fieldname": "preauth_missing_moves_to_patient",
+   "fieldtype": "Check",
+   "label": "Preauth Missing Moves To Patient"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_who_icd_11_api",
+   "fieldtype": "Section Break",
+   "label": "WHO ICD-11 API"
+  },
+  {
+   "fieldname": "who_icd_client_id",
+   "fieldtype": "Data",
+   "label": "WHO ICD Client ID"
+  },
+  {
+   "fieldname": "who_icd_client_secret",
+   "fieldtype": "Password",
+   "label": "WHO ICD Client Secret"
+  },
+  {
+   "fieldname": "cb_5",
+   "fieldtype": "Column Break",
+   "label": "Cb 5"
+  },
+  {
+   "default": "2024-01",
+   "fieldname": "icd_release",
+   "fieldtype": "Data",
+   "label": "ICD-11 Release"
+  },
+  {
+   "default": "en",
+   "fieldname": "icd_language",
+   "fieldtype": "Data",
+   "label": "ICD Language"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Setup",
+ "name": "HMIS Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

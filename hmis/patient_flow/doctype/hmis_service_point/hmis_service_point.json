@@ -1,0 +1,228 @@
+{
+ "actions": [],
+ "autoname": "field:service_point_name",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "service_point_name",
+  "company",
+  "medical_department",
+  "healthcare_service_unit",
+  "cb_1",
+  "token_prefix",
+  "enabled",
+  "allow_remote_tokens",
+  "sb_location",
+  "latitude",
+  "longitude",
+  "geofence_radius_m",
+  "cb_2",
+  "qr_secret",
+  "sb_throughput",
+  "avg_service_minutes",
+  "active_counters",
+  "cb_3",
+  "last_token_date",
+  "last_sequence"
+ ],
+ "fields": [
+  {
+   "fieldname": "service_point_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Service Point Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "medical_department",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Medical Department",
+   "options": "Medical Department"
+  },
+  {
+   "fieldname": "healthcare_service_unit",
+   "fieldtype": "Link",
+   "label": "Healthcare Service Unit",
+   "options": "Healthcare Service Unit"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "OPD",
+   "fieldname": "token_prefix",
+   "fieldtype": "Data",
+   "label": "Token Prefix",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "default": "1",
+   "description": "Allow tokens to be taken online before arrival",
+   "fieldname": "allow_remote_tokens",
+   "fieldtype": "Check",
+   "label": "Allow Remote Tokens"
+  },
+  {
+   "fieldname": "sb_location",
+   "fieldtype": "Section Break",
+   "label": "Location"
+  },
+  {
+   "fieldname": "latitude",
+   "fieldtype": "Float",
+   "label": "Latitude",
+   "precision": "7"
+  },
+  {
+   "fieldname": "longitude",
+   "fieldtype": "Float",
+   "label": "Longitude",
+   "precision": "7"
+  },
+  {
+   "default": "100",
+   "fieldname": "geofence_radius_m",
+   "fieldtype": "Float",
+   "label": "Geofence Radius (m)"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "description": "Auto-generated. Change it to invalidate printed QR codes.",
+   "fieldname": "qr_secret",
+   "fieldtype": "Password",
+   "label": "QR Secret"
+  },
+  {
+   "fieldname": "sb_throughput",
+   "fieldtype": "Section Break",
+   "label": "Throughput"
+  },
+  {
+   "default": "10",
+   "fieldname": "avg_service_minutes",
+   "fieldtype": "Float",
+   "label": "Avg Service Minutes"
+  },
+  {
+   "default": "1",
+   "fieldname": "active_counters",
+   "fieldtype": "Int",
+   "label": "Active Counters"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "fieldname": "last_token_date",
+   "fieldtype": "Date",
+   "label": "Last Token Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_sequence",
+   "fieldtype": "Int",
+   "label": "Last Sequence",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Patient Flow",
+ "name": "HMIS Service Point",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

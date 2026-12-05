@@ -1,0 +1,340 @@
+{
+ "actions": [],
+ "autoname": "format:TKN-{YYYY}-{#######}",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "token_number",
+  "service_point",
+  "company",
+  "token_date",
+  "cb_1",
+  "status",
+  "source",
+  "triage_level",
+  "priority_group",
+  "sb_patient",
+  "provisional_name",
+  "mobile_no",
+  "cb_2",
+  "patient",
+  "patient_name",
+  "appointment",
+  "visit",
+  "sb_timing",
+  "issued_at",
+  "provisional_time",
+  "checked_in_at",
+  "cb_3",
+  "queue_position",
+  "estimated_wait_minutes",
+  "called_at",
+  "completed_at",
+  "sb_check_in_evidence",
+  "checkin_method",
+  "checkin_distance_m",
+  "checkin_accuracy_m",
+  "cb_4",
+  "checkin_latitude",
+  "checkin_longitude",
+  "access_key"
+ ],
+ "fields": [
+  {
+   "bold": 1,
+   "fieldname": "token_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Token Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_point",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Service Point",
+   "options": "HMIS Service Point",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "service_point.company",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "token_date",
+   "fieldtype": "Date",
+   "in_standard_filter": 1,
+   "label": "Token Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Issued",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Issued\nChecked In\nRegistered\nAwaiting Vitals\nReady for Consultation\nIn Consultation\nCompleted\nNo Show\nCancelled\nExpired",
+   "read_only": 1
+  },
+  {
+   "default": "Desk",
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "label": "Source",
+   "options": "Kiosk\nOnline\nSMS\nDesk\nAppointment"
+  },
+  {
+   "default": "5",
+   "description": "1 = immediate, 5 = non-urgent",
+   "fieldname": "triage_level",
+   "fieldtype": "Select",
+   "label": "Triage Level",
+   "options": "1\n2\n3\n4\n5"
+  },
+  {
+   "fieldname": "priority_group",
+   "fieldtype": "Check",
+   "label": "Priority Group"
+  },
+  {
+   "fieldname": "sb_patient",
+   "fieldtype": "Section Break",
+   "label": "Patient"
+  },
+  {
+   "description": "Name given before registration",
+   "fieldname": "provisional_name",
+   "fieldtype": "Data",
+   "label": "Provisional Name"
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile No",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Patient",
+   "options": "Patient"
+  },
+  {
+   "fetch_from": "patient.patient_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "label": "Patient Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "appointment",
+   "fieldtype": "Link",
+   "label": "Appointment",
+   "options": "Patient Appointment"
+  },
+  {
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "label": "Visit",
+   "options": "Patient Visit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_timing",
+   "fieldtype": "Section Break",
+   "label": "Timing"
+  },
+  {
+   "fieldname": "issued_at",
+   "fieldtype": "Datetime",
+   "label": "Issued At",
+   "read_only": 1
+  },
+  {
+   "description": "Indicative only until check-in",
+   "fieldname": "provisional_time",
+   "fieldtype": "Datetime",
+   "label": "Provisional Time",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checked_in_at",
+   "fieldtype": "Datetime",
+   "label": "Checked In At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "fieldname": "queue_position",
+   "fieldtype": "Int",
+   "label": "Queue Position",
+   "read_only": 1
+  },
+  {
+   "fieldname": "estimated_wait_minutes",
+   "fieldtype": "Int",
+   "label": "Estimated Wait Minutes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "called_at",
+   "fieldtype": "Datetime",
+   "label": "Called At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_check_in_evidence",
+   "fieldtype": "Section Break",
+   "label": "Check-in Evidence"
+  },
+  {
+   "fieldname": "checkin_method",
+   "fieldtype": "Select",
+   "label": "Checkin Method",
+   "options": "\nGeo\nQR\nDesk",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checkin_distance_m",
+   "fieldtype": "Float",
+   "label": "Distance (m)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checkin_accuracy_m",
+   "fieldtype": "Float",
+   "label": "GPS Accuracy (m)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break",
+   "label": "Cb 4"
+  },
+  {
+   "fieldname": "checkin_latitude",
+   "fieldtype": "Float",
+   "label": "Checkin Latitude",
+   "precision": "7",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checkin_longitude",
+   "fieldtype": "Float",
+   "label": "Checkin Longitude",
+   "precision": "7",
+   "read_only": 1
+  },
+  {
+   "fieldname": "access_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Access Key",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Patient Flow",
+ "name": "HMIS Queue Token",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "token_number",
+ "track_changes": 1
+}

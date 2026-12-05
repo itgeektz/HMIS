@@ -1,0 +1,62 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "allergen_type",
+  "allergen",
+  "severity",
+  "reaction",
+  "recorded_on"
+ ],
+ "fields": [
+  {
+   "default": "Drug",
+   "fieldname": "allergen_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Allergen Type",
+   "options": "Drug\nItem Group\nFood\nEnvironmental\nOther"
+  },
+  {
+   "description": "Item code, generic name or item group",
+   "fieldname": "allergen",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Allergen",
+   "reqd": 1
+  },
+  {
+   "fieldname": "severity",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Severity",
+   "options": "Mild\nModerate\nSevere\nLife-threatening"
+  },
+  {
+   "fieldname": "reaction",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Reaction"
+  },
+  {
+   "default": "Today",
+   "fieldname": "recorded_on",
+   "fieldtype": "Date",
+   "label": "Recorded On"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Clinical",
+ "name": "HMIS Patient Allergy",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
