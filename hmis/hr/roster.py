@@ -44,16 +44,32 @@ def _leaves(employee, d_from, d_to):
 	]
 
 
-def holiday_list_for(employee):
-	hl = frappe.db.get_value("Employee", employee, "holiday_list")
+def holiday_list_for(employee, as_on=None):
+	"""ERPNext's resolver honours HRMS overrides (v16: Holiday List Assignment);
+	fall back to Employee / Company fields on older versions."""
+	import inspect
+
+	try:
+		from erpnext.setup.doctype.employee.employee import get_holiday_list_for_employee
+
+		kwargs = {"raise_exception": False}
+		if "as_on" in inspect.signature(get_holiday_list_for_employee).parameters:
+			kwargs["as_on"] = as_on
+		hl = get_holiday_list_for_employee(employee, **kwargs)
+		if hl:
+			return hl
+	except Exception:
+		pass
+	hl = frappe.db.get_value("Employee", employee, "holiday_list") if frappe.get_meta("Employee").has_field("holiday_list") else None
 	if not hl:
 		company = frappe.db.get_value("Employee", employee, "company")
-		hl = frappe.get_cached_value("Company", company, "default_holiday_list") if company else None
+		if company and frappe.get_meta("Company").has_field("default_holiday_list"):
+			hl = frappe.get_cached_value("Company", company, "default_holiday_list")
 	return hl
 
 
 def _holidays(employee, d_from, d_to):
-	hl = holiday_list_for(employee)
+	hl = holiday_list_for(employee, d_from)
 	if not hl:
 		return []
 	return [getdate(d) for d in frappe.get_all("Holiday", filters={"parent": hl, "holiday_date": ("between", [d_from, d_to])}, pluck="holiday_date")]

@@ -21,6 +21,8 @@ def before_tests():
 	if not frappe.db.get_single_value("System Settings", "setup_complete"):
 		complete_setup_wizard()  # v16+: ERPNext no longer ships before_tests
 	ensure_selling_defaults()
+	if frappe.get_meta("Stock Settings").has_field("enable_serial_and_batch_no_for_item"):
+		frappe.db.set_single_value("Stock Settings", "enable_serial_and_batch_no_for_item", 1)  # v16
 	from hmis.setup.install import after_install
 
 	after_install()
@@ -174,6 +176,8 @@ def encounter(patient_name, practitioner_name, dept, company_name=COMPANY, **ext
 			**extra,
 		}
 	)
+	if e.meta.has_field("appointment_type") and not e.get("appointment_type"):
+		e.appointment_type = appointment_type()  # mandatory on Healthcare v16
 	e.flags.hmis_skip_checks = True
 	e.insert(ignore_permissions=True)
 	return e
@@ -335,7 +339,22 @@ def holiday_list(company=COMPANY, holidays=()):
 			if getdate(d) not in have:
 				hl.append("holidays", {"holiday_date": d, "description": "Holiday"})
 		hl.save(ignore_permissions=True)
-	frappe.db.set_value("Company", company, "default_holiday_list", name)
+	if frappe.get_meta("Company").has_field("default_holiday_list"):
+		frappe.db.set_value("Company", company, "default_holiday_list", name)
+	if frappe.db.exists("DocType", "Holiday List Assignment") and not frappe.db.exists(
+		"Holiday List Assignment", {"assigned_to": company, "holiday_list": name, "docstatus": 1}
+	):
+		hla = frappe.get_doc(
+			{
+				"doctype": "Holiday List Assignment",
+				"applicable_for": "Company",
+				"assigned_to": company,
+				"holiday_list": name,
+				"from_date": add_years(nowdate(), -1),
+			}
+		)
+		hla.insert(ignore_permissions=True)
+		hla.submit()  # HRMS v16 replaces Employee/Company holiday list fields with assignments
 	return name
 
 
@@ -350,7 +369,7 @@ def employee(user_id=None, staff_type="Doctor", dept=None, company=COMPANY, cred
 			"company": company,
 			"status": "Active",
 			"user_id": user_id,
-			"holiday_list": holiday_list(company),
+			"holiday_list": holiday_list(company) if frappe.get_meta("Employee").has_field("holiday_list") else None,
 			"hmis_staff_type": staff_type,
 			"hmis_medical_department": dept,
 			"hmis_credentials": list(credentials),

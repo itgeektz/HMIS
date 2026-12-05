@@ -90,6 +90,11 @@ def start_encounter(visit):
 			"hmis_visit": v.name,
 		}
 	)
+	if enc.meta.has_field("appointment_type") and not enc.get("appointment_type"):
+		# Healthcare v16 makes it mandatory on the encounter
+		enc.appointment_type = (
+			frappe.db.get_value("Patient Appointment", v.appointment, "appointment_type") if v.appointment else None
+		) or frappe.db.get_value("Appointment Type", {}, "name")
 	enc.flags.hmis_skip_checks = True
 	enc.insert()
 	v.db_set("encounter", enc.name)
