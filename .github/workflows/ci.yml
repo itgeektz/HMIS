@@ -111,6 +111,7 @@ jobs:
 
       - name: MariaDB charset
         run: |
+          printf '[client]\nskip-ssl\n' > ~/.my.cnf  # newer clients require TLS; the 10.6 service has none
           mysql --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
           mysql --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
 

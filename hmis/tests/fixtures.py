@@ -13,15 +13,43 @@ def before_tests():
 	"""Complete ERPNext setup on a fresh test site, then install HMIS defaults."""
 	frappe.clear_cache()
 	try:
-		from erpnext.setup.utils import before_tests as erpnext_before_tests
+		from erpnext.setup.utils import before_tests as erpnext_before_tests  # v14 / v15
 
 		erpnext_before_tests()
 	except Exception:
-		frappe.log_error(title="erpnext before_tests failed (continuing)")
+		frappe.db.rollback()
+	if not frappe.db.get_single_value("System Settings", "setup_complete"):
+		complete_setup_wizard()  # v16+: ERPNext no longer ships before_tests
 	ensure_selling_defaults()
 	from hmis.setup.install import after_install
 
 	after_install()
+	frappe.db.commit()
+
+
+def complete_setup_wizard():
+	from frappe.desk.page.setup_wizard.setup_wizard import setup_complete
+	from frappe.utils import now_datetime
+
+	year = now_datetime().year
+	setup_complete(
+		{
+			"currency": "USD",
+			"full_name": "Test User",
+			"company_name": "Wind Power LLC",
+			"timezone": "America/New_York",
+			"company_abbr": "WP",
+			"industry": "Healthcare",
+			"country": "United States",
+			"fy_start_date": f"{year}-01-01",
+			"fy_end_date": f"{year}-12-31",
+			"language": "english",
+			"company_tagline": "Testing",
+			"email": "test@erpnext.com",
+			"password": "test",
+			"chart_of_accounts": "Standard",
+		}
+	)
 	frappe.db.commit()
 
 
