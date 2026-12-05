@@ -106,17 +106,44 @@ def install_custom_fields():
 		if not compat.doctype_exists(dt):
 			continue
 		meta = frappe.get_meta(dt)
+		core = [df.fieldname for df in meta.fields if not df.fieldname.startswith("hmis_")]
+		anchor = core[-1] if core else None  # stable: never one of our own fields
 		prepared = []
 		last = None
 		for f in fields:
 			f = dict(f)
 			if not f.get("insert_after") or not (meta.has_field(f["insert_after"]) or f["insert_after"] == last or any(p["fieldname"] == f["insert_after"] for p in prepared)):
-				f["insert_after"] = last or (meta.fields[-1].fieldname if meta.fields else None)
+				f["insert_after"] = last or anchor
 			prepared.append(f)
 			last = f["fieldname"]
-		todo[dt] = prepared
-	create_custom_fields(todo, update=True)
+		changed = [f for f in prepared if _needs_update(dt, f)]
+		if changed:
+			todo[dt] = changed
+	if todo:
+		create_custom_fields(todo, update=True)
 	return list(todo)
+
+
+_COMPARE = ("fieldtype", "label", "options", "insert_after", "read_only", "hidden", "depends_on", "fetch_from", "allow_on_submit", "default")
+
+
+def _needs_update(dt, f):
+	"""Only touch custom fields that are missing or differ: re-saving unchanged
+	fields on every migrate is slow and, on v16, re-runs asset-dependent checks."""
+	import frappe
+
+	existing = frappe.db.get_value("Custom Field", {"dt": dt, "fieldname": f["fieldname"]}, list(_COMPARE), as_dict=True)
+	if not existing:
+		return True
+	for k in _COMPARE:
+		want = f.get(k)
+		have = existing.get(k)
+		if k in ("read_only", "hidden", "allow_on_submit"):
+			if int(want or 0) != int(have or 0):
+				return True
+		elif (want or None) != (have or None):
+			return True
+	return False
 
 
 def remove_custom_fields():

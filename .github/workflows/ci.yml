@@ -134,6 +134,11 @@ jobs:
           bench get-app --skip-assets --branch ${{ matrix.healthcare_branch }} healthcare https://github.com/${{ matrix.healthcare_repo }}
           bench get-app --skip-assets hmis $GITHUB_WORKSPACE/hmis
 
+      - name: Build Frappe assets (v16+ validates against the asset manifest)
+        if: matrix.frappe != 'v14' && matrix.frappe != 'v15'
+        working-directory: /home/runner/frappe-bench
+        run: bench build --app frappe
+
       - name: Create site
         working-directory: /home/runner/frappe-bench
         run: |
