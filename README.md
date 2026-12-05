@@ -29,10 +29,9 @@ bench --site test_site set-config allow_tests true
 bench --site test_site run-tests --app hmis               # integration tests
 ```
 
-Status: 118 engine tests; 67 integration tests passing on **v14** (Frappe 14.101,
-ERPNext 14, HRMS 14, Healthcare 14) and **v15** (Frappe 15.130, ERPNext 15.128, HRMS 15, Healthcare 15.3).
-CI (`.github/workflows/ci.yml`) runs the unit tests on Python 3.10–3.14 and the
-integration suite on v14, v15, v16 and develop (v17).
+Status (GitHub CI, all green): 118 engine tests on Python 3.10–3.14; 67 integration tests
+passing on **v14, v15, v16 and develop (v17)** with ERPNext, HRMS and Healthcare of the same
+major (one test self-skips on develop). Also verified on local benches for v14 and v15.
 
 ## Docs
 

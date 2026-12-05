@@ -240,6 +240,10 @@ append-only *Medical Record Access Log* (user, patient, document, rule, IP).
 | Test base class moved (`FrappeTestCase` → `IntegrationTestCase`) | `compat.get_test_base()` |
 | Permission hook signatures gained `debug` / `doctype` kwargs | hooks accept `**kwargs`; always return explicit `True/False` |
 | Healthcare field differences (e.g. `drug_code` Item vs Medication, radiology only in hms_tz) | `constants.ORDER_TABLES` + `resolve_item()` probe doctypes/fields at runtime |
+| Healthcare v16 code model (Code System / Code Value replace Medical Code) | `hmis.api.icd11.store()` picks whichever exists |
+| Healthcare v16 mandatory `appointment_type` on encounters; v15+ on appointments | set by the visit/booking APIs |
+| HRMS v16 Holiday List Assignment (replaces Employee/Company holiday list) | roster uses ERPNext's resolver, which honours the HRMS override |
+| Single-doctype defaults not applied on upgrade | `backfill_single_defaults()` on install/migrate |
 | Doctypes missing on some versions | custom fields and protected doctypes are created only if the doctype exists |
 | Rate limiter availability | `compat.rate_limit` no-ops if absent |
 | Packaging | PEP 621 `pyproject.toml` with setuptools (works with bench on all versions); `required_apps` honoured on v15+ |
@@ -250,7 +254,7 @@ append-only *Medical Record Access Log* (user, patient, document, rule, IP).
 | Layer | Where | Runs |
 |---|---|---|
 | Engine unit tests (118 tests) | `tests/unit/` | `pytest` anywhere, no bench; CI on Python 3.10–3.14 |
-| Integration tests (67) — verified passing on Frappe 14.101 / ERPNext 14 / HRMS 14 / Healthcare 14 and Frappe 15.130 / ERPNext 15.128 / HRMS 15 / Healthcare 15.3 | `hmis/tests/` | `bench --site test_site run-tests --app hmis`; CI matrix v14, v15, v16, develop(v17, allowed to fail) |
+| Integration tests (67) — passing in GitHub CI on v14, v15, v16 and develop (v17), each with ERPNext + HRMS + Healthcare of the same major | `hmis/tests/` | `bench --site test_site run-tests --app hmis`; CI matrix v14, v15, v16, develop(v17, allowed to fail) |
 | Migration idempotency | CI | `bench migrate` after tests |
 
 Integration coverage: token issue/geo/QR/forged QR/access key/registration/
