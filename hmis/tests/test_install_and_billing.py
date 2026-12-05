@@ -30,8 +30,22 @@ class TestInstall(Base):
 		self.assertTrue(s.vital_ranges)
 
 	def test_icd11_standard(self):
-		if compat.doctype_exists("Medical Code Standard"):
+		if compat.doctype_exists("Medical Code Standard") and frappe.db.table_exists("Medical Code Standard"):
 			self.assertTrue(frappe.db.exists("Medical Code Standard", "ICD-11"))
+		elif compat.doctype_exists("Code System"):
+			self.assertTrue(frappe.db.exists("Code System", "ICD-11"))
+
+	def test_icd11_local_lookup(self):
+		from hmis.api.icd11 import ensure_standard, lookup_title, search, store
+
+		ensure_standard()
+		st = store()
+		if not st:
+			self.skipTest("no code table")
+		if not frappe.db.exists(st.doctype, {st.code: "5A11", st.system_field: "ICD-11"}):
+			frappe.get_doc({"doctype": st.doctype, st.system_field: "ICD-11", st.code: "5A11", st.title: "Type 2 diabetes mellitus"}).insert(ignore_permissions=True)
+		self.assertEqual(lookup_title("5A11"), "Type 2 diabetes mellitus")
+		self.assertEqual(search("diabetes")[0]["code"], "5A11")
 
 	def test_compat_detects_version(self):
 		self.assertIn(compat.FRAPPE_MAJOR, (14, 15, 16, 17))

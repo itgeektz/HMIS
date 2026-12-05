@@ -22,7 +22,9 @@ def _validate_icd11(doc):
 		row.icd11_code = parsed.raw
 		row.chapter = f"{parsed.chapter} - {parsed.chapter_title}"
 		if not row.diagnosis_title:
-			row.diagnosis_title = frappe.db.get_value("Medical Code", {"code": parsed.stem}, "description") or ""
+			from hmis.api.icd11 import lookup_title
+
+			row.diagnosis_title = lookup_title(parsed.stem) or ""
 		primaries += cint(row.is_primary)
 	if rows and primaries == 0:
 		rows[0].is_primary = 1

@@ -19,9 +19,32 @@ STANDARD = "ICD-11"
 TOKEN_KEY = "hmis:who_icd_token"
 
 
+ICD11_URI = "http://id.who.int/icd/release/11/mms"
+
+
+def store():
+	"""Where coded terms live: Healthcare <= v15 'Medical Code', v16+ 'Code Value' (FHIR Code System)."""
+	if compat.doctype_exists("Medical Code") and frappe.db.table_exists("Medical Code"):
+		return frappe._dict(doctype="Medical Code", code="code", title="description", system_field="medical_code_standard")
+	if compat.doctype_exists("Code Value") and frappe.db.table_exists("Code Value"):
+		return frappe._dict(doctype="Code Value", code="code_value", title="display", system_field="code_system")
+	return None
+
+
 def ensure_standard():
-	if compat.doctype_exists("Medical Code Standard") and not frappe.db.exists("Medical Code Standard", STANDARD):
-		frappe.get_doc({"doctype": "Medical Code Standard", "medical_code": STANDARD}).insert(ignore_permissions=True)
+	if compat.doctype_exists("Medical Code Standard") and frappe.db.table_exists("Medical Code Standard"):
+		if not frappe.db.exists("Medical Code Standard", STANDARD):
+			frappe.get_doc({"doctype": "Medical Code Standard", "medical_code": STANDARD}).insert(ignore_permissions=True)
+	elif compat.doctype_exists("Code System") and frappe.db.table_exists("Code System"):
+		if not frappe.db.exists("Code System", STANDARD):
+			frappe.get_doc({"doctype": "Code System", "code_system": STANDARD, "uri": ICD11_URI, "description": "WHO ICD-11 MMS"}).insert(ignore_permissions=True)
+
+
+def lookup_title(code):
+	st = store()
+	if not st:
+		return None
+	return frappe.db.get_value(st.doctype, {st.code: code, st.system_field: STANDARD}, st.title)
 
 
 @frappe.whitelist()
@@ -39,17 +62,18 @@ def search(txt, limit=20):
 	if len(txt) < 2:
 		return []
 	out = []
-	if compat.doctype_exists("Medical Code"):
+	st = store()
+	if st:
 		like = f"%{txt}%"
 		out = frappe.db.sql(
-			"""select code, description from `tabMedical Code`
-			where medical_code_standard = %s and (code like %s or description like %s)
-			order by (code = %s) desc, length(code) limit %s""",
+			f"""select `{st.code}` as code, `{st.title}` as title from `tab{st.doctype}`
+			where `{st.system_field}` = %s and (`{st.code}` like %s or `{st.title}` like %s)
+			order by (`{st.code}` = %s) desc, length(`{st.code}`) limit %s""",
 			(STANDARD, like, like, txt.upper(), cint(limit)),
 			as_dict=True,
 		)
 	if out:
-		return [{"code": r.code, "title": r.description, "source": "local"} for r in out]
+		return [{"code": r.code, "title": r.title, "source": "local"} for r in out]
 	return _who_search(txt, cint(limit))
 
 
@@ -102,6 +126,9 @@ def _who_search(txt, limit):
 def import_csv(path, delimiter="\t"):
 	"""Import the WHO MMS tabulation (columns include Code and Title)."""
 	ensure_standard()
+	st = store()
+	if not st:
+		frappe.throw("No code table available (Medical Code / Code Value)")
 	count = 0
 	with open(path, encoding="utf-8-sig") as fh:
 		for row in csv.DictReader(fh, delimiter=delimiter):
@@ -109,10 +136,10 @@ def import_csv(path, delimiter="\t"):
 			title = (row.get("Title") or "").lstrip("- ").strip()
 			if not code or not icd11.is_valid(code):
 				continue
-			if frappe.db.exists("Medical Code", {"code": code, "medical_code_standard": STANDARD}):
+			if frappe.db.exists(st.doctype, {st.code: code, st.system_field: STANDARD}):
 				continue
 			frappe.get_doc(
-				{"doctype": "Medical Code", "medical_code_standard": STANDARD, "code": code, "description": title[:140]}
+				{"doctype": st.doctype, st.system_field: STANDARD, st.code: code, st.title: title[:140] if st.doctype == "Medical Code" else title}
 			).insert(ignore_permissions=True, ignore_if_duplicate=True)
 			count += 1
 			if count % 500 == 0:

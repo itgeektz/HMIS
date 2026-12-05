@@ -204,7 +204,7 @@ def encounter_diagnoses(encounter) -> list:
 	codes = [r.icd11_code for r in (encounter.get("hmis_icd11_diagnoses") or []) if r.icd11_code]
 	# core "codification_table" (Medical Code) rows, when coded in ICD-11
 	for r in encounter.get("codification_table") or []:
-		code = r.get("code") or r.get("medical_code")
+		code = r.get("code") or r.get("code_value") or r.get("medical_code")
 		if code and icd11.is_valid(str(code).split(" ")[0]):
 			codes.append(str(code).split(" ")[0])
 	return codes

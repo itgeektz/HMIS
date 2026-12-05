@@ -250,7 +250,7 @@ append-only *Medical Record Access Log* (user, patient, document, rule, IP).
 | Layer | Where | Runs |
 |---|---|---|
 | Engine unit tests (118 tests) | `tests/unit/` | `pytest` anywhere, no bench; CI on Python 3.10–3.14 |
-| Integration tests (66) — verified passing on Frappe 14.101 / ERPNext 14 / HRMS 14 / Healthcare 14 and Frappe 15.130 / ERPNext 15.128 / HRMS 15 / Healthcare 15.3 | `hmis/tests/` | `bench --site test_site run-tests --app hmis`; CI matrix v14, v15, v16, develop(v17, allowed to fail) |
+| Integration tests (67) — verified passing on Frappe 14.101 / ERPNext 14 / HRMS 14 / Healthcare 14 and Frappe 15.130 / ERPNext 15.128 / HRMS 15 / Healthcare 15.3 | `hmis/tests/` | `bench --site test_site run-tests --app hmis`; CI matrix v14, v15, v16, develop(v17, allowed to fail) |
 | Migration idempotency | CI | `bench migrate` after tests |
 
 Integration coverage: token issue/geo/QR/forged QR/access key/registration/
