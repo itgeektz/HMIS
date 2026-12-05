@@ -135,13 +135,15 @@ def _user_scope(user: str) -> dict:
 	all_scopes = frappe.cache().get_value(USER_KEY) or {}
 	if user in all_scopes:
 		return all_scopes[user]
-	scope = {"companies": [], "departments": [], "practitioner": None, "authority": []}
+	scope = {"companies": [], "departments": [], "practitioner": None, "authority": [], "staff_type": None, "employee": None}
 	if compat.doctype_exists("HMIS Clinical Staff") and frappe.db.exists("HMIS Clinical Staff", user):
 		staff = frappe.get_doc("HMIS Clinical Staff", user)
 		if cint(staff.enabled):
 			scope["companies"] = [r.company for r in staff.companies]
 			scope["departments"] = [r.medical_department for r in staff.departments]
 			scope["practitioner"] = staff.practitioner
+			scope["staff_type"] = staff.staff_type
+	scope["employee"] = frappe.db.get_value("Employee", {"user_id": user, "status": "Active"}, "name") if compat.doctype_exists("Employee") else None
 	if not scope["practitioner"]:
 		scope["practitioner"] = frappe.db.get_value("Healthcare Practitioner", {"user_id": user}, "name")
 	if scope["practitioner"]:
@@ -199,7 +201,7 @@ def get_user_context(user: Optional[str] = None, patient: Optional[str] = None) 
 	loc = _local()
 	key = ("user", user)
 	if key not in loc:
-		scope = _user_scope(user)
+		scope = _workforce_gate(_user_scope(user))
 		loc[key] = UserContext(
 			user=user,
 			roles=compat.get_roles(user),
@@ -213,6 +215,27 @@ def get_user_context(user: Optional[str] = None, patient: Optional[str] = None) 
 	if patient and patient not in ctx.care_patients and has_care_relationship(ctx, patient):
 		ctx.care_patients.add(patient)
 	return ctx
+
+
+def _workforce_gate(scope: dict) -> dict:
+	"""HRMS-driven narrowing: expired 'Record Access' credentials remove clinical
+	scope; shift-bound staff keep department access only while on duty."""
+	emp = scope.get("employee")
+	if not emp:
+		return scope
+	scope = dict(scope)
+	from hmis.hr.credentials import blocked
+
+	if "Record Access" in blocked(emp):
+		scope["practitioner"] = None
+		scope["departments"] = []
+		return scope
+	if cint(settings().get("shift_bound_department_access")) and scope.get("staff_type") not in (None, "Doctor"):
+		from hmis.hr.roster import on_duty
+
+		if not on_duty(emp):
+			scope["departments"] = []
+	return scope
 
 
 def care_cutoff():

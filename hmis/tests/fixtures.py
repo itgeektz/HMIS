@@ -283,3 +283,145 @@ def appointment_type(name="HMIS Consultation"):
 	if not frappe.db.exists("Appointment Type", name):
 		frappe.get_doc({"doctype": "Appointment Type", "appointment_type": name, "default_duration": 15}).insert(ignore_permissions=True)
 	return name
+
+
+# --------------------------------------------------------------------------- HRMS / ERPNext helpers
+def holiday_list(company=COMPANY, holidays=()):
+	from frappe.utils import add_years, getdate
+
+	name = f"HMIS HL {company}"[:140]
+	if not frappe.db.exists("Holiday List", name):
+		frappe.get_doc(
+			{
+				"doctype": "Holiday List",
+				"holiday_list_name": name,
+				"from_date": add_years(nowdate(), -1),
+				"to_date": add_years(nowdate(), 1),
+				"holidays": [{"holiday_date": d, "description": "Holiday"} for d in holidays],
+			}
+		).insert(ignore_permissions=True)
+	else:
+		hl = frappe.get_doc("Holiday List", name)
+		have = {getdate(h.holiday_date) for h in hl.holidays}
+		for d in holidays:
+			if getdate(d) not in have:
+				hl.append("holidays", {"holiday_date": d, "description": "Holiday"})
+		hl.save(ignore_permissions=True)
+	frappe.db.set_value("Company", company, "default_holiday_list", name)
+	return name
+
+
+def employee(user_id=None, staff_type="Doctor", dept=None, company=COMPANY, credentials=()):
+	e = frappe.get_doc(
+		{
+			"doctype": "Employee",
+			"first_name": uid("Emp"),
+			"gender": gender("Male"),
+			"date_of_birth": "1985-01-01",
+			"date_of_joining": "2020-01-01",
+			"company": company,
+			"status": "Active",
+			"user_id": user_id,
+			"holiday_list": holiday_list(company),
+			"hmis_staff_type": staff_type,
+			"hmis_medical_department": dept,
+			"hmis_credentials": list(credentials),
+		}
+	)
+	e.insert(ignore_permissions=True)
+	return e
+
+
+def link_practitioner(practitioner_name, employee_name):
+	frappe.db.set_value("Healthcare Practitioner", practitioner_name, "employee", employee_name)
+	frappe.get_doc("Employee", employee_name).save(ignore_permissions=True)  # triggers sync
+
+
+def shift(employee_name, start="08:00:00", end="16:00:00", company=COMPANY, start_date=None):
+	st_name = f"HMIS {start[:5]}-{end[:5]}"
+	if not frappe.db.exists("Shift Type", st_name):
+		st = frappe.new_doc("Shift Type")
+		st.name = st_name
+		st.update({"start_time": start, "end_time": end})
+		for f in ("begin_check_in_before_shift_start_time", "allow_check_out_after_shift_end_time"):
+			if st.meta.has_field(f):
+				st.set(f, 0)
+		st.flags.name_set = True
+		st.insert(ignore_permissions=True, set_name=st_name)
+	sa = frappe.get_doc({"doctype": "Shift Assignment", "employee": employee_name, "shift_type": st_name, "company": company, "start_date": start_date or nowdate(), "status": "Active"})
+	sa.insert(ignore_permissions=True)
+	sa.submit()
+	return sa.name
+
+
+def lwp_leave_type():
+	if not frappe.db.exists("Leave Type", "HMIS Unpaid"):
+		frappe.get_doc({"doctype": "Leave Type", "leave_type_name": "HMIS Unpaid", "is_lwp": 1, "allow_negative": 1}).insert(ignore_permissions=True)
+	return "HMIS Unpaid"
+
+
+def approved_leave(employee_name, from_date, to_date, company=COMPANY):
+	la = frappe.get_doc(
+		{
+			"doctype": "Leave Application",
+			"employee": employee_name,
+			"leave_type": lwp_leave_type(),
+			"from_date": from_date,
+			"to_date": to_date,
+			"company": company,
+			"status": "Approved",
+			"posting_date": nowdate(),
+		}
+	)
+	la.flags.ignore_permissions = True
+	la.insert()
+	la.submit()
+	return la
+
+
+def warehouse(company=COMPANY):
+	return frappe.db.get_value("Warehouse", {"company": company, "is_group": 0, "warehouse_name": ("like", "Stores%")}) or frappe.db.get_value(
+		"Warehouse", {"company": company, "is_group": 0}
+	)
+
+
+def company_settings(company=COMPANY, **values):
+	if frappe.db.exists("HMIS Company Settings", company):
+		cs = frappe.get_doc("HMIS Company Settings", company)
+	else:
+		cs = frappe.get_doc({"doctype": "HMIS Company Settings", "company": company})
+	cs.update(values)
+	cs.save(ignore_permissions=True) if not cs.is_new() else cs.insert(ignore_permissions=True)
+	return cs
+
+
+def receive(item_code, qty, wh, rate=100, batch_no=None, company=COMPANY):
+	se = frappe.new_doc("Stock Entry")
+	se.stock_entry_type = "Material Receipt"
+	se.purpose = "Material Receipt"
+	se.company = company
+	row = {"item_code": item_code, "qty": qty, "t_warehouse": wh, "basic_rate": rate, "conversion_factor": 1, "uom": frappe.db.get_value("Item", item_code, "stock_uom")}
+	if batch_no:
+		row["batch_no"] = batch_no
+		if frappe.get_meta("Stock Entry Detail").has_field("use_serial_batch_fields"):
+			row["use_serial_batch_fields"] = 1
+	se.append("items", row)
+	se.insert(ignore_permissions=True)
+	se.submit()
+	return se.name
+
+
+def batch(item_code, expiry, name=None):
+	name = name or uid("BT")
+	frappe.get_doc({"doctype": "Batch", "batch_id": name, "item": item_code, "expiry_date": expiry}).insert(ignore_permissions=True)
+	return name
+
+
+def settings_set(**values):
+	s = frappe.get_single("HMIS Settings")
+	s.update(values)
+	s.flags.ignore_permissions = True
+	s.save()
+	from hmis.utils.context import clear_policy_cache
+
+	clear_policy_cache()

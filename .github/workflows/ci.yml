@@ -129,6 +129,7 @@ jobs:
         working-directory: /home/runner/frappe-bench
         run: |
           bench get-app --skip-assets --branch ${{ matrix.erpnext_branch }} erpnext https://github.com/frappe/erpnext
+          bench get-app --skip-assets --branch ${{ matrix.erpnext_branch }} hrms https://github.com/frappe/hrms
           bench get-app --skip-assets --branch ${{ matrix.healthcare_branch }} healthcare https://github.com/${{ matrix.healthcare_repo }}
           bench get-app --skip-assets hmis $GITHUB_WORKSPACE/hmis
 
@@ -139,6 +140,7 @@ jobs:
             || bench new-site test_site --mariadb-root-password root --admin-password admin
           bench --site test_site set-config allow_tests true
           bench --site test_site install-app erpnext
+          bench --site test_site install-app hrms
           bench --site test_site install-app healthcare
           bench --site test_site install-app hmis
 

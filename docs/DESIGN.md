@@ -29,6 +29,8 @@ hospital name.
 | Clinical | HMIS Encounter Diagnosis (ICD-11), HMIS Patient Allergy, *Patient EMR* page | Diagnosis coding, allergies, doctor's single view |
 | Records Security | Specialty Sharing Group, Medical Record Access Grant, Medical Record Access Log | Configurable specialty sharing, break-glass, approvals, audit |
 | Revenue Cycle | HMIS Payer Plan (+ HMIS Coverage Rule), HMIS Patient Policy | Insurer/corporate rules, policy validity, payer split |
+| Workforce (HRMS) | HMIS Credential Type, HMIS Staff Credential (on Employee), HMIS Fee Share Rule, HMIS Fee Share Entry | Staff sync, roster, credentials, fee sharing |
+| Operations (ERPNext) | HMIS Dispense, HMIS Claim Batch, HMIS Rejection Reason, HMIS Revenue by Department report | Dispensing, claims, department accounting, reorder |
 
 Core Healthcare doctypes reused unchanged: Patient, Patient Appointment, Vital
 Signs, Patient Encounter (+ Drug/Lab/Procedure prescriptions), Lab Test,
@@ -164,6 +166,25 @@ totals are conserved to the cent. If a user later edits a payer invoice and
 adds something the plan does not cover, validation moves those lines to a
 patient invoice automatically (or blocks submission if auto-correct is off).
 
+## 3.8 Workforce (HRMS)
+
+| Capability | How it works |
+|---|---|
+| Staff master | **Employee** is the source of truth. Custom fields: Clinical Staff Type, Medical Department (or mapped from the HR Department), linked Practitioner, Licences & Credentials table. Saving an Employee upserts *HMIS Clinical Staff* (company + department scope) and keeps the practitioner Active/Inactive; an employee who leaves loses access and open grants are revoked. |
+| Roster & availability | HRMS Shift Assignments (incl. overnight shifts), approved Leave Applications (incl. half days) and the employee/company Holiday List. Appointments are blocked during leave/holidays and, optionally, outside shifts. Approving leave flags already-booked appointments *Needs Rescheduling* and gives the front desk a ToDo. |
+| Shift-bound access (optional) | Nurses and allied staff see their departments' patients only while on shift; doctors keep care-relationship access. |
+| Credentials | Credential Types (seeded: Medical Practising Licence, Nursing Licence, Pharmacy Licence, BLS) define who needs them, warning window, grace days, and what an expired/missing one blocks: **Prescribing** (encounter submit), **Record Access** (clinical scope removed), **Appointments** (booking). Daily reminders to HR and the employee. |
+| Fee sharing | Fee Share Rules by company, practitioner, department, item/item group/order type; % and/or fixed per unit; *Billed* or *Collected* basis; priority. Shares accrue when a visit invoice is submitted, reverse on cancel (negative entry if already paid). `run_payout` creates one **Additional Salary** per employee (component *Clinician Fee Share*) and one draft **Purchase Invoice** per visiting practitioner's supplier. |
+
+## 3.9 Operations (ERPNext)
+
+| Capability | How it works |
+|---|---|
+| Pharmacy dispensing | Submitting an encounter with drugs creates an *HMIS Dispense* worklist entry for the right warehouse and department cost center. Batch items are split across batches **first-expiry-first-out**, skipping expired and short-dated batches (minimum shelf life setting). Submit checks stock, allows partial dispensing (configurable) and posts a **Stock Entry (Material Issue)**; returns post a Material Receipt. Billing stays on the non-stock payer/patient invoices, so stock and revenue are never double counted. |
+| Insurance claims | *HMIS Claim Batch* per payer and period pulls unclaimed payer invoices, is marked submitted with the payer's reference, then settled from the remittance (line-by-line or lump sum allocated oldest first). Paid amounts → one **Payment Entry**; rejections follow the *HMIS Rejection Reason* action: **Write Off** (Journal Entry to the claim write-off account), **Bill Patient** (Journal Entry moving the receivable from payer to patient) or **Resubmit** (stays open for the next batch). Posting is idempotent. |
+| Department accounting | HMIS Company Settings maps each medical department to a cost center (and optional income account). Visit invoices, dispensing stock entries and claim journal entries carry it. Report **HMIS Revenue by Department**: payer vs patient revenue, visits, clinician fee share and net contribution. |
+| Procurement | Daily (optional) or on demand: consumption over the look-back window, lead time, safety stock and cover days (or the item's warehouse reorder level) produce **Material Request** drafts for the pharmacy warehouses, rounded to the item's minimum order qty and net of open orders. |
+
 ## 4. Medical record security
 
 Protected doctypes (default: Patient Encounter, Vital Signs, Lab Test,
@@ -228,8 +249,8 @@ append-only *Medical Record Access Log* (user, patient, document, rule, IP).
 
 | Layer | Where | Runs |
 |---|---|---|
-| Engine unit tests (101 tests) | `tests/unit/` | `pytest` anywhere, no bench; CI on Python 3.10–3.14 |
-| Integration tests (49) — verified passing on Frappe 14.101 / ERPNext 14 / Healthcare 14 and Frappe 15.130 / ERPNext 15.128 / Healthcare 15.3 | `hmis/tests/` | `bench --site test_site run-tests --app hmis`; CI matrix v14, v15, v16, develop(v17, allowed to fail) |
+| Engine unit tests (118 tests) | `tests/unit/` | `pytest` anywhere, no bench; CI on Python 3.10–3.14 |
+| Integration tests (66) — verified passing on Frappe 14.101 / ERPNext 14 / HRMS 14 / Healthcare 14 and Frappe 15.130 / ERPNext 15.128 / HRMS 15 / Healthcare 15.3 | `hmis/tests/` | `bench --site test_site run-tests --app hmis`; CI matrix v14, v15, v16, develop(v17, allowed to fail) |
 | Migration idempotency | CI | `bench migrate` after tests |
 
 Integration coverage: token issue/geo/QR/forged QR/access key/registration/

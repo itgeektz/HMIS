@@ -11,7 +11,7 @@ app_icon = "octicon octicon-pulse"
 app_color = "#0E7C86"
 
 # honoured by v15+, ignored by v14
-required_apps = ["frappe", "erpnext", "healthcare"]
+required_apps = ["frappe", "erpnext", "hrms", "healthcare"]
 
 add_to_apps_screen = [
 	{"name": "hmis", "logo": "/assets/hmis/images/hmis.svg", "title": "HMIS", "route": "/app/patient-visit"}
@@ -28,6 +28,7 @@ doctype_js = {
 	"Patient": "public/js/patient.js",
 	"Patient Appointment": "public/js/patient_appointment.js",
 	"Sales Invoice": "public/js/sales_invoice.js",
+	"Employee": "public/js/employee.js",
 }
 
 # --------------------------------------------------------------------------- document events
@@ -36,6 +37,7 @@ doctype_js = {
 
 doc_events = {
 	"Patient Appointment": {
+		"validate": "hmis.hr.roster.validate_appointment",
 		"after_insert": "hmis.events.patient_appointment.after_insert",
 		"on_update": "hmis.events.patient_appointment.on_update",
 		"on_cancel": "hmis.events.patient_appointment.on_cancel",
@@ -47,8 +49,8 @@ doc_events = {
 	},
 	"Patient Encounter": {
 		"validate": "hmis.events.patient_encounter.validate",
-		"before_submit": "hmis.events.patient_encounter.before_submit",
-		"on_submit": "hmis.events.patient_encounter.on_submit",
+		"before_submit": ["hmis.events.patient_encounter.before_submit", "hmis.hr.credentials.validate_encounter_prescriber"],
+		"on_submit": ["hmis.events.patient_encounter.on_submit", "hmis.ops.dispense.from_encounter"],
 		"on_cancel": "hmis.events.patient_encounter.on_cancel",
 	},
 	"Patient": {
@@ -57,7 +59,15 @@ doc_events = {
 	"Sales Invoice": {
 		"validate": "hmis.events.sales_invoice.validate",
 		"before_submit": "hmis.events.sales_invoice.before_submit",
+		"on_submit": "hmis.hr.fees.accrue",
+		"on_cancel": "hmis.hr.fees.reverse",
 	},
+	"Employee": {
+		"validate": "hmis.hr.events.validate_employee",
+		"on_update": ["hmis.hr.staff.on_update", "hmis.hr.credentials.clear_cache"],
+	},
+	"Leave Application": {"on_submit": "hmis.hr.roster.on_leave_approved"},
+	"HMIS Credential Type": {"on_update": "hmis.hr.credentials.clear_cache"},
 	"Healthcare Practitioner": {"on_update": "hmis.events.practitioner.on_update"},
 	"Specialty Sharing Group": {"on_update": "hmis.utils.context.clear_policy_cache"},
 	"HMIS Settings": {"on_update": ["hmis.utils.context.clear_policy_cache", "hmis.events.practitioner.narrow_all_hook"]},
@@ -86,7 +96,8 @@ scheduler_events = {
 			"hmis.api.token.mark_no_shows",
 		],
 	},
-	"hourly": ["hmis.api.emr.expire_grants"],
+	"hourly": ["hmis.api.emr.expire_grants", "hmis.hr.fees.release_collected"],
+	"daily": ["hmis.hr.credentials.notify_expiring", "hmis.ops.procurement.daily_reorder"],
 }
 
 # --------------------------------------------------------------------------- website

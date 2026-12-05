@@ -12,6 +12,11 @@
   "cb_1",
   "ipd_warehouse",
   "default_price_list",
+  "sb_accounting",
+  "default_cost_center",
+  "claim_write_off_account",
+  "cb_2",
+  "department_cost_centers",
   "sb_record_authority",
   "authority_users"
  ],
@@ -58,6 +63,35 @@
    "fieldtype": "Link",
    "label": "Default Price List",
    "options": "Price List"
+  },
+  {
+   "fieldname": "sb_accounting",
+   "fieldtype": "Section Break",
+   "label": "Accounting"
+  },
+  {
+   "fieldname": "default_cost_center",
+   "fieldtype": "Link",
+   "label": "Default Cost Center",
+   "options": "Cost Center"
+  },
+  {
+   "description": "Expense account for rejected claims written off",
+   "fieldname": "claim_write_off_account",
+   "fieldtype": "Link",
+   "label": "Claim Write Off Account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "department_cost_centers",
+   "fieldtype": "Table",
+   "label": "Department Cost Centers",
+   "options": "HMIS Department Cost Center"
   },
   {
    "description": "Users who hold authority over medical records of this company (approve access requests, receive break-glass alerts)",

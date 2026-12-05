@@ -3,3 +3,5 @@ Patient Flow
 Clinical
 Records Security
 Revenue Cycle
+Workforce
+Operations

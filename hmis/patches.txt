@@ -3,3 +3,5 @@
 [post_model_sync]
 hmis.patches.v1_0.sync_custom_fields
 hmis.patches.v1_0.default_settings
+hmis.patches.v1_1.backfill_settings_defaults
+hmis.patches.v1_1.seed_workforce_operations

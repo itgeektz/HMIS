@@ -33,6 +33,7 @@ def get_custom_fields():
 		"Patient Appointment": [
 			_f("hmis_visit", "Link", "Patient Visit", "", options="Patient Visit", read_only=1, allow_on_submit=1),
 			_f("hmis_queue_token", "Link", "Queue Token", "hmis_visit", options="HMIS Queue Token", read_only=1, allow_on_submit=1),
+			_f("hmis_needs_reschedule", "Check", "Needs Rescheduling (leave)", "hmis_queue_token", read_only=1, allow_on_submit=1),
 		],
 		"Vital Signs": [
 			_f("hmis_sb_vitals", "Section Break", "Early Warning (NEWS2)", "bp"),
@@ -55,6 +56,16 @@ def get_custom_fields():
 			_f("hmis_icd11_diagnoses", "Table", "ICD-11 Diagnoses", "hmis_sb_dx", options="HMIS Encounter Diagnosis"),
 			_f("hmis_order_check_html", "HTML", "Order Checks", "hmis_icd11_diagnoses"),
 			_f("hmis_order_checks", "Long Text", "Order Check Data", "hmis_order_check_html", hidden=1, read_only=1, no_copy=1),
+		],
+		"Employee": [
+			_f("hmis_sb_clinical", "Section Break", "Clinical Role (HMIS)", "", collapsible=1),
+			_f("hmis_staff_type", "Select", "Clinical Staff Type", "hmis_sb_clinical", options="\nDoctor\nNurse\nLaboratory\nRadiology\nPharmacy\nMedical Records\nFront Desk\nOther"),
+			_f("hmis_medical_department", "Link", "Medical Department", "hmis_staff_type", options="Medical Department"),
+			_f("hmis_practitioner", "Link", "Healthcare Practitioner", "hmis_medical_department", options="Healthcare Practitioner", read_only=1),
+			_f("hmis_credentials", "Table", "Licences & Credentials", "hmis_practitioner", options="HMIS Staff Credential"),
+		],
+		"Department": [
+			_f("hmis_medical_department", "Link", "Medical Department (HMIS)", "department_name", options="Medical Department"),
 		],
 		"Item": [
 			_f("hmis_generic_name", "Data", "Generic / Active Ingredient", "item_group", description="Used for allergy checks"),

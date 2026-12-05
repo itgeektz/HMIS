@@ -37,6 +37,27 @@
   "sb_billing",
   "auto_correct_payer",
   "preauth_missing_moves_to_patient",
+  "sb_workforce_hrms",
+  "sync_employees",
+  "require_shift_for_appointments",
+  "block_appointments_on_leave",
+  "cb_6",
+  "shift_bound_department_access",
+  "credential_check",
+  "fee_salary_component",
+  "fee_payout_item",
+  "sb_pharmacy_procurement",
+  "auto_create_dispense",
+  "min_shelf_days",
+  "allow_partial_dispense",
+  "cb_7",
+  "auto_reorder",
+  "reorder_lookback_days",
+  "reorder_lead_time_days",
+  "reorder_safety_days",
+  "reorder_cover_days",
+  "sb_insurance_claims",
+  "default_rejection_action",
   "sb_who_icd_11_api",
   "who_icd_client_id",
   "who_icd_client_secret",
@@ -244,6 +265,140 @@
    "fieldname": "preauth_missing_moves_to_patient",
    "fieldtype": "Check",
    "label": "Preauth Missing Moves To Patient"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_workforce_hrms",
+   "fieldtype": "Section Break",
+   "label": "Workforce (HRMS)"
+  },
+  {
+   "default": "1",
+   "description": "Employee is the source of truth for Clinical Staff and Practitioner status",
+   "fieldname": "sync_employees",
+   "fieldtype": "Check",
+   "label": "Sync Employees"
+  },
+  {
+   "default": "0",
+   "description": "Practitioner must have a Shift Assignment covering the appointment time",
+   "fieldname": "require_shift_for_appointments",
+   "fieldtype": "Check",
+   "label": "Require Shift For Appointments"
+  },
+  {
+   "default": "1",
+   "fieldname": "block_appointments_on_leave",
+   "fieldtype": "Check",
+   "label": "Block Appointments On Leave"
+  },
+  {
+   "fieldname": "cb_6",
+   "fieldtype": "Column Break",
+   "label": "Cb 6"
+  },
+  {
+   "default": "0",
+   "description": "Nurses and allied staff see their departments' patients only while on shift",
+   "fieldname": "shift_bound_department_access",
+   "fieldtype": "Check",
+   "label": "Shift Bound Department Access"
+  },
+  {
+   "default": "1",
+   "description": "Enforce Credential Types (block prescribing / access / appointments when expired)",
+   "fieldname": "credential_check",
+   "fieldtype": "Check",
+   "label": "Credential Check"
+  },
+  {
+   "description": "Earning component used for clinician fee share in payroll",
+   "fieldname": "fee_salary_component",
+   "fieldtype": "Link",
+   "label": "Fee Salary Component",
+   "options": "Salary Component"
+  },
+  {
+   "description": "Service item used on Purchase Invoices for visiting (non-employee) practitioners",
+   "fieldname": "fee_payout_item",
+   "fieldtype": "Link",
+   "label": "Fee Payout Item",
+   "options": "Item"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_pharmacy_procurement",
+   "fieldtype": "Section Break",
+   "label": "Pharmacy & Procurement"
+  },
+  {
+   "default": "1",
+   "description": "Create a pharmacy dispense worklist entry when an encounter with drugs is submitted",
+   "fieldname": "auto_create_dispense",
+   "fieldtype": "Check",
+   "label": "Auto Create Dispense"
+  },
+  {
+   "default": "0",
+   "description": "Do not dispense batches expiring within N days",
+   "fieldname": "min_shelf_days",
+   "fieldtype": "Int",
+   "label": "Min Shelf Days"
+  },
+  {
+   "default": "1",
+   "fieldname": "allow_partial_dispense",
+   "fieldtype": "Check",
+   "label": "Allow Partial Dispense"
+  },
+  {
+   "fieldname": "cb_7",
+   "fieldtype": "Column Break",
+   "label": "Cb 7"
+  },
+  {
+   "default": "0",
+   "description": "Create draft Material Requests daily for pharmacy warehouses",
+   "fieldname": "auto_reorder",
+   "fieldtype": "Check",
+   "label": "Auto Reorder"
+  },
+  {
+   "default": "30",
+   "fieldname": "reorder_lookback_days",
+   "fieldtype": "Int",
+   "label": "Reorder Lookback Days"
+  },
+  {
+   "default": "7",
+   "fieldname": "reorder_lead_time_days",
+   "fieldtype": "Int",
+   "label": "Reorder Lead Time Days"
+  },
+  {
+   "default": "7",
+   "fieldname": "reorder_safety_days",
+   "fieldtype": "Int",
+   "label": "Reorder Safety Days"
+  },
+  {
+   "default": "30",
+   "fieldname": "reorder_cover_days",
+   "fieldtype": "Int",
+   "label": "Reorder Cover Days"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_insurance_claims",
+   "fieldtype": "Section Break",
+   "label": "Insurance Claims"
+  },
+  {
+   "default": "Resubmit",
+   "fieldname": "default_rejection_action",
+   "fieldtype": "Select",
+   "label": "Default Rejection Action",
+   "options": "Resubmit\nWrite Off\nBill Patient"
   },
   {
    "collapsible": 1,

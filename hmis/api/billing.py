@@ -105,6 +105,12 @@ def _make_invoice(visit, customer, role, lines, price_list, kinds, plan_doc=None
 	)
 	if si.meta.has_field("patient"):
 		si.patient = visit.patient
+	from hmis.ops.accounting import cost_center_for, income_account_for
+
+	cc = cost_center_for(visit.company, visit.medical_department)
+	income = income_account_for(visit.company, visit.medical_department)
+	if cc:
+		si.cost_center = cc
 	for line in lines:
 		si.append(
 			"items",
@@ -121,6 +127,10 @@ def _make_invoice(visit, customer, role, lines, price_list, kinds, plan_doc=None
 	for row, line in zip(si.items, lines):
 		row.rate = float(line.rate)
 		row.amount = float(line.amount)
+		if cc:
+			row.cost_center = cc
+		if income:
+			row.income_account = income
 	si.calculate_taxes_and_totals()
 	si.insert()
 	return si.name

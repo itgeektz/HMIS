@@ -27,6 +27,7 @@ ROLES = {
 	"Physician": "Consults, diagnoses and orders",
 	"Medical Records Officer": "Record authority: approves access, reviews audit",
 	"HMIS Billing": "Raises payer and patient invoices",
+	"HMIS Pharmacist": "Dispenses and returns medicines",
 }
 
 # Encounter order tables across healthcare versions and hms_tz:

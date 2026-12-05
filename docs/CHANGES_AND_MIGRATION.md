@@ -33,6 +33,16 @@ All additions to core doctypes are Custom Fields prefixed `hmis_`.
 
 These keep `hms_tz`/`regency` working alongside `hmis` and remove duplication.
 
+### Replacing hms_tz / regency features with ERPNext + HRMS equivalents
+
+| Today (hms_tz / regency) | With HMIS on ERPNext + HRMS |
+|---|---|
+| `Visiting Comission`, `VC Insurance Rate`, `VC Cash Rate` | HMIS Fee Share Rules → Additional Salary (employees) or Purchase Invoice (visiting doctors) |
+| Pharmacy via Delivery Note from encounter, hard-coded warehouses | HMIS Dispense → Stock Entry with FEFO batches, warehouses per company, department cost center |
+| `NHIF Patient Claim`, `NHIF Claim Reconciliation` (NHIF-specific) | Keep for NHIF; other payers use HMIS Claim Batch with Payment Entry and Journal Entry settlement |
+| `Practitioner Availability` (separate calendar) | HRMS Shift Assignment, Leave Application, Holiday List |
+| No licence tracking | HMIS Credential Types on Employee, enforced on prescribing / access / booking |
+
 ### `regency_p`
 1. Replace the hard-coded company → warehouse `if/elif` in `regency/regency/api/patient_encounter.py::create_sales_order` with:
    ```python
@@ -71,7 +81,12 @@ bench --site <site> install-app hmis           # creates roles, custom fields, d
 bench --site <site> execute hmis.setup.migrate_hms_tz.run --kwargs "{'dry_run': 1}"
 bench --site <site> execute hmis.setup.migrate_hms_tz.run
 
-# 4. load ICD-11 (WHO "LinearizationMiniOutput-MMS-en.txt", tab separated)
+# 4. HRMS: set Clinical Staff Type / Medical Department / credentials on each clinical Employee,
+#    link Healthcare Practitioner.employee; existing employees are synced by the v1.1 patch.
+#    Optional: Fee Share Rules, Shift Assignments, HMIS Settings > Workforce switches.
+# 5. ERPNext: in HMIS Company Settings map departments to cost centers and set the claim write-off account.
+
+# 6. load ICD-11 (WHO "LinearizationMiniOutput-MMS-en.txt", tab separated)
 bench --site <site> execute hmis.api.icd11.import_csv --kwargs "{'path': '/path/to/file.txt'}"
 ```
 
