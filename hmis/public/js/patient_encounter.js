@@ -2,7 +2,7 @@
 (() => {
 	const SEVERITY_COLOR = { block: "red", warn: "orange", info: "blue" };
 	const CHILD_TRIGGERS = {
-		"Drug Prescription": ["drug_code", "medication", "quantity", "hmis_patient_pays", "hmis_override_reason", "hmis_preauth_number"],
+		"Drug Prescription": ["drug_code", "medication", "quantity", "hmis_qty", "dosage", "period", "interval", "hmis_patient_pays", "hmis_override_reason", "hmis_preauth_number"],
 		"Lab Prescription": ["lab_test_code", "hmis_patient_pays", "hmis_override_reason", "hmis_preauth_number"],
 		"Procedure Prescription": ["procedure", "hmis_patient_pays", "hmis_override_reason", "hmis_preauth_number"],
 		"Radiology Procedure Prescription": ["radiology_examination_template", "hmis_patient_pays", "hmis_override_reason", "hmis_preauth_number"],

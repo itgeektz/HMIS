@@ -33,6 +33,7 @@ class TestRecordAccess(Base):
 		for name in frappe.get_all("Specialty Sharing Group", pluck="name"):
 			frappe.delete_doc("Specialty Sharing Group", name, ignore_permissions=True, force=True)
 		frappe.db.delete("Medical Record Access Grant", {"patient": self.patient})
+		frappe.db.delete("Patient Visit", {"patient": self.patient})
 		clear_policy_cache()
 		clear_user_cache()
 
@@ -40,8 +41,10 @@ class TestRecordAccess(Base):
 		frappe.set_user("Administrator")
 
 	def _can(self, user, doc=None):
+		"""Full Frappe permission stack (roles, user permissions, HMIS hook)."""
 		frappe.local.hmis_ctx = {}
-		return has_permission(doc or self.enc, "read", user)
+		doc = doc or self.enc
+		return bool(frappe.has_permission(doc.doctype, "read", doc, user=user)) and has_permission(doc, "read", user)
 
 	def test_author_can_read(self):
 		self.assertTrue(self._can(self.u_author))
@@ -138,6 +141,20 @@ class TestRecordAccess(Base):
 		visible = frappe.get_list("Patient Encounter", filters={"name": self.enc.name}, pluck="name")
 		frappe.set_user("Administrator")
 		self.assertEqual(visible, [self.enc.name])
+
+	def test_list_view_follows_care_relationship(self):
+		fx.visit(self.patient, self.p_ortho, self.ortho)
+		frappe.local.hmis_ctx = {}
+		self.assertTrue(self._can(self.u_ortho))
+		frappe.set_user(self.u_ortho)
+		visible = frappe.get_list("Patient Encounter", filters={"name": self.enc.name}, pluck="name")
+		frappe.set_user("Administrator")
+		self.assertEqual(visible, [self.enc.name])
+
+	def test_practitioner_user_permission_narrowed(self):
+		for up in frappe.get_all("User Permission", filters={"user": self.u_ortho, "allow": "Healthcare Practitioner"}, fields=["apply_to_all_doctypes", "applicable_for"]):
+			self.assertFalse(up.apply_to_all_doctypes)
+			self.assertEqual(up.applicable_for, "Healthcare Practitioner")
 
 	def test_query_conditions_empty_for_admin_and_disabled(self):
 		self.assertEqual(build_query_conditions("Patient Encounter", "Administrator"), "")

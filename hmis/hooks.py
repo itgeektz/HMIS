@@ -58,8 +58,9 @@ doc_events = {
 		"validate": "hmis.events.sales_invoice.validate",
 		"before_submit": "hmis.events.sales_invoice.before_submit",
 	},
+	"Healthcare Practitioner": {"on_update": "hmis.events.practitioner.on_update"},
 	"Specialty Sharing Group": {"on_update": "hmis.utils.context.clear_policy_cache"},
-	"HMIS Settings": {"on_update": "hmis.utils.context.clear_policy_cache"},
+	"HMIS Settings": {"on_update": ["hmis.utils.context.clear_policy_cache", "hmis.events.practitioner.narrow_all_hook"]},
 	"HMIS Clinical Staff": {"on_update": "hmis.utils.context.clear_user_cache"},
 	"HMIS Company Settings": {"on_update": "hmis.utils.context.clear_policy_cache"},
 }
@@ -71,6 +72,10 @@ for _dt in _PROTECTED:
 has_permission = {dt: "hmis.permissions.has_permission" for dt in _PROTECTED}
 permission_query_conditions = {
 	dt: "hmis.permissions.query_conditions_" + dt.lower().replace(" ", "_") for dt in _PROTECTED
+}
+
+override_whitelisted_methods = {
+	"healthcare.healthcare.doctype.patient_appointment.patient_appointment.update_status": "hmis.events.patient_appointment.update_status",
 }
 
 # --------------------------------------------------------------------------- scheduler

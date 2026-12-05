@@ -128,6 +128,10 @@ records are hidden and can request access or use emergency access.
 * Diagnostics and pharmacy use the core prescription tables (and hms_tz's
   radiology table when present). Every row gets: payer decision, check status,
   patient-pays flag, pre-auth number and override reason.
+* Dispense quantity: core Drug Prescription has no quantity field (v14/v15).
+  HMIS uses, in order, its own *Dispense Qty* override, hms_tz's `quantity`,
+  then Healthcare's `DrugPrescription.get_quantity()` (dosage strength ×
+  duration ÷ interval), so stock and billing use the real quantity.
 
 ### 3.6 Order checks (warn the doctor)
 
@@ -182,6 +186,19 @@ Decision order (first match wins):
 9. **Specialty Sharing Group**: user and record departments in the same group, for that doctype, in that company → allow
 10. Otherwise deny
 
+**Healthcare's practitioner User Permission.** Healthcare creates a User
+Permission tying each practitioner's user to their own *Healthcare
+Practitioner* record and applying it to **all** doctypes. Because encounters,
+lab tests and vitals link a practitioner, that alone hides every record written
+by another practitioner, which would silently defeat care relationships,
+sharing groups and break-glass. While enforcement is on, HMIS narrows that
+permission to the *Healthcare Practitioner* doctype only (on install, migrate,
+practitioner save and settings save) and makes the decision itself.
+
+**Calendar cancellations.** Healthcare cancels appointments from the calendar
+through `update_status`, a raw `set_value` that fires no document events; HMIS
+overrides that whitelisted method so the Patient Visit follows.
+
 Company scope comes from *HMIS Clinical Staff* (or User Permissions on Company).
 Departments come from Clinical Staff and the linked practitioner. Per doctype
 *bypass roles* exist for operational lists (e.g. front desk sees all Patient
@@ -212,7 +229,7 @@ append-only *Medical Record Access Log* (user, patient, document, rule, IP).
 | Layer | Where | Runs |
 |---|---|---|
 | Engine unit tests (101 tests) | `tests/unit/` | `pytest` anywhere, no bench; CI on Python 3.10–3.14 |
-| Integration tests | `hmis/tests/` | `bench --site test_site run-tests --app hmis`; CI matrix v14, v15, v16, develop(v17, allowed to fail) |
+| Integration tests (49) — verified passing on Frappe 14.101 / ERPNext 14 / Healthcare 14 and Frappe 15.130 / ERPNext 15.128 / Healthcare 15.3 | `hmis/tests/` | `bench --site test_site run-tests --app hmis`; CI matrix v14, v15, v16, develop(v17, allowed to fail) |
 | Migration idempotency | CI | `bench migrate` after tests |
 
 Integration coverage: token issue/geo/QR/forged QR/access key/registration/
@@ -221,4 +238,6 @@ doctype, other company, care relationship, restricted patient, break-glass,
 authority approval, list view = form check, append-only log); vitals → NEWS2 →
 visit; BMI/BP; ICD-11 validation, primary, chapter, sensitivity, required on
 submit; order checks payer + stock; inclusion plan; allergy block + override;
-appointment ⇄ visit; plan validation; payer invoice correction; split totals.
+appointment ⇄ visit (incl. calendar cancel/reopen); plan validation; payer
+invoice correction; split totals; EMR view with hidden-record count and audit;
+live order-check endpoint; call-next ordering; real payer + patient invoices.

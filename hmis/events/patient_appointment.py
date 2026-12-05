@@ -67,3 +67,26 @@ def on_cancel(doc, method=None):
 	name = _visit_name(doc.name)
 	if name:
 		frappe.db.set_value("Patient Visit", name, "status", "Cancelled")
+
+
+@frappe.whitelist()
+def update_status(appointment_id, status):
+	"""Wraps healthcare's update_status (a raw set_value that fires no hooks) so
+	the Patient Visit follows cancellations/reopenings made from the calendar."""
+	from healthcare.healthcare.doctype.patient_appointment.patient_appointment import update_status as _core
+
+	out = _core(appointment_id, status)
+	sync_visit_status(appointment_id)
+	return out
+
+
+def sync_visit_status(appointment_id):
+	status = frappe.db.get_value("Patient Appointment", appointment_id, "status")
+	name = _visit_name(appointment_id)
+	if not name:
+		return
+	current = frappe.db.get_value("Patient Visit", name, "status")
+	if status == "Cancelled" and current != "Cancelled":
+		frappe.db.set_value("Patient Visit", name, "status", "Cancelled")
+	elif status != "Cancelled" and current == "Cancelled":
+		frappe.db.set_value("Patient Visit", name, "status", "Booked")

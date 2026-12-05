@@ -39,9 +39,16 @@ def resolve_item(template_value: str, template_doctypes) -> Optional[str]:
 
 
 def row_qty(row) -> float:
-	for f in ("quantity", "qty", "prescribed_quantity", "no_of_sessions"):
+	"""Explicit quantity wins (HMIS override, hms_tz ``quantity``, therapy sessions);
+	otherwise core healthcare's own calculation (dosage strength x duration / interval)."""
+	for f in ("hmis_qty", "quantity", "qty", "prescribed_quantity", "no_of_sessions"):
 		if row.get(f):
 			return flt(row.get(f))
+	if hasattr(row, "get_quantity"):
+		try:
+			return flt(row.get_quantity()) or 1.0
+		except Exception:
+			pass
 	return 1.0
 
 

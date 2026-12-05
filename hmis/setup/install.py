@@ -18,6 +18,9 @@ def after_install():
 	from hmis.api.icd11 import ensure_standard
 
 	ensure_standard()
+	from hmis.events.practitioner import narrow_all
+
+	narrow_all()
 	frappe.db.commit()
 
 
@@ -25,8 +28,10 @@ def after_migrate():
 	create_roles()
 	install_custom_fields()
 	seed_settings(only_missing=True)
+	from hmis.events.practitioner import narrow_all
 	from hmis.utils.context import clear_policy_cache
 
+	narrow_all()
 	clear_policy_cache()
 
 

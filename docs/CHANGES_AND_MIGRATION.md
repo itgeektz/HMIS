@@ -14,7 +14,10 @@ not to replace them on day one. You can switch features on per site.
 | `hms_tz_p` | Diagnosis uses free `Diagnosis` codes (ICD-10 era) | No ICD-11 validation or post-coordination |
 | `hms_tz_p` | Vital Signs submit auto-creates the encounter; no early-warning score | Deteriorating patients are not flagged |
 | `hms_tz_p` | No token before registration; appointments and visits are separate flows with scheduler clean-ups | Queues are unmanaged; appointment ⇄ registration can drift |
-| `healthcare` fork | Version 14.0.2 base | Fine as the core for v14 sites; for v15+ use upstream healthcare branches |
+| `healthcare` fork | Version 14.0.2 base; its Patient Encounter JSON links hms_tz doctypes (`Healthcare Insurance Company`, `Encounter Category`, `Healthcare Package Order`) and company creation calls into hms_tz | The fork cannot be installed or have its schema changed without hms_tz **and** csf_tz present. Keep it only for existing v14 sites; for new or v15+ sites use upstream healthcare |
+| `hms_tz_p` | `requirements.txt` lists `frappe`, `erpnext`, `healthcare` as pip requirements (no trailing newline) | `pip install -e apps/hms_tz` pulls a PyPI "frappe" over the bench's own and breaks the bench. Empty that file (bench installs those apps) |
+| Healthcare (all) | Creates a User Permission tying each practitioner user to their own Practitioner record **for all doctypes** | Doctors can only list/open records they authored; HMIS narrows it to the Practitioner doctype when record access is enforced |
+| Healthcare (all) | Drug Prescription has no quantity field | HMIS uses its own *Dispense Qty* override or Healthcare's `get_quantity()` |
 
 ## 2. What the new `hmis` app adds (no edits to the other repos required)
 
@@ -44,7 +47,8 @@ These keep `hms_tz`/`regency` working alongside `hmis` and remove duplication.
 2. **Vitals → encounter**: keep `Vital Signs.on_submit → make_encounter` if you want automatic encounters; `hmis` only updates the visit and does not create encounters, so both can run. If you prefer the doctor to start the encounter from the queue, remove that hook.
 3. **Coverage**: keep NHIF-specific behaviour (folio, claims, authorization numbers) in `hms_tz`. For other payers, run the migration below so their rules live in HMIS Payer Plans. To avoid two sets of coverage pop-ups on the same encounter, skip the generic part of `on_submit_validation` (the "NOT COVERED" loop) when the visit's payer plan is an HMIS plan, e.g. `if doc.get("hmis_visit") and frappe.db.get_value("Patient Visit", doc.hmis_visit, "payer_plan"): return` before that loop, and leave NHIF plans on the existing path.
 4. **Diagnosis**: start capturing ICD-11 in *ICD-11 Diagnoses*; for NHIF claims that still need ICD-10, keep the existing `Codification Table` until NHIF accepts ICD-11.
-5. Delete committed backup files (`patient_encounter.py.backup_20260209_163235`, `patient_appointment_2.py`) from the repo.
+5. Empty `requirements.txt` (bench installs frappe/erpnext/healthcare; listing them makes pip replace the bench's frappe).
+6. Delete committed backup files (`patient_encounter.py.backup_20260209_163235`, `patient_appointment_2.py`) from the repo.
 
 ### `healthcare` fork
 No code change required. For v15/v16/v17 sites use the upstream healthcare branch matching the Frappe major; keep your fork for v14 sites.

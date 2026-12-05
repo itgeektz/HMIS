@@ -35,6 +35,10 @@ def book_appointment_with_registration(patient, practitioner, appointment_date, 
 			"duration": duration,
 		}
 	)
+	if appt.meta.has_field("appointment_for") and not appt.get("appointment_for"):
+		appt.appointment_for = "Practitioner"  # v15+ mandatory
+	if not appt.appointment_type:
+		appt.appointment_type = frappe.db.get_value("Appointment Type", {}, "name")
 	appt.flags.hmis_skip_visit = True
 	appt.insert()
 	visit = ensure_visit(appt, status="Booked", payer_type=payer_type, patient_policy=patient_policy, service_point=service_point)

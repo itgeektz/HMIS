@@ -76,6 +76,11 @@ def get_custom_fields():
 	}
 	for dt in ORDER_CHILD_DOCTYPES:
 		fields[dt] = [dict(f) for f in order_fields]
+	fields["Drug Prescription"].insert(
+		0,
+		_f("hmis_qty", "Float", "Dispense Qty", "", description="Leave empty to calculate from dosage, period and interval"),
+	)
+	fields["Drug Prescription"][1]["insert_after"] = "hmis_qty"
 	return fields
 
 

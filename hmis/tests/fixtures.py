@@ -18,9 +18,32 @@ def before_tests():
 		erpnext_before_tests()
 	except Exception:
 		frappe.log_error(title="erpnext before_tests failed (continuing)")
+	ensure_selling_defaults()
 	from hmis.setup.install import after_install
 
 	after_install()
+	frappe.db.commit()
+
+
+def _leaf(doctype, name, parent_field, root):
+	if not frappe.db.exists(doctype, name):
+		frappe.get_doc({"doctype": doctype, doctype.lower().replace(" ", "_") + "_name": name, parent_field: root, "is_group": 0}).insert(ignore_permissions=True)
+	return name
+
+
+def ensure_selling_defaults():
+	"""Patient.on_update creates a Customer from Selling Settings defaults; they must be leaf nodes."""
+	ss = frappe.get_single("Selling Settings")
+	cg = ss.customer_group
+	if not cg or frappe.db.get_value("Customer Group", cg, "is_group"):
+		root = frappe.db.get_value("Customer Group", {"is_group": 1, "parent_customer_group": ("in", ["", None])}) or "All Customer Groups"
+		ss.customer_group = _leaf("Customer Group", "HMIS Patients", "parent_customer_group", root)
+	t = ss.territory
+	if not t or frappe.db.get_value("Territory", t, "is_group"):
+		root = frappe.db.get_value("Territory", {"is_group": 1, "parent_territory": ("in", ["", None])}) or "All Territories"
+		ss.territory = _leaf("Territory", "HMIS Territory", "parent_territory", root)
+	ss.flags.ignore_permissions = True
+	ss.save()
 	frappe.db.commit()
 
 
@@ -233,3 +256,30 @@ def protect(*doctypes):
 	s.flags.ignore_permissions = True
 	s.save()
 	clear_policy_cache()
+
+
+def drug_row(item, qty=None):
+	"""Drug Prescription row valid on v14-v17 (v15+ makes dosage_form mandatory)."""
+	def first(dt, field, value):
+		name = frappe.db.get_value(dt, {})
+		if not name:
+			name = frappe.get_doc({"doctype": dt, field: value}).insert(ignore_permissions=True).name
+		return name
+
+	row = {
+		"drug_code": item,
+		"drug_name": item,
+		"dosage": first("Prescription Dosage", "dosage", "1-0-1"),
+		"period": frappe.db.get_value("Prescription Duration", {}),
+	}
+	if frappe.get_meta("Drug Prescription").has_field("dosage_form"):
+		row["dosage_form"] = first("Dosage Form", "dosage_form", "Tablet")
+	if qty is not None:
+		row["hmis_qty"] = qty
+	return row
+
+
+def appointment_type(name="HMIS Consultation"):
+	if not frappe.db.exists("Appointment Type", name):
+		frappe.get_doc({"doctype": "Appointment Type", "appointment_type": name, "default_duration": 15}).insert(ignore_permissions=True)
+	return name

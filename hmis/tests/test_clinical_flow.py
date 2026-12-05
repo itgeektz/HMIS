@@ -102,7 +102,7 @@ class TestClinicalFlow(Base):
 		wh = frappe.db.get_value("Warehouse", {"company": fx.COMPANY, "is_group": 0})
 		frappe.db.set_value("HMIS Company Settings", fx.COMPANY, "opd_insurance_warehouse", wh)
 		enc = fx.encounter(pat, self.prac, self.dept, hmis_visit=v)
-		enc.append("drug_prescription", {"drug_code": item, "drug_name": item, "dosage": frappe.db.get_value("Prescription Dosage", {}), "period": frappe.db.get_value("Prescription Duration", {}), "quantity": 5})
+		enc.append("drug_prescription", fx.drug_row(item, qty=5))
 		enc.flags.hmis_skip_checks = False
 		enc.save(ignore_permissions=True)
 		row = enc.drug_prescription[0]
@@ -118,7 +118,7 @@ class TestClinicalFlow(Base):
 		pol = fx.policy(pat, fx.plan(mode="Inclusion"))
 		v = fx.visit(pat, self.prac, self.dept, payer_type="Insurance", policy_name=pol)
 		enc = fx.encounter(pat, self.prac, self.dept, hmis_visit=v)
-		enc.append("drug_prescription", {"drug_code": item, "drug_name": item, "dosage": frappe.db.get_value("Prescription Dosage", {}), "period": frappe.db.get_value("Prescription Duration", {})})
+		enc.append("drug_prescription", fx.drug_row(item))
 		enc.flags.hmis_skip_checks = False
 		enc.save(ignore_permissions=True)
 		self.assertEqual(enc.drug_prescription[0].hmis_payer, "Patient")
@@ -133,7 +133,7 @@ class TestClinicalFlow(Base):
 		s.require_icd11_on_submit = 0
 		s.save(ignore_permissions=True)
 		enc = fx.encounter(pat.name, self.prac, self.dept)
-		enc.append("drug_prescription", {"drug_code": item, "drug_name": item, "dosage": frappe.db.get_value("Prescription Dosage", {}), "period": frappe.db.get_value("Prescription Duration", {})})
+		enc.append("drug_prescription", fx.drug_row(item))
 		enc.flags.hmis_skip_checks = False
 		enc.save(ignore_permissions=True)
 		with self.assertRaises(frappe.ValidationError):
@@ -149,13 +149,16 @@ class TestClinicalFlow(Base):
 
 		pat = fx.patient()
 		try:
-			res = book_appointment_with_registration(pat, self.prac, nowdate(), "11:00:00", fx.COMPANY, department=self.dept)
+			res = book_appointment_with_registration(pat, self.prac, nowdate(), "11:00:00", fx.COMPANY, department=self.dept, appointment_type=fx.appointment_type())
 		except frappe.ValidationError as e:  # practitioner schedule rules differ between healthcare versions
 			self.skipTest(f"appointment rules on this version: {e}")
 		visit = frappe.get_doc("Patient Visit", res["visit"])
 		self.assertEqual(visit.appointment, res["appointment"])
 		self.assertEqual(visit.status, "Booked")
-		appt = frappe.get_doc("Patient Appointment", res["appointment"])
-		appt.status = "Cancelled"
-		appt.save(ignore_permissions=True)
+		# the calendar cancels through healthcare's update_status endpoint (raw set_value, no hooks)
+		from hmis.events.patient_appointment import update_status
+
+		update_status(res["appointment"], "Cancelled")
 		self.assertEqual(frappe.db.get_value("Patient Visit", visit.name, "status"), "Cancelled")
+		update_status(res["appointment"], "Scheduled")
+		self.assertEqual(frappe.db.get_value("Patient Visit", visit.name, "status"), "Booked")
