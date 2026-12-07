@@ -319,10 +319,26 @@ def refresh_preauth(preauth):
 	return {"status": pa.status}
 
 
+PREAUTH_STATUS_MAP = {
+	"PENDING_DOCTOR_APPROVAL": "PENDING_DOCTOR_APPROVAL", "ACTIVE": "ACTIVE", "FINALISED": "FINALISED",
+	"CLARIFICATION_REQUESTED": "CLARIFICATION_REQUESTED", "CLARIFICATION_AFTER_AUTOMATIC_CHECKS": "CLARIFICATION_REQUESTED",
+	"REJECTED": "REJECTED", "CANCELLED": "CANCELLED", "EXPIRED": "EXPIRED",
+}
+
+
 def _apply_preauth_response(pa, res):
 	"""Surface every place SHA puts its reasons (notes, item/diagnosis/doctor
-	responses, flags, finalize note) so staff see SHA's words, not a status."""
-	pa.status = res.get("status") or pa.status
+	responses, flags, finalize note) so staff see SHA's words, not a status.
+	Statuses are mapped strictly: an unknown one is kept as text, never treated
+	as success, and raised to the integration owner."""
+	raw = (res.get("status") or "").upper()
+	unknown = None
+	if raw:
+		if raw in PREAUTH_STATUS_MAP:
+			pa.status = PREAUTH_STATUS_MAP[raw]
+		else:
+			unknown = raw
+			frappe.log_error(title=f"Unknown SHA preauth status {raw}", message=f"{pa.name}: {json.dumps(res, default=str)[:2000]}")
 	pa.sha_reference = res.get("id") or pa.sha_reference
 	if res.get("finalApprovedAmount") is not None:
 		pa.approved_amount = flt(res.get("finalApprovedAmount"))
@@ -349,6 +365,8 @@ def _apply_preauth_response(pa, res):
 		reasons.append(f"Final: {res['responseExtraData']['finalizeNote']}")
 	for f in res.get("preauthFlags") or []:
 		reasons.append(f"Flag: {f}")
+	if raw and raw != pa.status:
+		reasons.insert(0, f"SHA status: {raw}" + (" (not recognised: check with SHA before acting)" if unknown else ""))
 	pa.sha_notes = "\n".join(reasons)
 	pa.raw_response = json.dumps(res, default=str)[:60000]
 

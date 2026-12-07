@@ -364,6 +364,46 @@ class TestKenyaDHA(Base):
 		v.append("payers", {"payer_type": "SHA", "active": 1})
 		v.save(ignore_permissions=True)  # switched off: no DHA payer rules
 
+	def test_no_sha_billing_without_consent_or_for_capitation(self):
+		"""Biometric/OTP failure must not leave an SHA bill (patient is still seen)."""
+		from hmis.dha import payers as PY
+		from hmis.engine import multipayer as MP
+
+		pat, v = self._verified_visit()
+		vd = frappe.get_doc("Patient Visit", v)
+		vd.append("payers", {"payer_type": "SHA", "active": 1})
+		vd.append("payers", {"payer_type": "Cash", "active": 1})
+		vd.save(ignore_permissions=True)
+		with self.assertRaises(frappe.ValidationError) as ctx:
+			PY.make_invoices(v)
+		self.assertIn("consent", str(ctx.exception).lower())
+
+		consult, xray = fx.stock_item(), fx.stock_item()
+		for item, code in ((consult, "SHA-12-001"), (xray, "SHA-09-110")):
+			m = frappe.get_doc({"doctype": "Terminology Mapping", "reference_doctype": "Item", "local_item": item, "code_system": "SHA", "code": code, "status": "Draft"}).insert(ignore_permissions=True)
+			frappe.db.set_value("Terminology Mapping", m.name, "status", "Approved")
+		frappe.db.set_value("SHA Intervention", "SHA-09-110", "tariff", 1500)
+		lines = [MP.BillLine("l1", consult, 1, 500), MP.BillLine("l2", xray, 1, 2000)]
+		sha = PY.build_payers(frappe.get_doc("Patient Visit", v), lines)[0]
+		self.assertFalse(sha.terms["l1"].covered)  # no consent yet
+		self._open_claim(v)
+		sha = PY.build_payers(frappe.get_doc("Patient Visit", v), lines)[0]
+		self.assertFalse(sha.terms["l1"].covered)
+		self.assertIn("capitation", sha.terms["l1"].excluded_reason)
+		self.assertTrue(sha.terms["l2"].covered)
+		self.assertEqual(sha.terms["l2"].tariff_unit, 1500)
+
+	def test_unknown_preauth_status_is_not_success(self):
+		from hmis.dha import service as S
+
+		pa = frappe.new_doc("SHA Preauth")
+		pa.status = "ACTIVE"
+		S._apply_preauth_response(pa, {"status": "CLARIFICATION_AFTER_AUTOMATIC_CHECKS", "preauthNotes": [{"note": "Attach CONSULTANT_REPORT"}]})
+		self.assertEqual(pa.status, "CLARIFICATION_REQUESTED")
+		S._apply_preauth_response(pa, {"status": "UNDER_COMMITTEE_REVIEW"})
+		self.assertEqual(pa.status, "CLARIFICATION_REQUESTED")  # unchanged, never FINALISED
+		self.assertIn("not recognised", pa.sha_notes)
+
 	def test_control_centre_summary(self):
 		from hmis.dha import api
 

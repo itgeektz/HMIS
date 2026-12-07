@@ -53,12 +53,25 @@ def build_payers(v, lines):
 			credit_limit=flt(r.credit_limit) if (on("feature_credit_limits") and flt(r.credit_limit)) else None,
 			credit_used=flt(r.credit_used), alert_threshold_pct=flt(r.alert_threshold_pct) or 80, covers_prior_copay=bool(cint(r.covers_prior_copay)))
 		if r.payer_type == "SHA":
+			consent = sha_consent_state(v)
 			for ln in lines:
+				if consent:
+					# no SHA claim consent (OTP / fingerprint failed or not taken): SHA must not be billed
+					p.terms[ln.key] = MP.LineTerms(covered=False, excluded_reason=consent)
+					continue
 				res = resolve_sha_for_item(ln.item_code, setting, v.get("sha_scheme") or "UHC")
 				if not res.code:
 					p.terms[ln.key] = MP.LineTerms(covered=False, excluded_reason=res.reason)
 					continue
-				tariff = flt(frappe.db.get_value("SHA Intervention", res.code, "tariff"))
+				kind, tariff = frappe.db.get_value("SHA Intervention", res.code, ["kind", "tariff"]) or (None, 0)
+				if kind == "capitation":
+					# PHC capitation is paid per member, never per line on a fee-for-service bill
+					p.terms[ln.key] = MP.LineTerms(covered=False, excluded_reason=f"{res.code} is capitation: not billed per line")
+					continue
+				tariff = flt(tariff)
+				if not tariff:
+					p.terms[ln.key] = MP.LineTerms(covered=False, excluded_reason=f"{res.code} has no tariff: read it from SHA before billing")
+					continue
 				pre = frappe.db.get_value("SHA Intervention", res.code, "needs_preauth")
 				ok = not pre or bool(frappe.db.exists("SHA Preauth", {"visit": v.name, "intervention": res.code, "status": "FINALISED"}))
 				p.terms[ln.key] = MP.LineTerms(tariff_unit=tariff or None, preauth_ok=ok)
@@ -77,6 +90,17 @@ def build_payers(v, lines):
 						preauth_ok=not any(i.code == "PREAUTH_REQUIRED" for i in x.issues))
 		out.append(p)
 	return out
+
+
+def sha_consent_state(v):
+	"""None when SHA may be billed; otherwise the reason it may not."""
+	claim = v.get("sha_claim")
+	if not claim:
+		return "SHA claim consent not obtained (OTP / fingerprint): SHA cannot be billed"
+	status = frappe.db.get_value("SHA Claim", claim, "status")
+	if status in ("Cancelled", "Rejected", "Draft"):
+		return f"SHA claim {claim} is {status}: SHA cannot be billed"
+	return None
 
 
 def bill_lines(v):
@@ -108,6 +132,11 @@ def make_invoices(visit):
 	v = frappe.get_doc("Patient Visit", visit)
 	v.check_permission("write")
 	frappe.has_permission("Sales Invoice", "create", throw=True)
+	if on("feature_multipayer") and any(r.payer_type == "SHA" and cint(r.active) for r in v.payers):
+		reason = sha_consent_state(v)
+		if reason:
+			frappe.throw(_("{0}. Finish consent, or remove SHA from this visit's payers, before creating invoices. The patient can still be seen.").format(reason),
+				title=_("SHA consent pending"))
 	lines = bill_lines(v)
 	payers = build_payers(v, lines)
 	out = MP.split(lines, payers)
