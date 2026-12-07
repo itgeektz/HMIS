@@ -107,7 +107,46 @@ CREDENTIAL_TYPES = [
 ]
 
 
+# Starter SHA intervention structure (codes, access points, payment, flags) as
+# published on DHA's terminology server. Tariffs are left at 0: take the payable
+# amount for your facility level from GET /patients/benefits/interventions.
+SHA_STARTER = [
+	dict(code="SHA-12-001", intervention_name="Consultation", access_point="OP", kind="capitation", payment="Capitation", levels="2,3,4", schemes="UHC"),
+	dict(code="PMF-12-001", intervention_name="Consultation (POMSF)", access_point="OP", kind="fee", payment="Fee for service", levels="2,3,4,5,6", schemes="PMF"),
+	dict(code="SHA-12-009", intervention_name="Minor surgical/medical procedures", access_point="OP", kind="capitation", payment="Capitation", levels="2,3,4", schemes="UHC"),
+	dict(code="SHA-09-110", intervention_name="Chest X-ray AP", access_point="OP and IP", kind="fee"),
+	dict(code="SHA-09-055", intervention_name="MRI", access_point="OP and IP", kind="fee", needs_preauth=1, required_doc_types="PREAUTH_FORM\nIMAGING_RESULT"),
+	dict(code="SHA-07-001", intervention_name="Management of medical cases (per diem)", access_point="IP", kind="per_diem", payment="Per diem"),
+	dict(code="SHA-07-002", intervention_name="Management of surgical complications (per diem)", access_point="IP", kind="per_diem", payment="Per diem"),
+	dict(code="SHA-07-005", intervention_name="Post-partum complications", access_point="IP", kind="case", payment="Case based"),
+	dict(code="SHA-03-001", intervention_name="ICU", access_point="IP", kind="per_diem", payment="Per diem", critical_care=1),
+	dict(code="SHA-03-002", intervention_name="HDU", access_point="IP", kind="per_diem", payment="Per diem"),
+	dict(code="SHA-03-003", intervention_name="NICU", access_point="IP", kind="per_diem", payment="Per diem", critical_care=1, max_age=0.08),
+	dict(code="SHA-03-004", intervention_name="PICU", access_point="IP", kind="per_diem", payment="Per diem", critical_care=1, max_age=12),
+	dict(code="SHA-08-005", intervention_name="Vaginal delivery", access_point="IP", kind="case", payment="Case based", levels="2,3,4,5,6", schemes="UHC\nPMF", gender="Female", min_age=10, max_age=100, global_nights=2, required_doc_types="BIRTH_NOTIFICATION\nDISCHARGE_SUMMARY"),
+	dict(code="SHA-08-006", intervention_name="Caesarean section", access_point="IP", kind="case", payment="Case based", levels="3,4,5,6", gender="Female", global_nights=3),
+	dict(code="SHA-19-119", intervention_name="Appendicectomy", access_point="IP", kind="case", levels="4,5,6", needs_preauth=1, needs_manual_preauth_approval=1, requires_surgical_preauth=1, needs_doctor_authorization=1, global_nights=3),
+	dict(code="SHA-16-001", intervention_name="Haemodialysis session", access_point="OP and IP", kind="addon", tariff=10650, needs_preauth=1, required_doc_types="LAB_RESULTS"),
+	dict(code="SHA-16-007", intervention_name="Dialysis for acute kidney injury", access_point="IP", kind="addon"),
+	dict(code="SHA-01-001", intervention_name="Ambulance service (intra-metro <= 25 km)", access_point="OP and IP", kind="fee", payment="Fixed fee", emergency=1),
+	dict(code="SHA-01-002", intervention_name="Ambulance service (extra-metro > 25 km)", access_point="OP and IP", kind="fee", payment="Fixed fee", emergency=1),
+	dict(code="SHA-01-005", intervention_name="Shock states", access_point="OP and IP", kind="fee", emergency=1, schemes="ECCIF"),
+	dict(code="SHA-15-002", intervention_name="Physical therapy", access_point="OP and IP", kind="fee", levels="2,3,4,5,6", schemes="PMF"),
+]
+
+
+def seed_sha_starter():
+	if not compat.doctype_exists("SHA Intervention"):
+		return
+	for row in SHA_STARTER:
+		if not frappe.db.exists("SHA Intervention", row["code"]):
+			frappe.get_doc(dict({"doctype": "SHA Intervention", "enabled": 1}, **row)).insert(ignore_permissions=True)
+
+
 def seed_workforce_and_operations():
+	seed_sha_starter()
+	if compat.doctype_exists("DHA Settings"):
+		backfill_single_defaults("DHA Settings")
 	for reason, action in REJECTION_REASONS.items():
 		if compat.doctype_exists("HMIS Rejection Reason") and not frappe.db.exists("HMIS Rejection Reason", reason):
 			frappe.get_doc({"doctype": "HMIS Rejection Reason", "reason": reason, "action": action}).insert(ignore_permissions=True)

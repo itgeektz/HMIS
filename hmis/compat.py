@@ -92,6 +92,18 @@ def get_password(doctype: str, name: str, fieldname: str):
 	return get_decrypted_password(doctype, name, fieldname, raise_exception=False)
 
 
+def set_password(doctype: str, name: str, fieldname: str, value: str | None):
+	"""Store a Password field outside a save (db_set would keep it in clear text)."""
+	from frappe.utils.password import remove_encrypted_password, set_encrypted_password
+
+	if value:
+		set_encrypted_password(doctype, name, value, fieldname)
+		frappe.db.set_value(doctype, name, fieldname, "*" * len(value), update_modified=False)
+	else:
+		remove_encrypted_password(doctype, name, fieldname)
+		frappe.db.set_value(doctype, name, fieldname, None, update_modified=False)
+
+
 def get_roles(user: str | None = None):
 	return set(frappe.get_roles(user or frappe.session.user))
 

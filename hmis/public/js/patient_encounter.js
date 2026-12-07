@@ -103,8 +103,34 @@
 		d.show();
 	}
 
+	function preferred_drugs(frm) {
+		const codes = (frm.doc.hmis_icd11_diagnoses || []).map((d) => d.icd11_code).filter(Boolean);
+		if (!codes.length) return frappe.msgprint(__("Add an ICD-11 diagnosis first"));
+		frappe.call("hmis.dha.api.preferred_drugs", { diagnoses: codes }).then((r) => {
+			const lists = r.message || [];
+			if (!lists.length) return frappe.msgprint(__("No approved preferred-drug list for these diagnoses"));
+			const d = new frappe.ui.Dialog({ title: __("Preferred drugs"), size: "large", fields: [{ fieldname: "html", fieldtype: "HTML" }] });
+			d.fields_dict.html.$wrapper.html(lists.map((l) => `<div class="hmis-card"><h5>${esc(l.condition)} <span class="hmis-muted">· v${l.version} · ${esc(l.source)}</span></h5>
+				<table class="hmis-table"><thead><tr><th>${__("Line")}</th><th>${__("Group")}</th><th>${__("Medicine")}</th><th>${__("Dose")}</th><th>${__("Frequency")}</th><th></th></tr></thead><tbody>
+				${l.lines.map((x, i) => `<tr><td>${hmis_ui.pill(x.line_of_therapy, x.line_of_therapy === "First-line" ? "ok" : "info")}</td><td>${esc(x.patient_group)}</td>
+				<td><b>${esc(x.item_code)}</b><div class="hmis-muted" style="font-size:11px">${esc(x.hpt_code || "")} ${esc(x.atc_code || "")}</div></td>
+				<td>${esc(x.dose_rule || "")}</td><td>${esc(x.frequency || "")}${x.duration_days ? ` · ${x.duration_days}d` : ""}</td>
+				<td><button class="btn btn-xs btn-primary" data-l="${esc(l.list)}" data-i="${i}">${__("Add")}</button></td></tr>`).join("")}</tbody></table></div>`).join(""));
+			d.fields_dict.html.$wrapper.find("[data-l]").on("click", (e) => {
+				const l = lists.find((x) => x.list === $(e.currentTarget).data("l"));
+				const x = l.lines[$(e.currentTarget).data("i")];
+				frm.add_child("drug_prescription", { drug_code: x.item_code, drug_name: x.item_code, comment: [x.dose_rule, x.frequency, x.duration_days ? x.duration_days + " days" : ""].filter(Boolean).join(" · ") });
+				frm.refresh_field("drug_prescription");
+				frappe.show_alert({ message: __("Added {0}", [x.item_code]), indicator: "green" });
+				run_checks(frm);
+			});
+			d.show();
+		});
+	}
+
 	frappe.ui.form.on("Patient Encounter", {
 		refresh(frm) {
+			if (frm.doc.docstatus === 0) frm.add_custom_button(__("Preferred drugs"), () => preferred_drugs(frm), __("HMIS"));
 			if (frm.doc.patient) {
 				frm.add_custom_button(__("Patient EMR"), () => frappe.set_route("hmis-patient-emr", frm.doc.patient), __("HMIS"));
 			}

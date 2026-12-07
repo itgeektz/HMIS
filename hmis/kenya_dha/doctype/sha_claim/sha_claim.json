@@ -1,0 +1,408 @@
+{
+ "actions": [],
+ "autoname": "format:SCL-{YYYY}-{######}",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "visit",
+  "patient",
+  "patient_name",
+  "company",
+  "claim_type",
+  "scheme",
+  "cb_1",
+  "status",
+  "sha_claim_id",
+  "deadline",
+  "doctor",
+  "consent_token",
+  "consent_obtained_on",
+  "sb_interventions",
+  "interventions",
+  "icu_days",
+  "icu_status",
+  "sb_lines",
+  "lines",
+  "total_claimed",
+  "sb_emergency_eccif",
+  "presentation_time",
+  "stabilisation_time",
+  "beneficiary_identified",
+  "reason_for_unknown_patient",
+  "sb_discharge",
+  "discharge_status",
+  "discharge_reason",
+  "discharge_datetime",
+  "previewed",
+  "sb_documents",
+  "attachments",
+  "sb_revenue_protection",
+  "scrub_html",
+  "scrub_result",
+  "amount_at_risk",
+  "risk_score",
+  "risk_level",
+  "cb_2",
+  "review_status",
+  "reviewed_by",
+  "review_notes",
+  "submitted_on",
+  "original_snapshot"
+ ],
+ "fields": [
+  {
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Visit",
+   "options": "Patient Visit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.patient_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Patient Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "OUTPATIENT",
+   "fieldname": "claim_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Claim Type",
+   "options": "OUTPATIENT\nINPATIENT\nEMERGENCY"
+  },
+  {
+   "default": "UHC",
+   "fieldname": "scheme",
+   "fieldtype": "Select",
+   "label": "Scheme",
+   "options": "UHC\nPMF\nECCIF"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nOpen\nPreviewed\nPending Review\nSubmitted\nPartially Discharged\nSent Back\nResubmitted\nApproved\nPaid\nRejected\nCancelled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sha_claim_id",
+   "fieldtype": "Data",
+   "label": "Sha Claim Id",
+   "read_only": 1
+  },
+  {
+   "fieldname": "deadline",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Deadline",
+   "read_only": 1
+  },
+  {
+   "fieldname": "doctor",
+   "fieldtype": "Link",
+   "label": "Claim Doctor",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "consent_token",
+   "fieldtype": "Password",
+   "hidden": 1,
+   "label": "Consent Token",
+   "read_only": 1
+  },
+  {
+   "fieldname": "consent_obtained_on",
+   "fieldtype": "Datetime",
+   "label": "Consent Obtained On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_interventions",
+   "fieldtype": "Section Break",
+   "label": "Interventions"
+  },
+  {
+   "fieldname": "interventions",
+   "fieldtype": "Table",
+   "label": "Interventions",
+   "options": "SHA Claim Intervention"
+  },
+  {
+   "fieldname": "icu_days",
+   "fieldtype": "Int",
+   "label": "Icu Days",
+   "read_only": 1
+  },
+  {
+   "fieldname": "icu_status",
+   "fieldtype": "Data",
+   "label": "Icu Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_lines",
+   "fieldtype": "Section Break",
+   "label": "Lines"
+  },
+  {
+   "fieldname": "lines",
+   "fieldtype": "Table",
+   "label": "Lines",
+   "options": "SHA Claim Line"
+  },
+  {
+   "fieldname": "total_claimed",
+   "fieldtype": "Currency",
+   "label": "Total Claimed",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.claim_type=='EMERGENCY'",
+   "fieldname": "sb_emergency_eccif",
+   "fieldtype": "Section Break",
+   "label": "Emergency (ECCIF)"
+  },
+  {
+   "fieldname": "presentation_time",
+   "fieldtype": "Datetime",
+   "label": "Presentation Time"
+  },
+  {
+   "fieldname": "stabilisation_time",
+   "fieldtype": "Datetime",
+   "label": "Stabilisation Time"
+  },
+  {
+   "default": "1",
+   "fieldname": "beneficiary_identified",
+   "fieldtype": "Check",
+   "label": "Beneficiary Identified"
+  },
+  {
+   "fieldname": "reason_for_unknown_patient",
+   "fieldtype": "Select",
+   "label": "Reason For Unknown Patient",
+   "options": "\nSHA_UNREGISTERED\nUNIDENTIFIED\nDECEASED"
+  },
+  {
+   "fieldname": "sb_discharge",
+   "fieldtype": "Section Break",
+   "label": "Discharge"
+  },
+  {
+   "fieldname": "discharge_status",
+   "fieldtype": "Select",
+   "label": "Discharge Status",
+   "options": "\nPARTIAL\nFULL",
+   "read_only": 1
+  },
+  {
+   "fieldname": "discharge_reason",
+   "fieldtype": "Select",
+   "label": "Discharge Reason",
+   "options": "\nNORMAL\nREFERRED\nAGAINST_MEDICAL_ADVICE\nDECEASED"
+  },
+  {
+   "fieldname": "discharge_datetime",
+   "fieldtype": "Datetime",
+   "label": "Discharge Datetime"
+  },
+  {
+   "fieldname": "previewed",
+   "fieldtype": "Check",
+   "label": "Previewed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_documents",
+   "fieldtype": "Section Break",
+   "label": "Documents"
+  },
+  {
+   "fieldname": "attachments",
+   "fieldtype": "Table",
+   "label": "Attachments",
+   "options": "DHA Attachment"
+  },
+  {
+   "fieldname": "sb_revenue_protection",
+   "fieldtype": "Section Break",
+   "label": "Revenue protection"
+  },
+  {
+   "fieldname": "scrub_html",
+   "fieldtype": "HTML",
+   "label": "Scrubber"
+  },
+  {
+   "fieldname": "scrub_result",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Scrub Result",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amount_at_risk",
+   "fieldtype": "Currency",
+   "label": "Amount At Risk",
+   "read_only": 1
+  },
+  {
+   "fieldname": "risk_score",
+   "fieldtype": "Int",
+   "label": "Risk Score",
+   "read_only": 1
+  },
+  {
+   "fieldname": "risk_level",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Risk Level",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "default": "Not Required",
+   "fieldname": "review_status",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Review Status",
+   "options": "Not Required\nPending Review\nApproved\nRejected",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reviewed_by",
+   "fieldtype": "Link",
+   "label": "Reviewed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "review_notes",
+   "fieldtype": "Small Text",
+   "label": "Review Notes"
+  },
+  {
+   "fieldname": "submitted_on",
+   "fieldtype": "Datetime",
+   "label": "Submitted On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_snapshot",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Original Snapshot",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "SHA Claim",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "patient_name",
+ "track_changes": 1
+}

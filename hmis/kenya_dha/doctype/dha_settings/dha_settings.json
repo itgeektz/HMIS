@@ -1,0 +1,502 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sb_connection",
+  "enabled",
+  "environment",
+  "base_url_uat",
+  "base_url_production",
+  "auth_path",
+  "cb_1",
+  "client_id",
+  "client_secret",
+  "facility_code",
+  "facility_level",
+  "send_facility_header",
+  "sha_customer",
+  "timeout_seconds",
+  "mock_outage",
+  "sb_features",
+  "feature_client_registry",
+  "feature_eligibility",
+  "feature_claim_consent",
+  "feature_preauth",
+  "feature_eclaims",
+  "feature_emergency_eccif",
+  "feature_icu_switch",
+  "feature_shr",
+  "feature_referrals",
+  "feature_practitioner_check",
+  "cb_91",
+  "feature_terminology_enforcement",
+  "feature_preferred_drugs",
+  "feature_multipayer",
+  "feature_credit_limits",
+  "feature_bed_eligibility",
+  "feature_claim_scrubber",
+  "feature_fraud_signals",
+  "feature_maker_checker",
+  "feature_offline_queue",
+  "sb_deadlines_thresholds",
+  "claim_submission_days",
+  "emergency_submission_hours",
+  "partial_to_full_days",
+  "preauth_validity_days",
+  "cb_2",
+  "shr_hours",
+  "shr_offline_days",
+  "icu_warn_day",
+  "icu_preauth_day",
+  "icu_max_days",
+  "sb_rules",
+  "bed_policy",
+  "scrubber_blocks_submission",
+  "fraud_review_level",
+  "referral_poll_minutes",
+  "cb_3",
+  "blocked_in_admission",
+  "allowed_combinations",
+  "multi_allowed_codes",
+  "ward_mappings",
+  "sb_circuit_breaker",
+  "breaker_threshold",
+  "breaker_cooldown_seconds",
+  "retry_base_seconds",
+  "max_attempts"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_connection",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "description": "Master switch. Off = HMIS runs without any DHA calls or DHA rules.",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enable Kenya DHA integration"
+  },
+  {
+   "default": "Mock",
+   "description": "Mock simulates DHA locally (training, demos, tests). No data leaves the site.",
+   "fieldname": "environment",
+   "fieldtype": "Select",
+   "label": "Environment",
+   "options": "Mock\nUAT\nProduction"
+  },
+  {
+   "default": "https://ilm-dev.dha.go.ke/uat-middleware/api/v1",
+   "fieldname": "base_url_uat",
+   "fieldtype": "Data",
+   "label": "UAT Base URL"
+  },
+  {
+   "default": "https://ilm-hie.dha.go.ke/middleware/api/v1",
+   "fieldname": "base_url_production",
+   "fieldtype": "Data",
+   "label": "Production Base URL"
+  },
+  {
+   "default": "/auth/token",
+   "description": "Token endpoint path (from the DHA developer portal)",
+   "fieldname": "auth_path",
+   "fieldtype": "Data",
+   "label": "Auth Path"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "client_id",
+   "fieldtype": "Data",
+   "label": "Client Id"
+  },
+  {
+   "fieldname": "client_secret",
+   "fieldtype": "Password",
+   "label": "Client Secret"
+  },
+  {
+   "description": "e.g. FID-47-105963-0",
+   "fieldname": "facility_code",
+   "fieldtype": "Data",
+   "label": "Facility Registry Code"
+  },
+  {
+   "default": "4",
+   "fieldname": "facility_level",
+   "fieldtype": "Int",
+   "label": "Facility Level"
+  },
+  {
+   "default": "1",
+   "fieldname": "send_facility_header",
+   "fieldtype": "Check",
+   "label": "Send X-Facility-Id"
+  },
+  {
+   "description": "Customer used for SHA invoices",
+   "fieldname": "sha_customer",
+   "fieldtype": "Link",
+   "label": "SHA Customer",
+   "options": "Customer"
+  },
+  {
+   "default": "15",
+   "fieldname": "timeout_seconds",
+   "fieldtype": "Int",
+   "label": "Timeout Seconds"
+  },
+  {
+   "depends_on": "eval:doc.environment=='Mock'",
+   "fieldname": "mock_outage",
+   "fieldtype": "Check",
+   "label": "Mock: simulate DHA outage"
+  },
+  {
+   "fieldname": "sb_features",
+   "fieldtype": "Section Break",
+   "label": "Features"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_client_registry",
+   "fieldtype": "Check",
+   "label": "Client Registry verification"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_eligibility",
+   "fieldtype": "Check",
+   "label": "SHA eligibility & interventions"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_claim_consent",
+   "fieldtype": "Check",
+   "label": "Claim consent (OTP / biometrics)"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_preauth",
+   "fieldtype": "Check",
+   "label": "SHA preauthorisation"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_eclaims",
+   "fieldtype": "Check",
+   "label": "SHA eClaims (lines, preview, submit, discharge)"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_emergency_eccif",
+   "fieldtype": "Check",
+   "label": "ECCIF emergency claims"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_icu_switch",
+   "fieldtype": "Check",
+   "label": "Automatic intervention switch on ward transfer"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_shr",
+   "fieldtype": "Check",
+   "label": "Shared Health Record exchange"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_referrals",
+   "fieldtype": "Check",
+   "label": "Pull referrals from SHR"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_practitioner_check",
+   "fieldtype": "Check",
+   "label": "Health Worker Registry licence check"
+  },
+  {
+   "fieldname": "cb_91",
+   "fieldtype": "Column Break",
+   "label": "Cb 91"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_terminology_enforcement",
+   "fieldtype": "Check",
+   "label": "Block unmapped items on claims / SHR"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_preferred_drugs",
+   "fieldtype": "Check",
+   "label": "Preferred drug lists in prescribing"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_multipayer",
+   "fieldtype": "Check",
+   "label": "Unlimited multi-payer split"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_credit_limits",
+   "fieldtype": "Check",
+   "label": "Private insurer credit limits"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_bed_eligibility",
+   "fieldtype": "Check",
+   "label": "Bed / room eligibility per scheme"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_claim_scrubber",
+   "fieldtype": "Check",
+   "label": "Pre-submission claim scrubber"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_fraud_signals",
+   "fieldtype": "Check",
+   "label": "Fraud risk scoring & review queue"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_maker_checker",
+   "fieldtype": "Check",
+   "label": "Maker-checker on overrides, cancellations, write-offs"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.enabled",
+   "fieldname": "feature_offline_queue",
+   "fieldtype": "Check",
+   "label": "Offline queue, retries & circuit breaker"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_deadlines_thresholds",
+   "fieldtype": "Section Break",
+   "label": "Deadlines & thresholds"
+  },
+  {
+   "default": "7",
+   "fieldname": "claim_submission_days",
+   "fieldtype": "Int",
+   "label": "Claim Submission Days"
+  },
+  {
+   "default": "24",
+   "fieldname": "emergency_submission_hours",
+   "fieldtype": "Int",
+   "label": "Emergency Submission Hours"
+  },
+  {
+   "default": "7",
+   "fieldname": "partial_to_full_days",
+   "fieldtype": "Int",
+   "label": "Partial To Full Days"
+  },
+  {
+   "default": "7",
+   "fieldname": "preauth_validity_days",
+   "fieldtype": "Int",
+   "label": "Preauth Validity Days"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "default": "24",
+   "fieldname": "shr_hours",
+   "fieldtype": "Int",
+   "label": "SHR deadline (hours)"
+  },
+  {
+   "default": "7",
+   "fieldname": "shr_offline_days",
+   "fieldtype": "Int",
+   "label": "SHR offline window (days)"
+  },
+  {
+   "default": "10",
+   "fieldname": "icu_warn_day",
+   "fieldtype": "Int",
+   "label": "Icu Warn Day"
+  },
+  {
+   "default": "13",
+   "fieldname": "icu_preauth_day",
+   "fieldtype": "Int",
+   "label": "Icu Preauth Day"
+  },
+  {
+   "default": "30",
+   "fieldname": "icu_max_days",
+   "fieldtype": "Int",
+   "label": "Icu Max Days"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_rules",
+   "fieldtype": "Section Break",
+   "label": "Rules"
+  },
+  {
+   "default": "Warn with upgrade consent",
+   "fieldname": "bed_policy",
+   "fieldtype": "Select",
+   "label": "Bed Policy",
+   "options": "Warn with upgrade consent\nBlock"
+  },
+  {
+   "default": "1",
+   "fieldname": "scrubber_blocks_submission",
+   "fieldtype": "Check",
+   "label": "Scrubber Blocks Submission"
+  },
+  {
+   "default": "Medium",
+   "description": "Claims at or above this risk level wait for a reviewer (Low = review every claim)",
+   "fieldname": "fraud_review_level",
+   "fieldtype": "Select",
+   "label": "Fraud Review Level",
+   "options": "Low\nMedium\nHigh"
+  },
+  {
+   "default": "10",
+   "fieldname": "referral_poll_minutes",
+   "fieldtype": "Int",
+   "label": "Referral Poll Minutes"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "default": "SHA-16-001\nSHA-16-002\nSHA-16-004",
+   "description": "Codes never added during an admission (one per line)",
+   "fieldname": "blocked_in_admission",
+   "fieldtype": "Small Text",
+   "label": "Blocked In Admission"
+  },
+  {
+   "default": "SHA-07+SHA-16\nSHA-07+SHA-19\nSHA-08+SHA-07\nSHA-03+SHA-16",
+   "description": "Benefit pairs that may be added together, e.g. SHA-07+SHA-19",
+   "fieldname": "allowed_combinations",
+   "fieldtype": "Small Text",
+   "label": "Allowed Combinations"
+  },
+  {
+   "description": "Codes that may be billed more than once a day",
+   "fieldname": "multi_allowed_codes",
+   "fieldtype": "Small Text",
+   "label": "Multi Allowed Codes"
+  },
+  {
+   "fieldname": "ward_mappings",
+   "fieldtype": "Table",
+   "label": "Ward \u2192 SHA per-diem",
+   "options": "DHA Ward Mapping"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_circuit_breaker",
+   "fieldtype": "Section Break",
+   "label": "Circuit breaker"
+  },
+  {
+   "default": "5",
+   "fieldname": "breaker_threshold",
+   "fieldtype": "Int",
+   "label": "Breaker Threshold"
+  },
+  {
+   "default": "120",
+   "fieldname": "breaker_cooldown_seconds",
+   "fieldtype": "Int",
+   "label": "Breaker Cooldown Seconds"
+  },
+  {
+   "default": "30",
+   "fieldname": "retry_base_seconds",
+   "fieldtype": "Int",
+   "label": "Retry Base Seconds"
+  },
+  {
+   "default": "12",
+   "fieldname": "max_attempts",
+   "fieldtype": "Int",
+   "label": "Max Attempts"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "DHA Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

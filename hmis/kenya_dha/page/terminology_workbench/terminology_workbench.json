@@ -1,0 +1,35 @@
+{
+ "content": null,
+ "creation": "2026-12-07 12:00:00.000000",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-12-07 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "terminology-workbench",
+ "owner": "Administrator",
+ "page_name": "terminology-workbench",
+ "roles": [
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "HMIS Administrator"
+  },
+  {
+   "role": "HMIS Billing"
+  },
+  {
+   "role": "HMIS Pharmacist"
+  },
+  {
+   "role": "Physician"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 0,
+ "title": "Terminology Workbench"
+}

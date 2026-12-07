@@ -1,0 +1,52 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "icd11_code",
+  "diagnosis_title",
+  "status",
+  "response_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "icd11_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "ICD-11 Code",
+   "reqd": 1
+  },
+  {
+   "fieldname": "diagnosis_title",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Diagnosis Title"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "response_note",
+   "fieldtype": "Small Text",
+   "label": "Response Note",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "SHA Preauth Diagnosis",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

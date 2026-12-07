@@ -34,7 +34,26 @@
   "news2_risk",
   "cb_4",
   "encounter",
-  "notes"
+  "notes",
+  "sb_dha",
+  "service_type",
+  "cr_id",
+  "cr_verified",
+  "sha_eligibility",
+  "sha_scheme",
+  "emergency",
+  "presentation_time",
+  "cb_5",
+  "sha_claim",
+  "claim_consent",
+  "shr_visit_id",
+  "shr_consent",
+  "shr_consent_token",
+  "shr_status",
+  "shr_deadline",
+  "eligibility_json",
+  "sb_payers",
+  "payers"
  ],
  "fields": [
   {
@@ -233,6 +252,126 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_dha",
+   "fieldtype": "Section Break",
+   "label": "Kenya DHA"
+  },
+  {
+   "default": "OUTPATIENT",
+   "fieldname": "service_type",
+   "fieldtype": "Select",
+   "label": "Service Type",
+   "options": "OUTPATIENT\nINPATIENT"
+  },
+  {
+   "fieldname": "cr_id",
+   "fieldtype": "Data",
+   "label": "Client Registry ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cr_verified",
+   "fieldtype": "Check",
+   "label": "CR Verified",
+   "read_only": 1
+  },
+  {
+   "default": "Unknown",
+   "fieldname": "sha_eligibility",
+   "fieldtype": "Select",
+   "label": "Sha Eligibility",
+   "options": "Unknown\nEligible\nNot Eligible\nPending",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sha_scheme",
+   "fieldtype": "Data",
+   "label": "Sha Scheme",
+   "read_only": 1
+  },
+  {
+   "fieldname": "emergency",
+   "fieldtype": "Check",
+   "label": "Emergency (ECCIF)"
+  },
+  {
+   "depends_on": "emergency",
+   "fieldname": "presentation_time",
+   "fieldtype": "Datetime",
+   "label": "Presentation Time"
+  },
+  {
+   "fieldname": "cb_5",
+   "fieldtype": "Column Break",
+   "label": "Cb 5"
+  },
+  {
+   "fieldname": "sha_claim",
+   "fieldtype": "Link",
+   "label": "Sha Claim",
+   "options": "SHA Claim",
+   "read_only": 1
+  },
+  {
+   "fieldname": "claim_consent",
+   "fieldtype": "Check",
+   "label": "Claim Consent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shr_visit_id",
+   "fieldtype": "Data",
+   "label": "SHR Visit ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shr_consent",
+   "fieldtype": "Check",
+   "label": "SHR Consent",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shr_consent_token",
+   "fieldtype": "Password",
+   "hidden": 1,
+   "label": "Shr Consent Token",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shr_status",
+   "fieldtype": "Select",
+   "label": "Shr Status",
+   "options": "\nQueued\nSent\nConfirmed\nClosed\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shr_deadline",
+   "fieldtype": "Datetime",
+   "label": "Shr Deadline",
+   "read_only": 1
+  },
+  {
+   "fieldname": "eligibility_json",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Eligibility Json",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_payers",
+   "fieldtype": "Section Break",
+   "label": "Payers"
+  },
+  {
+   "description": "SHA first (if any), then insurers / corporates in the order they pay, cash last",
+   "fieldname": "payers",
+   "fieldtype": "Table",
+   "label": "Payers (in order)",
+   "options": "Visit Payer"
   }
  ],
  "index_web_pages_for_search": 0,

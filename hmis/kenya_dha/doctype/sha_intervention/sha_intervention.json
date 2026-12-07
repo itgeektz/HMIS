@@ -1,0 +1,273 @@
+{
+ "actions": [],
+ "autoname": "field:code",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "code",
+  "intervention_name",
+  "benefit",
+  "access_point",
+  "kind",
+  "payment",
+  "tariff",
+  "cb_1",
+  "levels",
+  "schemes",
+  "min_age",
+  "max_age",
+  "gender",
+  "global_nights",
+  "sb_preauth_flags",
+  "needs_preauth",
+  "needs_manual_preauth_approval",
+  "requires_surgical_preauth",
+  "needs_doctor_authorization",
+  "cb_2",
+  "critical_care",
+  "emergency",
+  "required_doc_types",
+  "diagnosis_list",
+  "package_items",
+  "enabled",
+  "last_synced"
+ ],
+ "fields": [
+  {
+   "bold": 1,
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Code",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "intervention_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Intervention Name"
+  },
+  {
+   "description": "Parent benefit, e.g. SHA-08-SC-02",
+   "fieldname": "benefit",
+   "fieldtype": "Data",
+   "label": "Benefit"
+  },
+  {
+   "default": "OP and IP",
+   "fieldname": "access_point",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Access Point",
+   "options": "OP\nIP\nOP and IP\nMR"
+  },
+  {
+   "default": "fee",
+   "fieldname": "kind",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Kind",
+   "options": "fee\nper_diem\ncase\naddon\ncapitation"
+  },
+  {
+   "default": "Fee for service",
+   "fieldname": "payment",
+   "fieldtype": "Data",
+   "label": "Payment"
+  },
+  {
+   "fieldname": "tariff",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Tariff"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "description": "Comma separated facility levels, e.g. 4,5,6",
+   "fieldname": "levels",
+   "fieldtype": "Data",
+   "label": "Levels"
+  },
+  {
+   "description": "UHC, PMF, ECCIF",
+   "fieldname": "schemes",
+   "fieldtype": "Data",
+   "label": "Schemes"
+  },
+  {
+   "fieldname": "min_age",
+   "fieldtype": "Float",
+   "label": "Min Age"
+  },
+  {
+   "fieldname": "max_age",
+   "fieldtype": "Float",
+   "label": "Max Age"
+  },
+  {
+   "fieldname": "gender",
+   "fieldtype": "Select",
+   "label": "Gender",
+   "options": "\nMale\nFemale"
+  },
+  {
+   "description": "Nights covered after a surgery/delivery case rate",
+   "fieldname": "global_nights",
+   "fieldtype": "Int",
+   "label": "Global Nights"
+  },
+  {
+   "fieldname": "sb_preauth_flags",
+   "fieldtype": "Section Break",
+   "label": "Preauth flags"
+  },
+  {
+   "fieldname": "needs_preauth",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Needs Preauth"
+  },
+  {
+   "fieldname": "needs_manual_preauth_approval",
+   "fieldtype": "Check",
+   "label": "Elective (manual approval before visit)"
+  },
+  {
+   "fieldname": "requires_surgical_preauth",
+   "fieldtype": "Check",
+   "label": "Requires Surgical Preauth"
+  },
+  {
+   "fieldname": "needs_doctor_authorization",
+   "fieldtype": "Check",
+   "label": "Needs Doctor Authorization"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "critical_care",
+   "fieldtype": "Check",
+   "label": "Critical Care"
+  },
+  {
+   "fieldname": "emergency",
+   "fieldtype": "Check",
+   "label": "Emergency"
+  },
+  {
+   "description": "One document type per line",
+   "fieldname": "required_doc_types",
+   "fieldtype": "Small Text",
+   "label": "Required Doc Types"
+  },
+  {
+   "description": "Comma separated codes/prefixes",
+   "fieldname": "diagnosis_list",
+   "fieldtype": "Small Text",
+   "label": "Accepted ICD-11 diagnoses"
+  },
+  {
+   "description": "Local item codes paid inside this tariff (one per line)",
+   "fieldname": "package_items",
+   "fieldtype": "Small Text",
+   "label": "Package Items"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "last_synced",
+   "fieldtype": "Datetime",
+   "label": "Last Synced",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "SHA Intervention",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "intervention_name",
+ "track_changes": 1
+}

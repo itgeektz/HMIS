@@ -1,0 +1,73 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sha_code",
+  "kind",
+  "started",
+  "ended",
+  "global_until",
+  "action",
+  "active"
+ ],
+ "fields": [
+  {
+   "fieldname": "sha_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "SHA Code",
+   "reqd": 1
+  },
+  {
+   "fieldname": "kind",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Kind"
+  },
+  {
+   "fieldname": "started",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Started"
+  },
+  {
+   "fieldname": "ended",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Ended"
+  },
+  {
+   "fieldname": "global_until",
+   "fieldtype": "Datetime",
+   "label": "Global Until"
+  },
+  {
+   "fieldname": "action",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Action",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Active"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "SHA Claim Intervention",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

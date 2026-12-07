@@ -1,0 +1,92 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "payer_type",
+  "payer_plan",
+  "patient_policy",
+  "insurer_visit_id",
+  "credit_limit",
+  "credit_used",
+  "alert_threshold_pct",
+  "covers_prior_copay",
+  "active"
+ ],
+ "fields": [
+  {
+   "fieldname": "payer_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Payer Type",
+   "options": "SHA\nInsurer\nCorporate\nCash",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:['Insurer','Corporate'].includes(doc.payer_type)",
+   "fieldname": "payer_plan",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Payer Plan",
+   "options": "HMIS Payer Plan"
+  },
+  {
+   "depends_on": "eval:['Insurer','Corporate'].includes(doc.payer_type)",
+   "fieldname": "patient_policy",
+   "fieldtype": "Link",
+   "label": "Patient Policy",
+   "options": "HMIS Patient Policy"
+  },
+  {
+   "description": "From the insurer portal, when the scheme requires it",
+   "fieldname": "insurer_visit_id",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Insurer Visit ID"
+  },
+  {
+   "fieldname": "credit_limit",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Credit Limit"
+  },
+  {
+   "fieldname": "credit_used",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Credit Used",
+   "read_only": 1
+  },
+  {
+   "default": "80",
+   "fieldname": "alert_threshold_pct",
+   "fieldtype": "Percent",
+   "label": "Alert Threshold Pct"
+  },
+  {
+   "fieldname": "covers_prior_copay",
+   "fieldtype": "Check",
+   "label": "Covers Prior Copay"
+  },
+  {
+   "default": "1",
+   "fieldname": "active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Active"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "Visit Payer",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

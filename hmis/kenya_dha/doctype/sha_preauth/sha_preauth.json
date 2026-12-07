@@ -1,0 +1,337 @@
+{
+ "actions": [],
+ "autoname": "format:PA-{YYYY}-{#####}",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "visit",
+  "patient",
+  "patient_name",
+  "company",
+  "intervention",
+  "cb_1",
+  "status",
+  "route",
+  "service_type",
+  "expected_service_date",
+  "valid_until",
+  "sha_reference",
+  "sb_clinical_justification",
+  "chief_complaint",
+  "clinical_indications",
+  "cb_2",
+  "doctor",
+  "doctor_regulator",
+  "anaesthesia_type",
+  "is_co_insured",
+  "co_insurance_details",
+  "sb_diagnoses_items",
+  "diagnoses",
+  "items",
+  "sb_documents",
+  "attachments",
+  "sb_sha_response",
+  "requested_amount",
+  "approved_amount",
+  "sha_reasons_html",
+  "sha_notes",
+  "raw_response",
+  "previous_preauth",
+  "consent_token"
+ ],
+ "fields": [
+  {
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Visit",
+   "options": "Patient Visit"
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.patient_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Patient Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "intervention",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Intervention",
+   "options": "SHA Intervention",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nQueued\nPENDING_DOCTOR_APPROVAL\nACTIVE\nCLARIFICATION_REQUESTED\nFINALISED\nREJECTED\nCANCELLED\nEXPIRED",
+   "read_only": 1
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Select",
+   "label": "Route",
+   "options": "NORMAL_PREAUTH\nELECTIVE_PREVISIT\nEMERGENCY",
+   "read_only": 1
+  },
+  {
+   "default": "OUTPATIENT",
+   "fieldname": "service_type",
+   "fieldtype": "Select",
+   "label": "Service Type",
+   "options": "OUTPATIENT\nINPATIENT"
+  },
+  {
+   "fieldname": "expected_service_date",
+   "fieldtype": "Datetime",
+   "label": "Expected Service Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "valid_until",
+   "fieldtype": "Datetime",
+   "label": "Valid Until",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sha_reference",
+   "fieldtype": "Data",
+   "label": "Sha Reference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_clinical_justification",
+   "fieldtype": "Section Break",
+   "label": "Clinical justification"
+  },
+  {
+   "fieldname": "chief_complaint",
+   "fieldtype": "Small Text",
+   "label": "Chief Complaint"
+  },
+  {
+   "description": "Symptoms, duration, findings and what the service should answer \u2014 SHA checks this for presence and validity",
+   "fieldname": "clinical_indications",
+   "fieldtype": "Small Text",
+   "label": "Clinical Indications",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "doctor",
+   "fieldtype": "Link",
+   "label": "Requesting Doctor",
+   "options": "Healthcare Practitioner",
+   "reqd": 1
+  },
+  {
+   "fieldname": "doctor_regulator",
+   "fieldtype": "Data",
+   "label": "Doctor Regulator",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.route=='ELECTIVE_PREVISIT'",
+   "fieldname": "anaesthesia_type",
+   "fieldtype": "Data",
+   "label": "Anaesthesia Type"
+  },
+  {
+   "fieldname": "is_co_insured",
+   "fieldtype": "Check",
+   "label": "Is Co Insured"
+  },
+  {
+   "depends_on": "is_co_insured",
+   "fieldname": "co_insurance_details",
+   "fieldtype": "Small Text",
+   "label": "Co Insurance Details"
+  },
+  {
+   "fieldname": "sb_diagnoses_items",
+   "fieldtype": "Section Break",
+   "label": "Diagnoses & items"
+  },
+  {
+   "fieldname": "diagnoses",
+   "fieldtype": "Table",
+   "label": "Diagnoses",
+   "options": "SHA Preauth Diagnosis",
+   "reqd": 1
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "SHA Preauth Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "sb_documents",
+   "fieldtype": "Section Break",
+   "label": "Documents"
+  },
+  {
+   "fieldname": "attachments",
+   "fieldtype": "Table",
+   "label": "Attachments",
+   "options": "DHA Attachment"
+  },
+  {
+   "fieldname": "sb_sha_response",
+   "fieldtype": "Section Break",
+   "label": "SHA response"
+  },
+  {
+   "fieldname": "requested_amount",
+   "fieldtype": "Currency",
+   "label": "Requested Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_amount",
+   "fieldtype": "Currency",
+   "label": "Approved Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sha_reasons_html",
+   "fieldtype": "HTML",
+   "label": "SHA reasons"
+  },
+  {
+   "fieldname": "sha_notes",
+   "fieldtype": "Long Text",
+   "label": "Sha Notes",
+   "read_only": 1
+  },
+  {
+   "fieldname": "raw_response",
+   "fieldtype": "Long Text",
+   "hidden": 1,
+   "label": "Raw Response",
+   "read_only": 1
+  },
+  {
+   "fieldname": "previous_preauth",
+   "fieldtype": "Link",
+   "label": "Corrects",
+   "options": "SHA Preauth",
+   "read_only": 1
+  },
+  {
+   "fieldname": "consent_token",
+   "fieldtype": "Password",
+   "hidden": 1,
+   "label": "Consent Token",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "SHA Preauth",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "patient_name",
+ "track_changes": 1
+}

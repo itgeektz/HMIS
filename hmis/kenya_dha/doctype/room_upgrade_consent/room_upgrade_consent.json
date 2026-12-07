@@ -1,0 +1,141 @@
+{
+ "actions": [],
+ "autoname": "format:RUC-{YYYY}-{#####}",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "visit",
+  "service_unit_type",
+  "eligible_types",
+  "difference_paid_by",
+  "cb_1",
+  "consented_by",
+  "relationship",
+  "signed_form",
+  "recorded_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Visit",
+   "options": "Patient Visit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "service_unit_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Room type taken",
+   "options": "Healthcare Service Unit Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "eligible_types",
+   "fieldtype": "Small Text",
+   "label": "Eligible Types",
+   "read_only": 1
+  },
+  {
+   "default": "Patient",
+   "fieldname": "difference_paid_by",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Difference Paid By",
+   "options": "Patient\nNext insurer\nCorporate"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "description": "Patient or next of kin",
+   "fieldname": "consented_by",
+   "fieldtype": "Data",
+   "label": "Consented By",
+   "reqd": 1
+  },
+  {
+   "fieldname": "relationship",
+   "fieldtype": "Data",
+   "label": "Relationship"
+  },
+  {
+   "fieldname": "signed_form",
+   "fieldtype": "Attach",
+   "label": "Signed Form"
+  },
+  {
+   "fieldname": "recorded_by",
+   "fieldtype": "Link",
+   "label": "Recorded By",
+   "options": "User",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "Room Upgrade Consent",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

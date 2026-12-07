@@ -1,0 +1,245 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "reference_doctype",
+  "local_item",
+  "local_name",
+  "code_system",
+  "code",
+  "display",
+  "cb_1",
+  "relationship",
+  "status",
+  "no_code_reason",
+  "setting",
+  "scheme",
+  "rule",
+  "unit",
+  "allow_fallback",
+  "sb_governance",
+  "mapped_by",
+  "reviewed_by",
+  "reviewed_on",
+  "source_note"
+ ],
+ "fields": [
+  {
+   "default": "Item",
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Master",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "local_item",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Local Item",
+   "options": "reference_doctype",
+   "reqd": 1
+  },
+  {
+   "fieldname": "local_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Local Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "code_system",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Code System",
+   "options": "ICD-11\nHPT-GE\nHPT-AC\nHPT-PH\nLOINC\nICHI\nSHA\nATC",
+   "reqd": 1
+  },
+  {
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Code"
+  },
+  {
+   "fieldname": "display",
+   "fieldtype": "Data",
+   "label": "Display"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "exact",
+   "fieldname": "relationship",
+   "fieldtype": "Select",
+   "label": "Relationship",
+   "options": "exact\nbroader\nnarrower\nrelated"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nReviewed\nApproved\nRetired"
+  },
+  {
+   "fieldname": "no_code_reason",
+   "fieldtype": "Select",
+   "label": "No Code Reason",
+   "options": "\nIncluded in per diem\nIncluded in case rate\nIncluded in package\nNot covered by scheme\nNo standard code (requested via KNHTS)\nNo charge\nNot a clinical item"
+  },
+  {
+   "default": "Both",
+   "depends_on": "eval:doc.code_system=='SHA'",
+   "fieldname": "setting",
+   "fieldtype": "Select",
+   "label": "Setting",
+   "options": "Both\nOP\nIP"
+  },
+  {
+   "default": "Any",
+   "depends_on": "eval:doc.code_system=='SHA'",
+   "fieldname": "scheme",
+   "fieldtype": "Select",
+   "label": "Scheme",
+   "options": "Any\nUHC\nPMF\nECCIF"
+  },
+  {
+   "depends_on": "eval:doc.code_system=='SHA'",
+   "description": "e.g. distance_km<=25:SHA-01-001;>25:SHA-01-002",
+   "fieldname": "rule",
+   "fieldtype": "Data",
+   "label": "Rule"
+  },
+  {
+   "depends_on": "eval:doc.code_system=='LOINC'",
+   "description": "Result unit the LOINC code implies (mmol/L, g/dL)",
+   "fieldname": "unit",
+   "fieldtype": "Data",
+   "label": "Unit"
+  },
+  {
+   "depends_on": "eval:doc.code_system=='SHA'",
+   "fieldname": "allow_fallback",
+   "fieldtype": "Check",
+   "label": "Allow 'Others' bucket"
+  },
+  {
+   "fieldname": "sb_governance",
+   "fieldtype": "Section Break",
+   "label": "Governance"
+  },
+  {
+   "fieldname": "mapped_by",
+   "fieldtype": "Link",
+   "label": "Mapped By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reviewed_by",
+   "fieldtype": "Link",
+   "label": "Reviewed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reviewed_on",
+   "fieldtype": "Datetime",
+   "label": "Reviewed On",
+   "read_only": 1
+  },
+  {
+   "description": "Guideline / terminology server reference",
+   "fieldname": "source_note",
+   "fieldtype": "Small Text",
+   "label": "Source Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "Terminology Mapping",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Pharmacist",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "local_name",
+ "track_changes": 1
+}

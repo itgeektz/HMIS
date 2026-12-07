@@ -28,6 +28,7 @@ ROLES = {
 	"Medical Records Officer": "Record authority: approves access, reviews audit",
 	"HMIS Billing": "Raises payer and patient invoices",
 	"HMIS Pharmacist": "Dispenses and returns medicines",
+	"HMIS Claims Reviewer": "Reviews flagged SHA claims (maker-checker)",
 }
 
 # Encounter order tables across healthcare versions and hms_tz:

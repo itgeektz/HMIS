@@ -1,0 +1,163 @@
+{
+ "actions": [],
+ "autoname": "format:CLR-{YYYY}-{#####}",
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "visit",
+  "payer_plan",
+  "current_limit",
+  "requested_increase",
+  "cb_1",
+  "status",
+  "approved_increase",
+  "insurer_reference",
+  "fallback",
+  "cash_advance_amount",
+  "remarks",
+  "decided_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Visit",
+   "options": "Patient Visit",
+   "reqd": 1
+  },
+  {
+   "fieldname": "payer_plan",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Payer Plan",
+   "options": "HMIS Payer Plan",
+   "reqd": 1
+  },
+  {
+   "fieldname": "current_limit",
+   "fieldtype": "Currency",
+   "label": "Current Limit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requested_increase",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Requested Increase",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Requested",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Requested\nApproved\nRejected"
+  },
+  {
+   "fieldname": "approved_increase",
+   "fieldtype": "Currency",
+   "label": "Approved Increase"
+  },
+  {
+   "fieldname": "insurer_reference",
+   "fieldtype": "Data",
+   "label": "Insurer Reference"
+  },
+  {
+   "description": "When the insurer declines",
+   "fieldname": "fallback",
+   "fieldtype": "Select",
+   "label": "Fallback",
+   "options": "\nCash Advance\nCash Limit Increase"
+  },
+  {
+   "depends_on": "eval:doc.fallback",
+   "fieldname": "cash_advance_amount",
+   "fieldtype": "Currency",
+   "label": "Cash Advance Amount"
+  },
+  {
+   "fieldname": "remarks",
+   "fieldtype": "Small Text",
+   "label": "Remarks"
+  },
+  {
+   "fieldname": "decided_by",
+   "fieldtype": "Link",
+   "label": "Decided By",
+   "options": "User",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "Credit Limit Request",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

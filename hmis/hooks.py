@@ -21,6 +21,9 @@ after_install = "hmis.setup.install.after_install"
 after_migrate = "hmis.setup.install.after_migrate"
 before_uninstall = "hmis.setup.install.before_uninstall"
 
+app_include_css = ["/assets/hmis/css/hmis.css"]
+app_include_js = ["/assets/hmis/js/hmis_ui.js"]
+
 # --------------------------------------------------------------------------- client scripts
 doctype_js = {
 	"Patient Encounter": "public/js/patient_encounter.js",
@@ -29,6 +32,7 @@ doctype_js = {
 	"Patient Appointment": "public/js/patient_appointment.js",
 	"Sales Invoice": "public/js/sales_invoice.js",
 	"Employee": "public/js/employee.js",
+	"Healthcare Practitioner": "public/js/healthcare_practitioner.js",
 }
 
 # --------------------------------------------------------------------------- document events
@@ -50,12 +54,15 @@ doc_events = {
 	"Patient Encounter": {
 		"validate": "hmis.events.patient_encounter.validate",
 		"before_submit": ["hmis.events.patient_encounter.before_submit", "hmis.hr.credentials.validate_encounter_prescriber"],
-		"on_submit": ["hmis.events.patient_encounter.on_submit", "hmis.ops.dispense.from_encounter"],
+		"on_submit": ["hmis.events.patient_encounter.on_submit", "hmis.ops.dispense.from_encounter", "hmis.dha.events.encounter_on_submit"],
 		"on_cancel": "hmis.events.patient_encounter.on_cancel",
 	},
 	"Patient": {
-		"validate": "hmis.events.patient.validate",
+		"validate": ["hmis.events.patient.validate", "hmis.dha.events.patient_validate"],
 	},
+	"Patient Visit": {"validate": "hmis.dha.events.patient_visit_validate"},
+	"Inpatient Record": {"on_update": "hmis.dha.events.inpatient_record_on_update"},
+	"Lab Test": {"before_cancel": "hmis.dha.events.lab_test_before_cancel"},
 	"Sales Invoice": {
 		"validate": "hmis.events.sales_invoice.validate",
 		"before_submit": "hmis.events.sales_invoice.before_submit",
@@ -94,9 +101,11 @@ scheduler_events = {
 		"*/10 * * * *": [
 			"hmis.api.token.expire_stale_tokens",
 			"hmis.api.token.mark_no_shows",
+			"hmis.dha.service.pull_referrals",
 		],
+		"*/5 * * * *": ["hmis.dha.outbox.process", "hmis.dha.outbox.confirm_shr"],
 	},
-	"hourly": ["hmis.api.emr.expire_grants", "hmis.hr.fees.release_collected"],
+	"hourly": ["hmis.api.emr.expire_grants", "hmis.hr.fees.release_collected", "hmis.dha.outbox.deadline_alerts", "hmis.dha.service.expire_preauths"],
 	"daily": ["hmis.hr.credentials.notify_expiring", "hmis.ops.procurement.daily_reorder"],
 }
 

@@ -10,6 +10,7 @@ Global Hospital Management Information System for **Frappe / ERPNext / Healthcar
 - **Payer correction at billing**: payer and patient invoices split automatically; uncovered lines never stay on the insurer's bill.
 - **Medical record security**: care-relationship access, company authority, configurable specialty sharing groups, break-glass, append-only audit.
 - **HRMS**: Employee drives clinical staff and practitioner status; shifts, approved leave and holidays decide bookability (and, optionally, nurses' access); licences/credentials block prescribing, access or appointments when expired; clinician fee share paid through payroll (Additional Salary) or Purchase Invoice.
+- **Kenya DHA (switchable)**: Client Registry, SHA eligibility, claim OTP consent, preauth (incl. elective pre-visit and correct-and-resend), eClaims / ECCIF emergency, ward ⇄ ICU switching, Shared Health Record FHIR bundles, referrals, KNHTS terminology, preferred-drug lists, multi-payer with credit limits — guarded by a claim scrubber, fraud signals, maker-checker and an offline queue with circuit breaker. Every feature has its own on/off switch; a Mock HIE lets you run it end to end without credentials. See [docs/KENYA_DHA.md](docs/KENYA_DHA.md).
 - **ERPNext**: pharmacy dispensing with FEFO batches via Stock Entries, insurance claim batches with remittance (Payment Entry, write-off / bill-patient Journal Entries), department cost centers, consumption-based reorder to Material Requests, revenue-by-department report.
 
 ## Install
@@ -29,19 +30,22 @@ bench --site test_site set-config allow_tests true
 bench --site test_site run-tests --app hmis               # integration tests
 ```
 
-Status (GitHub CI, all green): 118 engine tests on Python 3.10–3.14; 67 integration tests
-passing on **v14, v15, v16 and develop (v17)** with ERPNext, HRMS and Healthcare of the same
-major (one test self-skips on develop). Also verified on local benches for v14 and v15.
+Status: 181 engine tests; 80 integration tests (13 of them Kenya DHA against the Mock HIE)
+passing on local v14 and v15 benches; GitHub CI runs them on **v14, v15, v16 and develop (v17)**
+with ERPNext, HRMS and Healthcare of the same major.
 
 ## Docs
 
 - [Design and workflows](docs/DESIGN.md)
 - [What changes, and how to migrate from hms_tz / regency](docs/CHANGES_AND_MIGRATION.md)
+- [Kenya DHA: switches, journey, revenue protection, fallbacks, setup](docs/KENYA_DHA.md)
 
 ## Layout
 
 ```
-hmis/engine/        pure-python rules (tokens, access, vitals, icd11, order_checks, billing, workforce, operations)
+hmis/engine/        pure-python rules (tokens, access, vitals, icd11, order_checks, billing, workforce, operations,
+                    dha_rules, multipayer, claim_scrubber, fraud, terminology, fhir_kenya, resilience)
+hmis/dha/           Kenya DHA adapters (client + mock HIE, outbox, service, journey, payers, events, api)
 hmis/hr/            HRMS adapters (staff sync, roster, credentials, fee share)
 hmis/ops/           ERPNext adapters (dispensing, claims, accounting, procurement)
 hmis/api/           whitelisted endpoints (token, visit, emr, orders, billing, icd11, vitals)

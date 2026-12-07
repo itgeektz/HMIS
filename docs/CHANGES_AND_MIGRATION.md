@@ -94,6 +94,15 @@ bench --site <site> execute hmis.api.icd11.import_csv --kwargs "{'path': '/path/
 audit log still records every read, so you can see who would have been denied
 and build the Clinical Staff and Sharing Group setup before switching it on.
 
+### Kenya sites (v1.2): DHA
+
+`bench migrate` runs `hmis.patches.v1_2.kenya_dha`: adds the *HMIS Claims Reviewer* role, the practitioner
+(cadre, regulator, registration number, licence) and patient (ID type/number, CR ID, deceased) fields, seeds
+a starter SHA intervention list and fills DHA Settings defaults with **Enabled = off**. Nothing changes for
+non-Kenyan sites. To start: DHA Settings → Environment *Mock*, switch on the features you need and follow
+the setup checklist in [KENYA_DHA.md](KENYA_DHA.md#6-setup-checklist). Existing hms_tz NHIF/SHA data is not
+migrated automatically; open claims should be finished in the old system.
+
 ## 5. Uninstall
 
 `bench --site <site> uninstall-app hmis` removes all `hmis_` custom fields.

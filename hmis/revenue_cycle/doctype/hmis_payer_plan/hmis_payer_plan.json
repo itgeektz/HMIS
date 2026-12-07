@@ -19,6 +19,17 @@
   "cb_2",
   "visit_limit_amount",
   "annual_limit_amount",
+  "sb_kenya",
+  "payer_kind",
+  "requires_insurer_visit_id",
+  "is_capitation",
+  "covers_prior_copay",
+  "cb_9",
+  "default_credit_limit_op",
+  "default_credit_limit_ip",
+  "credit_alert_pct",
+  "allowed_room_types",
+  "room_upgrade_policy",
   "sb_rules",
   "rules"
  ],
@@ -107,6 +118,69 @@
    "fieldname": "annual_limit_amount",
    "fieldtype": "Currency",
    "label": "Annual Limit Amount"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_kenya",
+   "fieldtype": "Section Break",
+   "label": "Kenya rules"
+  },
+  {
+   "default": "Insurer",
+   "fieldname": "payer_kind",
+   "fieldtype": "Select",
+   "label": "Payer Kind",
+   "options": "Insurer\nCorporate"
+  },
+  {
+   "description": "Insurer portal visit ID is mandatory at registration",
+   "fieldname": "requires_insurer_visit_id",
+   "fieldtype": "Check",
+   "label": "Requires Insurer Visit Id"
+  },
+  {
+   "fieldname": "is_capitation",
+   "fieldtype": "Check",
+   "label": "OP capitation scheme"
+  },
+  {
+   "fieldname": "covers_prior_copay",
+   "fieldtype": "Check",
+   "label": "Pays co-pays left by earlier payers"
+  },
+  {
+   "fieldname": "cb_9",
+   "fieldtype": "Column Break",
+   "label": "Cb 9"
+  },
+  {
+   "fieldname": "default_credit_limit_op",
+   "fieldtype": "Currency",
+   "label": "Default OP credit limit"
+  },
+  {
+   "fieldname": "default_credit_limit_ip",
+   "fieldtype": "Currency",
+   "label": "Default IP credit limit"
+  },
+  {
+   "default": "80",
+   "fieldname": "credit_alert_pct",
+   "fieldtype": "Percent",
+   "label": "Credit Alert Pct"
+  },
+  {
+   "description": "Healthcare Service Unit Types this scheme pays for (one per line). Empty = any",
+   "fieldname": "allowed_room_types",
+   "fieldtype": "Small Text",
+   "label": "Allowed Room Types"
+  },
+  {
+   "default": "Warn with upgrade consent",
+   "fieldname": "room_upgrade_policy",
+   "fieldtype": "Select",
+   "label": "Room Upgrade Policy",
+   "options": "Warn with upgrade consent\nBlock"
   },
   {
    "fieldname": "sb_rules",

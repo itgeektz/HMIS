@@ -185,6 +185,18 @@ patient invoice automatically (or blocks submission if auto-correct is off).
 | Department accounting | HMIS Company Settings maps each medical department to a cost center (and optional income account). Visit invoices, dispensing stock entries and claim journal entries carry it. Report **HMIS Revenue by Department**: payer vs patient revenue, visits, clinician fee share and net contribution. |
 | Procurement | Daily (optional) or on demand: consumption over the look-back window, lead time, safety stock and cover days (or the item's warehouse reorder level) produce **Material Request** drafts for the pharmacy warehouses, rounded to the item's minimum order qty and net of open orders. |
 
+## 3.10 Kenya DHA (optional, switchable)
+
+The `Kenya DHA` module connects visits to the Kenyan HIE: Client Registry, SHA eligibility and eClaims
+(SHIF / PMF / ECCIF), the Shared Health Record and referrals. The Patient Visit shows two lanes — the SHA
+claim and the SHR record — each with its own consent, owner and deadline. Rules live in pure-Python engines
+(`dha_rules`, `multipayer`, `claim_scrubber`, `fraud`, `terminology`, `fhir_kenya`, `resilience`); Frappe
+adapters in `hmis/dha/`. Every behaviour checks its switch in DHA Settings. Revenue protection: scrubber
+with amount at risk, fraud signals with a review gate, maker-checker on reviews, overrides, mappings, drug
+lists and credit increases. Fallbacks: offline registration with reconciliation, cached licence checks,
+a durable outbox with deadline-ordered retries and a circuit breaker; emergency care and clinical sign-off are
+never blocked. Full details: [KENYA_DHA.md](KENYA_DHA.md).
+
 ## 4. Medical record security
 
 Protected doctypes (default: Patient Encounter, Vital Signs, Lab Test,

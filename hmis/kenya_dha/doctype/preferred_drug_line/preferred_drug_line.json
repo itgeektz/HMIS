@@ -1,0 +1,101 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "line_of_therapy",
+  "patient_group",
+  "item_code",
+  "hpt_code",
+  "atc_code",
+  "dose_rule",
+  "frequency",
+  "duration_days",
+  "min_weight_kg",
+  "max_weight_kg",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "First-line",
+   "fieldname": "line_of_therapy",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Line Of Therapy",
+   "options": "First-line\nAlternative\nSecond-line"
+  },
+  {
+   "default": "All",
+   "fieldname": "patient_group",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Patient Group",
+   "options": "All\nAdult\nChild\nInfant\nPregnancy"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hpt_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "HPT Generic (GE)"
+  },
+  {
+   "fieldname": "atc_code",
+   "fieldtype": "Data",
+   "label": "ATC"
+  },
+  {
+   "description": "e.g. 15 mg/kg or weight band",
+   "fieldname": "dose_rule",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Dose Rule"
+  },
+  {
+   "fieldname": "frequency",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Frequency"
+  },
+  {
+   "fieldname": "duration_days",
+   "fieldtype": "Int",
+   "label": "Duration Days"
+  },
+  {
+   "fieldname": "min_weight_kg",
+   "fieldtype": "Float",
+   "label": "Min Weight Kg"
+  },
+  {
+   "fieldname": "max_weight_kg",
+   "fieldtype": "Float",
+   "label": "Max Weight Kg"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "Preferred Drug Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

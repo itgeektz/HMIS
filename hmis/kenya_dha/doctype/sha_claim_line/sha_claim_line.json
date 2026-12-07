@@ -1,0 +1,113 @@
+{
+ "actions": [],
+ "creation": "2026-12-05 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sha_code",
+  "item_code",
+  "qty",
+  "unit_price",
+  "tariff",
+  "service_date",
+  "service_status",
+  "source_doctype",
+  "source_name",
+  "preauth",
+  "included_in",
+  "sent"
+ ],
+ "fields": [
+  {
+   "fieldname": "sha_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "SHA Code"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item"
+  },
+  {
+   "default": "1",
+   "fieldname": "qty",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty"
+  },
+  {
+   "fieldname": "unit_price",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Unit Price"
+  },
+  {
+   "fieldname": "tariff",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Tariff",
+   "read_only": 1
+  },
+  {
+   "fieldname": "service_date",
+   "fieldtype": "Datetime",
+   "label": "Service Date"
+  },
+  {
+   "default": "rendered",
+   "fieldname": "service_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Service Status",
+   "options": "rendered\npending\nnot_processed\ncancelled"
+  },
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Link",
+   "label": "Source Doctype",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Source Name",
+   "options": "source_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "preauth",
+   "fieldtype": "Link",
+   "label": "Preauth",
+   "options": "SHA Preauth"
+  },
+  {
+   "description": "Package / case rate that already pays for this line",
+   "fieldname": "included_in",
+   "fieldtype": "Data",
+   "label": "Included In",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sent",
+   "fieldtype": "Check",
+   "label": "Sent",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-05 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Kenya DHA",
+ "name": "SHA Claim Line",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
