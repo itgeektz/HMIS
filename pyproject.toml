@@ -7,7 +7,9 @@ readme = "README.md"
 license = { text = "GPL-3.0-only" }
 dynamic = ["version"]
 dependencies = [
-    # frappe, erpnext and healthcare are installed by bench
+    # frappe, erpnext and hrms are installed by bench
+    "pandas",  # hms_tz reports
+    "numpy",
 ]
 
 [build-system]

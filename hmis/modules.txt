@@ -9,3 +9,6 @@ Kenya DHA
 HMIS Inpatient
 HMIS Doctor Share
 Healthcare
+Hms Tz
+NHIF
+Regency

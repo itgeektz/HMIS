@@ -6,8 +6,8 @@ A site needs only Frappe, ERPNext, HRMS and HMIS.
 | App | Status | Where it lives in HMIS | Licence |
 |---|---|---|---|
 | Frappe Health (`healthcare`), upstream version 15.3.1 | Merged (2.0.0b1) | module **Healthcare**, `hmis/healthcare/` | GPL-3.0 |
-| hms_tz (incl. NHIF) | In progress | modules **Hms Tz** and **NHIF** | MIT |
-| regency | In progress | `hmis/regency/` | MIT |
+| hms_tz (incl. NHIF) | Merged as the Tanzania pack (2.0.0b2); behaviour inside its copies of 22 Healthcare doctypes still being merged, see [TANZANIA_PACK.md](TANZANIA_PACK.md) | modules **Hms Tz** and **NHIF**, `hmis/hms_tz/`, `hmis/nhif/`, glue in `hmis/tz/` | MIT |
+| regency | Merged as the optional "Sales Orders from Encounters" workflow (2.0.0b2) | module **Regency**, `hmis/regency/` | MIT |
 
 HMIS is now licensed GPL-3.0 (see `license.txt` and `NOTICE.md`).
 
@@ -28,6 +28,9 @@ HMIS is now licensed GPL-3.0 (see `license.txt` and `NOTICE.md`).
 3. Run `bench --site <site> migrate` again. It finishes the schema sync from HMIS.
 4. Optionally remove the old app from the bench: `bench remove-app healthcare` (only after every site
    on the bench is migrated).
+
+A site that ran hms_tz or regency gets *Enable Tanzania Pack* or *Create Sales Orders from
+Encounters* switched on automatically during the second migrate.
 
 Patches of Frappe Health are carried as `hmis.healthcare.patches.*`; the ones a site already ran
 under the old name are marked as done and are not re-run.

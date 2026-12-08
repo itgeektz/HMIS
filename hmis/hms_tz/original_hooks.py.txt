@@ -1,0 +1,288 @@
+# -*- coding: utf-8 -*-
+from __future__ import unicode_literals
+from . import __version__ as app_version
+
+app_name = "hms_tz"
+app_title = "HMS TZ"
+app_publisher = "Aakvatech"
+app_description = "HMS TZ"
+app_icon = "octicon octicon-file-directory"
+app_color = "grey"
+app_email = "info@aakvatech.com"
+app_license = "MIT"
+
+
+# Includes in <head>
+# ------------------
+
+# include js, css files in header of desk.html
+# app_include_css = "/assets/hmis/css/hms_tz.css"
+# app_include_js = "/assets/hmis/js/hms_tz.js"
+
+# include js, css files in header of web template
+# web_include_css = "/assets/hmis/css/hms_tz.css"
+# web_include_js = "/assets/hmis/js/hms_tz.js"
+
+# include custom scss in every website theme (without file extension ".scss")
+# website_theme_scss = "hms_tz/public/scss/website"
+
+# include js, css files in header of web form
+# webform_include_js = {"doctype": "public/js/doctype.js"}
+# webform_include_css = {"doctype": "public/css/doctype.css"}
+
+# include js in page
+# page_js = {"page" : "public/js/file.js"}
+
+# include js in doctype views
+doctype_js = {
+   # "Patient Appointment": "nhif/api/patient_appointment.js",
+    "Patient": "nhif/api/patient.js",
+    "Sales Order": "nhif/api/sales_order.js",
+    "Sales Invoice": "nhif/api/sales_invoice.js",
+    "Patient Encounter": "nhif/api/patient_encounter.js",
+    "Lab Test": "nhif/api/lab_test.js",
+    "Healthcare Service Order": "nhif/api/service_order.js",
+    "Healthcare Insurance Company": "nhif/api/insurance_company.js",
+    "Vital Signs": "nhif/api/vital_signs.js",
+    "Healthcare Insurance Subscription": "nhif/api/insurance_subscription.js",
+    "Inpatient Record": "nhif/api/inpatient_record.js",
+    "Healthcare Service Unit": "nhif/api/service_unit.js",
+    "Therapy Plan": "nhif/api/therapy_plan.js",
+    "Clinical Procedure": "nhif/api/clinical_procedure.js",
+    "Medical Department": "nhif/api/medical_department.js",
+    "Delivery Note": "nhif/api/delivery_note.js",
+    "Radiology Examination": "nhif/api/radiology_examination.js",
+    "Company": "nhif/api/company.js",
+}
+# csf_tz.nhif.api.patient_appointment
+# doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+
+doctype_list_js = {
+    "Therapy Plan": ["nhif/api/therapy_plan_list.js"],
+}
+# doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
+# doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
+
+# Home Pages
+# ----------
+
+# application home page (will override Website Settings)
+# home_page = "login"
+
+# website user home page (by Role)
+# role_home_page = {
+# 	"Role": "home_page"
+# }
+
+# Website user home page (by function)
+# get_website_user_home_page = "hmis.hms_tz.patch_utils.get_home_page"
+
+# Generators
+# ----------
+
+# automatically create page for each record of this doctype
+# website_generators = ["Web Page"]
+
+# Installation
+# ------------
+
+# before_install = "hms_tz.install.before_install"
+# after_install = "hms_tz.install.after_install"
+
+after_install = "hmis.hms_tz.custom_fields.healthcare_insurance_subscription.create_healthcare_insurance_subscription_custom_fields"
+
+# Desk Notifications
+# ------------------
+# See frappe.core.notifications.get_notification_config
+
+# notification_config = "hms_tz.notifications.get_notification_config"
+
+# Permissions
+# -----------
+# Permissions evaluated in scripted ways
+
+# permission_query_conditions = {
+# 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
+# }
+#
+# has_permission = {
+# 	"Event": "frappe.desk.doctype.event.event.has_permission",
+# }
+
+# DocType Class
+# ---------------
+# Override standard doctype classes
+
+# override_doctype_class = {
+# 	"ToDo": "custom_app.overrides.CustomToDo"
+# }
+
+# Document Events
+# ---------------
+# Hook on document methods and events
+
+doc_events = {
+    "Patient Appointment": {
+        # "before_insert": "hmis.nhif.api.patient_appointment.before_insert",
+        #"validate": "hmis.nhif.api.patient_appointment.make_next_doc",
+        #"after_insert":"hmis.nhif.api.patient_appointment.set_follow_up"
+    },
+    "Vital Signs": {
+        "on_submit": "hmis.nhif.api.patient_appointment.make_encounter",
+    },
+    "Patient": {
+        "validate": "hmis.nhif.api.patient.validate",
+        "after_insert": "hmis.nhif.api.patient.after_insert",
+    },
+    # "Healthcare Insurance Claim": {
+    #     "before_insert": [
+    #         "hmis.nhif.api.insurance_claim.set_patient_encounter",
+    #         "hmis.nhif.api.insurance_claim.set_price",
+    #     ]
+    # },
+    "Patient Encounter": {
+        "before_submit": "hmis.nhif.api.patient_encounter.before_submit",
+        "validate": "hmis.nhif.api.patient_encounter.on_submit_validation",
+        "on_trash": "hmis.nhif.api.patient_encounter.on_trash",
+        "on_submit": "hmis.nhif.api.patient_encounter.on_submit",
+        "before_insert": "hmis.nhif.api.patient_encounter.before_insert",
+        "after_insert": "hmis.nhif.api.patient_encounter.after_insert",
+    },
+    "Healthcare Service Order": {
+        "before_insert": "hmis.nhif.api.service_order.set_missing_values",
+    },
+    "Sales Invoice": {
+        "before_submit": "hmis.nhif.api.sales_invoice.before_submit",
+        "on_submit": "hmis.nhif.api.sales_invoice.on_submit",
+        "validate": "hmis.nhif.api.sales_invoice.validate",
+    },
+    "Healthcare Insurance Subscription": {
+        "before_insert": "hmis.nhif.api.insurance_subscription.before_insert",
+        "on_submit": "hmis.nhif.api.insurance_subscription.on_submit",
+        "before_cancel": "hmis.nhif.api.insurance_subscription.on_cancel",
+        "on_update_after_submit": "hmis.nhif.api.insurance_subscription.on_update_after_submit",
+        "validate": "hmis.nhif.api.insurance_subscription.validate",
+    },
+    "Practitioner Availability": {
+        "validate": "hmis.nhif.api.practitioner_availability.validate",
+        "on_trash": "hmis.nhif.api.practitioner_availability.on_trash",
+    },
+    "Lab Test": {
+        "before_submit": "hmis.nhif.api.lab_test.before_submit",
+        "on_submit": "hmis.nhif.api.lab_test.on_submit",
+        "after_insert": "hmis.nhif.api.lab_test.after_insert",
+        "on_trash": "hmis.nhif.api.lab_test.on_trash",
+        "on_cancel": "hmis.nhif.api.lab_test.on_cancel",
+        "validate": "hmis.nhif.api.lab_test.validate",
+    },
+    "Radiology Examination": {
+        "before_submit": "hmis.nhif.api.radiology_examination.before_submit",
+        "on_submit": "hmis.nhif.api.radiology_examination.on_submit",
+        "validate": "hmis.nhif.api.radiology_examination.validate",
+        "on_cancel": "hmis.nhif.api.radiology_examination.on_cancel",
+        "before_save": "hmis.nhif.api.radiology_examination.before_save",
+    },
+    "Clinical Procedure": {
+        "before_submit": "hmis.nhif.api.clinical_procedure.before_submit",
+        "on_submit": "hmis.nhif.api.clinical_procedure.on_submit",
+        "validate": "hmis.nhif.api.clinical_procedure.validate",
+    },
+    "Delivery Note": {
+        "validate": "hmis.nhif.api.delivery_note.validate",
+        "onload": "hmis.nhif.api.delivery_note.onload",
+        "after_insert": "hmis.nhif.api.delivery_note.after_insert",
+        "before_submit": "hmis.nhif.api.delivery_note.before_submit",
+        "on_submit": "hmis.nhif.api.delivery_note.on_submit",
+        "on_cancel": "hmis.nhif.api.delivery_note.on_cancel",
+        "on_update_after_submit": "hmis.nhif.api.delivery_note.on_update_after_submit",
+    },
+    "Inpatient Record": {
+        "validate": "hmis.nhif.api.inpatient_record.validate",
+        "after_insert": "hmis.nhif.api.inpatient_record.after_insert",
+    },
+    "Prescription Dosage": {
+        "before_insert": "hmis.nhif.api.prescription_dosage.before_insert",
+    },
+    #    "Therapy Plan": {
+    #        "validate": "hmis.nhif.api.therapy_plan.validate",
+    #    },
+}
+
+# standard_queries = {
+# 	"Healthcare Practitioner": "hmis.nhif.api.healthcare_practitioner.get_practitioner_list"
+# }
+
+# Scheduled Tasks
+# ---------------
+
+scheduler_events = {
+    # 	"all": [
+    # 		"hms_tz.tasks.all"
+    # 	],
+    # "cron": {"*/1 * * * *": ["hmis.nhif.api.service_order.real_auto_submit"]},
+    "hourly": ["hmis.nhif.api.healthcare_utils.set_uninvoiced_so_closed"],
+    "daily": ["hmis.nhif.api.inpatient_record.daily_update_inpatient_occupancies"],
+    "cron": {
+        # Routine for every day 00:01 am at night
+        "1 0 * * *": [
+            "hmis.nhif.api.healthcare_utils.auto_submit_nhif_patient_claim"
+        ],
+        # Routine for every day 2:30am at night
+        "30 2 * * *": [
+            "hmis.nhif.api.healthcare_utils.delete_or_cancel_draft_document"
+        ],
+        # Routine for every 10min
+        "*/10 * * * *": [
+            "hmis.nhif.api.healthcare_utils.create_invoiced_items_if_not_created"
+        ],
+        # Routine for day 03:00am at night
+        "0 3 * * *": [
+            "hmis.nhif.api.healthcare_utils.auto_finalize_patient_encounters"
+        ],
+        # Routine for day 04:00am at nigearly morning for auto cancel the open appointments
+        "0 4 * * *": [
+            "hmis.hms_tz.doctype.patient_appointment.patient_appointment.cancel_open_appointment"
+        ],
+
+    },
+    # 	"hourly": [
+    # 		"hms_tz.tasks.hourly"
+    # 	],
+    # 	"weekly": [
+    # 		"hms_tz.tasks.weekly"
+    # 	]
+    # 	"monthly": [
+    # 		"hms_tz.tasks.monthly"
+    # 	]
+}
+
+jinja = {
+    "methods": [
+        "hmis.nhif.api.healthcare_utils.get_item_rate",
+    ]
+}
+
+
+# Testing
+# -------
+
+# before_tests = "hms_tz.install.before_tests"
+
+# Overriding Methods
+# ------------------------------
+#
+# override_whitelisted_methods = {
+# 	"frappe.desk.doctype.event.event.get_events": "hms_tz.event.get_events"
+# }
+#
+# each overriding function accepts a `data` argument;
+# generated from the base implementation of the doctype dashboard,
+# along with any modifications made in other Frappe apps
+# override_doctype_dashboards = {
+# 	"Task": "hms_tz.task.get_dashboard_data"
+# }
+
+# exempt linked doctypes from being automatically cancelled
+#
+# auto_cancel_exempted_doctypes = ["Auto Repeat"]
+

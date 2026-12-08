@@ -56,6 +56,9 @@
   "reorder_lead_time_days",
   "reorder_safety_days",
   "reorder_cover_days",
+  "sb_country_packs",
+  "tanzania_pack",
+  "regency_workflow",
   "sb_insurance_claims",
   "default_rejection_action",
   "sb_who_icd_11_api",
@@ -389,6 +392,26 @@
   },
   {
    "collapsible": 1,
+   "fieldname": "sb_country_packs",
+   "fieldtype": "Section Break",
+   "label": "Country Packs"
+  },
+  {
+   "default": "0",
+   "description": "Turns on the hms_tz and NHIF behaviour (insurance, NHIF claims, service orders) for companies whose country is Tanzania",
+   "fieldname": "tanzania_pack",
+   "fieldtype": "Check",
+   "label": "Enable Tanzania Pack (hms_tz / NHIF)"
+  },
+  {
+   "default": "0",
+   "description": "On encounter submit, create pharmacy / lab / procedure Sales Orders from the prescriptions, using the warehouses in HMIS Company Settings, and check stock on Sales Orders and Invoices",
+   "fieldname": "regency_workflow",
+   "fieldtype": "Check",
+   "label": "Create Sales Orders from Encounters (regency workflow)"
+  },
+  {
+   "collapsible": 1,
    "fieldname": "sb_insurance_claims",
    "fieldtype": "Section Break",
    "label": "Insurance Claims"
@@ -437,7 +460,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-05 12:00:00.000000",
+ "modified": "2026-12-08 23:59:00.000000",
  "modified_by": "Administrator",
  "module": "HMIS Setup",
  "name": "HMIS Settings",

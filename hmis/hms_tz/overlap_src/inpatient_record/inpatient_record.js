@@ -1,0 +1,433 @@
+// Copyright (c) 2018, Frappe Technologies Pvt. Ltd. and contributors
+// For license information, please see license.txt
+
+frappe.ui.form.on('Inpatient Record', {
+	setup: function (frm) {
+		frm.get_field('drug_prescription').grid.editable_fields = [
+			{ fieldname: 'drug_code', columns: 2 },
+			{ fieldname: 'drug_name', columns: 2 },
+			{ fieldname: 'dosage', columns: 2 },
+			{ fieldname: 'period', columns: 2 }
+		];
+	},
+
+	onload: function (frm) {
+		if (frm.doc.source) {
+			set_source_referring_practitioner(frm)
+		}
+	},
+
+	refresh: function (frm) {
+		// if (!frm.doc.__islocal && (frm.doc.status == 'Admission Scheduled' || frm.doc.status == 'Admitted')) {
+		frm.enable_save();
+		// } else {
+		// 	frm.disable_save();
+		// }
+
+		if (frm.doc.patient && frm.doc.patient_appointment && frappe.user.has_role("Healthcare Receptionist")) {
+			frm.add_custom_button(__("Itemized Bill"), function () {
+				frappe.route_options = { "patient": frm.doc.patient, "patient_appointment": frm.doc.patient_appointment };
+				frappe.set_route("query-report", "Itemized Bill Report");
+			});
+		}
+
+		if (!frm.doc.insurance_subscription && frm.doc.patient && frm.doc.patient_appointment) {
+			frm.add_custom_button(__("IPD Billing Report"), function() {
+				frappe.route_options = {
+					"inpatient_record": frm.doc.name,
+					"patient": frm.doc.patient,
+					"appointment_no": frm.doc.patient_appointment,
+					"company": frm.doc.company
+				};
+				frappe.set_route("query-report", "IPD Billing Report");
+			});
+		}
+
+		if (!frm.doc.__islocal && frm.doc.status == 'Admission Scheduled') {
+			frm.add_custom_button(__('Admit'), function () {
+				admit_patient_dialog(frm);
+			});
+		}
+
+		if (!frm.doc.__islocal && frm.doc.status == 'Discharge Scheduled') {
+			frm.add_custom_button(__('Discharge'), function () {
+				discharge_patient(frm);
+			});
+			frm.add_custom_button(__('Add Bed'), function () {
+				add_bed_dialog(frm);
+            });
+		}
+
+
+		if (frm.doc.patient && frappe.user.has_role('Physician')) {
+			frm.add_custom_button(__('Patient History'), function () {
+				frappe.route_options = { 'patient': frm.doc.patient };
+				frappe.set_route('tz-patient-history');
+			});
+		}
+		if (!frm.doc.__islocal && frm.doc.status != 'Admitted') {
+			// frm.disable_save();
+			frm.set_df_property('btn_transfer', 'hidden', 1);
+		} else {
+			frm.set_df_property('btn_transfer', 'hidden', 0);
+		}
+
+		frm.set_query('referring_practitioner', function () {
+			if (frm.doc.source == 'External Referral') {
+				return {
+					filters: {
+						'healthcare_practitioner_type': 'External'
+					}
+				};
+			}
+			else {
+				return {
+					filters: {
+						'healthcare_practitioner_type': 'Internal'
+					}
+				};
+			}
+		});
+		frm.set_query('insurance_subscription', function () {
+			return {
+				filters: {
+					'patient': frm.doc.patient,
+					'docstatus': 1
+				}
+			};
+		});
+	},
+	btn_transfer: function (frm) {
+		transfer_patient_dialog(frm);
+	},
+
+	source: function (frm) {
+		if (frm.doc.source) {
+			set_source_referring_practitioner(frm);
+		}
+	}
+
+});
+
+let discharge_patient = function (frm) {
+	frappe.call({
+		doc: frm.doc,
+		method: 'discharge',
+		callback: function (data) {
+			if (!data.exc) {
+				frm.reload_doc();
+			}
+		},
+		freeze: true,
+		freeze_message: __('Processing Inpatient Discharge')
+	});
+};
+
+let admit_patient_dialog = function (frm) {
+	let dialog = new frappe.ui.Dialog({
+		title: 'Admit Patient',
+		width: 100,
+		fields: [
+			{
+				fieldtype: 'Link', label: 'Service Unit Type', fieldname: 'service_unit_type',
+				options: 'Healthcare Service Unit Type', default: frm.doc.admission_service_unit_type
+			},
+			{
+				fieldtype: 'Link', label: 'Service Unit', fieldname: 'service_unit',
+				options: 'Healthcare Service Unit', reqd: 1
+			},
+			{
+				fieldtype: 'Datetime', label: 'Admission Datetime', fieldname: 'check_in',
+				reqd: 1, default: frappe.datetime.now_datetime()
+			},
+			{
+				fieldtype: 'Date', label: 'Expected Discharge', fieldname: 'expected_discharge',
+				default: frm.doc.expected_length_of_stay ? frappe.datetime.add_days(frappe.datetime.now_datetime(), frm.doc.expected_length_of_stay) : ''
+			}
+		],
+		primary_action_label: __('Admit'),
+		primary_action: function () {
+			let service_unit = dialog.get_value('service_unit');
+			let check_in = dialog.get_value('check_in');
+			let expected_discharge = null;
+			if (dialog.get_value('expected_discharge')) {
+				expected_discharge = dialog.get_value('expected_discharge');
+			}
+			if (!service_unit && !check_in) {
+				return;
+			}
+			frappe.call({
+				doc: frm.doc,
+				method: 'admit',
+				args: {
+					'service_unit': service_unit,
+					'check_in': check_in,
+					'expected_discharge': expected_discharge
+				},
+				callback: function (data) {
+					if (!data.exc) {
+						frm.reload_doc();
+					}
+				},
+				freeze: true,
+				freeze_message: __('Processing Patient Admission')
+			});
+			frm.refresh_fields();
+			dialog.hide();
+		}
+	});
+
+	dialog.fields_dict['service_unit_type'].get_query = function () {
+		return {
+			filters: {
+				'inpatient_occupancy': 1,
+				'allow_appointments': 0
+			}
+		};
+	};
+	dialog.fields_dict['service_unit'].get_query = function () {
+		return {
+			filters: {
+				'is_group': 0,
+				'company': frm.doc.company,
+				'service_unit_type': dialog.get_value('service_unit_type'),
+				'occupancy_status': 'Vacant'
+			}
+		};
+	};
+
+	dialog.show();
+};
+
+let add_bed_dialog = function (frm) {
+	let dialog = new frappe.ui.Dialog({
+		title: 'Add Remaining Bed',
+		width: 100,
+		fields: [
+			{ fieldtype: 'Link', label: 'Service Unit Type', fieldname: 'service_unit_type', options: 'Healthcare Service Unit Type', reqd: 1 },
+			{ fieldtype: 'Link', label: 'Service Unit', fieldname: 'service_unit', options: 'Healthcare Service Unit', reqd: 1 },
+			{ fieldtype: 'Datetime', label: 'Check In', fieldname: 'check_in', reqd: 1 },
+			{ fieldtype: 'Check', label: 'Left', fieldname: 'left', reqd: 1 },
+			{ fieldtype: 'Datetime', label: 'Check Out', fieldname: 'check_out', reqd: 1 }
+		],
+		primary_action_label: __('Add'),
+		primary_action: function () {
+			let service_unit = dialog.get_value('service_unit');
+			let check_in = dialog.get_value('check_in');
+			let check_out = dialog.get_value('check_out');
+			let left = dialog.get_value('left');
+			if (check_out && !left){
+				left = 1;
+			}
+
+			if (!service_unit && !check_in && !check_out) {
+				return;
+			}
+			
+			if (check_in) {
+				let check_in_time = new Date(check_in);
+				let date_time = new Date();
+				if (check_in_time.getTime() > date_time.getTime()) {
+					frappe.throw({
+						title: __('Check In Date Error'),
+						message: __('Check In Date cannot be future date or time'),
+						indicator: 'red'
+					});
+					return;
+				}
+			}
+
+			let check_out_time = new Date(check_out);
+			let check_in_time = new Date(check_in);
+			let date_time_out = new Date();
+			if (check_out_time.getTime() > date_time_out.getTime()) {
+				frappe.throw({
+					title: __('Check Out Date Error'),
+					message: __('Check Out Date cannot be future date or time'),
+					indicator: 'red'
+				});
+				return;
+			}
+			if (check_out_time.getTime() <= check_in_time.getTime()) {
+				frappe.throw({
+					title: __('Check Out Date Error'),
+					message: __('Check Out Date cannot before or equal to Check In Date'),
+					indicator: 'red'
+				});
+				return;
+			}
+			
+			
+			frappe.call({
+				doc: frm.doc,
+				method: 'add_bed',
+				args: {
+					'service_unit': service_unit,
+					'check_in': check_in,
+					'check_out': check_out,
+					'left': left,
+				},
+				callback: function (data) {
+					if (!data.exc) {
+						frm.reload_doc();
+					}
+				},
+			});
+
+			frm.reload_doc();
+			frm.refresh_fields();
+			dialog.hide();
+		}
+	});
+
+    dialog.fields_dict['service_unit_type'].get_query = function () {
+		return {
+			filters: {
+				'inpatient_occupancy': 1,
+				'allow_appointments': 0
+			}
+		};
+    };
+
+    dialog.fields_dict['service_unit'].get_query = function () {
+		return {
+			filters: {
+				'is_group': 0,
+				'company': frm.doc.company,
+				'service_unit_type': dialog.get_value('service_unit_type')
+				//'occupancy_status': 'Vacant'
+			}
+		};
+    };
+	dialog.show();
+};
+
+let transfer_patient_dialog = function (frm) {
+	let dialog = new frappe.ui.Dialog({
+		title: 'Transfer Patient',
+		width: 100,
+		fields: [
+			{ fieldtype: 'Link', label: 'Leave From', fieldname: 'leave_from', options: 'Healthcare Service Unit', reqd: 1, read_only: 1 },
+			{ fieldtype: 'Link', label: 'Service Unit Type', fieldname: 'service_unit_type', options: 'Healthcare Service Unit Type', reqd: 1 },
+			{ fieldtype: 'Link', label: 'Transfer To', fieldname: 'service_unit', options: 'Healthcare Service Unit', reqd: 1 },
+			{ fieldtype: 'Datetime', label: 'Check In', fieldname: 'check_in', reqd: 1, default: frappe.datetime.now_datetime() }
+		],
+		primary_action_label: __('Transfer'),
+		primary_action: function () {
+			let service_unit = null;
+			let check_in = dialog.get_value('check_in');
+			let leave_from = null;
+			if (dialog.get_value('leave_from')) {
+				leave_from = dialog.get_value('leave_from');
+			}
+			if (dialog.get_value('service_unit')) {
+				service_unit = dialog.get_value('service_unit');
+			}
+			if (check_in > frappe.datetime.now_datetime()) {
+				frappe.msgprint({
+					title: __('Not Allowed'),
+					message: __('Check-in time cannot be greater than the current time'),
+					indicator: 'red'
+				});
+				return;
+			}
+			frappe.call({
+				doc: frm.doc,
+				method: 'transfer',
+				args: {
+					'service_unit': service_unit,
+					'check_in': check_in,
+					'leave_from': leave_from
+				},
+				callback: function (data) {
+					if (!data.exc) {
+						frm.reload_doc();
+					}
+				},
+				freeze: true,
+				freeze_message: __('Process Transfer')
+			});
+			frm.refresh_fields();
+			dialog.hide();
+		}
+	});
+
+	dialog.fields_dict['leave_from'].get_query = function () {
+		return {
+			query: 'hmis.hms_tz.overlap_src.inpatient_record.inpatient_record.get_leave_from',
+			filters: { docname: frm.doc.name }
+		};
+	};
+	dialog.fields_dict['service_unit_type'].get_query = function () {
+		return {
+			filters: {
+				'inpatient_occupancy': 1,
+				'allow_appointments': 0
+			}
+		};
+	};
+	dialog.fields_dict['service_unit'].get_query = function () {
+		return {
+			filters: {
+				'is_group': 0,
+				'service_unit_type': dialog.get_value('service_unit_type'),
+				'occupancy_status': 'Vacant',
+				'company': frm.doc.company
+			}
+		};
+	};
+
+	dialog.show();
+
+	let not_left_service_unit = null;
+	for (let inpatient_occupancy in frm.doc.inpatient_occupancies) {
+		if (frm.doc.inpatient_occupancies[inpatient_occupancy].left != 1) {
+			not_left_service_unit = frm.doc.inpatient_occupancies[inpatient_occupancy].service_unit;
+		}
+	}
+	dialog.set_values({
+		'leave_from': not_left_service_unit
+	});
+};
+
+let set_source_referring_practitioner = function (frm) {
+	if (frm.doc.source == 'Direct') {
+		frm.set_value('referring_practitioner', '');
+		frm.set_df_property('referring_practitioner', 'hidden', 1);
+		frm.set_df_property('referring_practitioner', 'reqd', 0);
+	}
+	else if (frm.doc.source == 'External Referral' || frm.doc.source == 'Referral') {
+		if (frm.doc.primary_practitioner) {
+			frm.set_df_property('referring_practitioner', 'hidden', 0);
+			if (frm.doc.source == 'External Referral') {
+				frappe.db.get_value('Healthcare Practitioner', frm.doc.primary_practitioner, 'healthcare_practitioner_type', function (r) {
+					if (r && r.healthcare_practitioner_type && r.healthcare_practitioner_type == 'External') {
+						frm.set_value('referring_practitioner', frm.doc.primary_practitioner);
+					}
+					else {
+						frm.set_value('referring_practitioner', '');
+					}
+				});
+				frm.set_df_property('referring_practitioner', 'read_only', 0);
+			}
+			else {
+				frappe.db.get_value('Healthcare Practitioner', frm.doc.primary_practitioner, 'healthcare_practitioner_type', function (r) {
+					if (r && r.healthcare_practitioner_type && r.healthcare_practitioner_type == 'Internal') {
+						frm.set_value('referring_practitioner', frm.doc.primary_practitioner);
+						frm.set_df_property('referring_practitioner', 'read_only', 1);
+					}
+					else {
+						frm.set_value('referring_practitioner', '');
+						frm.set_df_property('referring_practitioner', 'read_only', 0);
+					}
+				});
+			}
+			frm.set_df_property('referring_practitioner', 'reqd', 1);
+		}
+		else {
+			frm.set_df_property('referring_practitioner', 'read_only', 0);
+			frm.set_df_property('referring_practitioner', 'hidden', 0);
+			frm.set_df_property('referring_practitioner', 'reqd', 1);
+		}
+	}
+};

@@ -1,0 +1,208 @@
+{
+ "actions": [],
+ "creation": "2020-11-19 04:07:37.377763",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "therapy_type",
+  "medical_code",
+  "override_subscription",
+  "prescribe",
+  "is_not_available_inhouse",
+  "no_of_sessions",
+  "sessions_completed",
+  "department_hsu",
+  "column_break_7",
+  "comment",
+  "order_details_section",
+  "intent",
+  "sequence",
+  "as_needed",
+  "patient_instruction",
+  "column_break_9",
+  "replaces",
+  "priority",
+  "body_part",
+  "note",
+  "section_break_20",
+  "delivered_quantity",
+  "column_break_22",
+  "sales_invoice_number",
+  "reference_journal_entry",
+  "cancelled"
+ ],
+ "fields": [
+  {
+   "fieldname": "therapy_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Therapy Type",
+   "options": "Therapy Type",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "no_of_sessions",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "No of Sessions",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.parenttype=='Therapy Plan';",
+   "fieldname": "sessions_completed",
+   "fieldtype": "Int",
+   "label": "Sessions Completed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "order_details_section",
+   "fieldtype": "Section Break",
+   "label": "Order Details",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "label": "Sequence in Order Group",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "as_needed",
+   "fieldtype": "Check",
+   "label": "As Needed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "patient_instruction",
+   "fieldtype": "Small Text",
+   "label": "Patient Instruction",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_9",
+   "fieldtype": "Column Break",
+   "read_only": 1
+  },
+  {
+   "fieldname": "replaces",
+   "fieldtype": "Link",
+   "label": "Replaces",
+   "options": "Healthcare Service Order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Link",
+   "label": "Priority",
+   "options": "Healthcare Service Order Priority",
+   "read_only": 1
+  },
+  {
+   "fieldname": "body_part",
+   "fieldtype": "Link",
+   "label": "Body Part",
+   "options": "Body Part",
+   "read_only": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "medical_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Code Value",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "override_subscription",
+   "fieldtype": "Check",
+   "label": "Override Healthcare Insurance Subscription"
+  },
+  {
+   "default": "0",
+   "fieldname": "prescribe",
+   "fieldtype": "Check",
+   "label": "Prescribe"
+  },
+  {
+   "fieldname": "column_break_7",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "comment",
+   "fieldtype": "Small Text",
+   "label": "Comment"
+  },
+  {
+   "fieldname": "intent",
+   "fieldtype": "Select",
+   "label": "Intent",
+   "options": "\nProposal\nPlan\nDirective\nOrder\nOriginal Order\nReflex Order\nFiller Order\nInstance Order\nOption",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_not_available_inhouse",
+   "fieldtype": "Check",
+   "label": "Is Not Available Inhouse",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_20",
+   "fieldtype": "Section Break"
+  },
+  {
+   "default": "1",
+   "fieldname": "delivered_quantity",
+   "fieldtype": "Float",
+   "label": "Delivered Quantity"
+  },
+  {
+   "fieldname": "column_break_22",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sales_invoice_number",
+   "fieldtype": "Data",
+   "label": "Sales Invoice Number"
+  },
+  {
+   "default": "0",
+   "fieldname": "cancelled",
+   "fieldtype": "Check",
+   "label": "Cancelled"
+  },
+  {
+   "fieldname": "reference_journal_entry",
+   "fieldtype": "Data",
+   "label": "Reference Journal Entry"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "department_hsu",
+   "fieldtype": "Link",
+   "label": "Department HSU",
+   "options": "Healthcare Service Unit"
+  }
+ ],
+ "istable": 1,
+ "links": [],
+ "modified": "2022-02-04 10:18:07.526754",
+ "modified_by": "Administrator",
+ "module": "NHIF",
+ "name": "Previous Therapy Plan Detail",
+ "owner": "Administrator",
+ "permissions": [],
+ "quick_entry": 1,
+ "sort_field": "modified",
+ "sort_order": "DESC"
+}

@@ -112,7 +112,7 @@ doc_events = {
 	"HMIS Credential Type": {"on_update": "hmis.hr.credentials.clear_cache"},
 	"Healthcare Practitioner": {"on_update": "hmis.events.practitioner.on_update"},
 	"Specialty Sharing Group": {"on_update": "hmis.utils.context.clear_policy_cache"},
-	"HMIS Settings": {"on_update": ["hmis.utils.context.clear_policy_cache", "hmis.events.practitioner.narrow_all_hook"]},
+	"HMIS Settings": {"on_update": ["hmis.utils.context.clear_policy_cache", "hmis.events.practitioner.narrow_all_hook", "hmis.tz.setup.on_settings_update"]},
 	"HMIS Clinical Staff": {"on_update": "hmis.utils.context.clear_user_cache"},
 	"HMIS Company Settings": {"on_update": "hmis.utils.context.clear_policy_cache"},
 }
@@ -166,6 +166,23 @@ standard_queries = {"Healthcare Practitioner": _HC + "doctype.healthcare_practit
 treeviews = ["Healthcare Service Unit"]
 company_data_to_be_ignored = ["Healthcare Service Unit"]
 
+# ---- Tanzania pack (from hms_tz / NHIF): handlers run only when the pack is on, see hmis.tz.gate
+from hmis.tz import pack as _tz  # noqa: E402
+from hmis.tz.gate import name_for as _tz_name  # noqa: E402
+
+for _dt, _evs in list(_tz.DOC_EVENTS.items()) + list(_tz.REGENCY_DOC_EVENTS.items()):
+	for _ev, _paths in _evs.items():
+		for _p in [_paths] if isinstance(_paths, str) else _paths:
+			_cur = doc_events.setdefault(_dt, {}).get(_ev)
+			_cur = [] if _cur is None else ([_cur] if isinstance(_cur, str) else list(_cur))
+			doc_events[_dt][_ev] = _cur + ["hmis.tz.gate." + _tz_name(_p)]
+for _dt, _js in _tz.DOCTYPE_JS.items():
+	_cur = doctype_js.get(_dt)
+	_cur = [] if _cur is None else ([_cur] if isinstance(_cur, str) else list(_cur))
+	doctype_js[_dt] = _cur + [_js]
+doctype_list_js = dict(_tz.DOCTYPE_LIST_JS)
+boot_session = "hmis.tz.gate.boot_session"
+
 for _dt in _PROTECTED:
 	doc_events.setdefault(_dt, {})["onload"] = "hmis.events.audit.on_load"
 
@@ -200,6 +217,13 @@ scheduler_events = {
 	"all": ["hmis.healthcare.doctype.patient_appointment.patient_appointment.send_appointment_reminder"],
 }
 
+for _k, _v in _tz.SCHEDULER_EVENTS.items():
+	if _k == "cron":
+		for _c, _ps in _v.items():
+			scheduler_events["cron"].setdefault(_c, []).extend("hmis.tz.gate." + _tz_name(p) for p in _ps)
+	else:
+		scheduler_events.setdefault(_k, []).extend("hmis.tz.gate." + _tz_name(p) for p in _v)
+
 # --------------------------------------------------------------------------- website
 website_route_rules = [{"from_route": "/hmis-checkin", "to_route": "hmis_checkin"}]
 
@@ -207,7 +231,7 @@ jinja = {"methods": [
 	"hmis.healthcare.doctype.diagnostic_report.diagnostic_report.diagnostic_report_print",
 	"hmis.healthcare.utils.generate_barcodes",
 	"hmis.healthcare.doctype.observation.observation.get_observations_for_medical_record",
-	"hmis.api.token.qr_checkin_url", "hmis.ip.billing.hmis_ip_bill", "hmis.share.payout.hmis_share_statement"]}
+	"hmis.api.token.qr_checkin_url", "hmis.ip.billing.hmis_ip_bill", "hmis.share.payout.hmis_share_statement"] + list(_tz.JINJA)}
 
 # Tests run with: bench --site <site> run-tests --app hmis
 before_tests = "hmis.tests.fixtures.before_tests"

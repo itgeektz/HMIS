@@ -1,0 +1,269 @@
+<style>
+    .print-format {
+        padding-left: 10mm;
+        padding-right: 5mm;
+        padding-top: 0mm;
+        font-size: 10pt;
+    }
+
+    .print-format table {
+        width: 100% !important;
+        table-layout: fixed;
+    }
+
+    .print-format td,
+    .print-format th {
+        vertical-align: top !important;
+        padding: 1px !important;
+    }
+    .print-format th {
+        font-weight: bold;
+        color: black;
+    }
+
+    hr {
+        margin-top: 10px;
+        margin-bottom: 5px;
+    }
+
+    @media screen {
+        .print-format {
+            padding-left: 10mm;
+            padding-right: 5mm;
+            padding-top: 0mm;
+            font-size: 10pt;
+            width: 8.5in;
+            height: 11in;
+        }
+
+        .print-format table {
+            width: 100% !important;
+            table-layout: fixed;
+        }
+
+        .print-format td,
+        .print-format th {
+            vertical-align: top !important;
+            padding: 1px !important;
+        }
+        .print-format th {
+            font-weight: bold;
+            color: black;
+        }
+
+        hr {
+            margin-top: 10px;
+            margin-bottom: 5px;
+        }
+    }
+</style>
+
+<table cellspacing=0 cellpadding=0 style="border: 0px solid black;">
+    <colgroup>
+        <col style="width: 100%" />
+    </colgroup>
+    <thead>
+        <tr>
+            <td>
+                <p class="manifest-header text-center">
+                   <!--- <img src="/files/SHMH Letterhead 2021-04-28.png" style="width: 100% !important;" />
+                    <br><br>
+                    <hr> -->
+                <p style="font-size: 20pt; font-family: Arial, Helvetica, sans-serif; text-align: center;">
+                    ITEMIZED BILL
+                </p>
+                <hr>
+                </p>
+            </td>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td style="text-align: center">
+                <table class="table" style="width: 100%;">
+                    <colgroup>
+                        <col style="width: 27%" />
+                        <col style="width: 29%" />
+                        <col style="width: 25%" />
+                        <col style="width: 25%" />
+                    </colgroup>
+                    <tbody>
+                        <tr>
+                            <td style="text-align:left; border: 0px"><b>Patient:</b></td>
+                            <td style="text-align:left; border: 0px">{%= data[0].patient %}</td>
+                            <td style="text-align:left; border: 0px"><b>Appointment Type:</b></td>
+                            <td style="text-align:left; border: 0px">{%= data[0].appointment_type %}</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align:left; border: 0px"><b>Patient Name:</b></td>
+                            <td style="text-align:left; border: 0px">{%= data[0].patient_name %}</td>
+                            <td style="text-align:left; border: 0px"><b>Appointment Date:</b></td>
+                            <td style="text-align:left; border: 0px">
+                                {% for(var i=0, l=data.length; i<l; i++) { %}
+                                    {% if (data[i].appointment_date) { %}
+                                        {%=data[i].appointment_date %}
+                                    {% } %}
+                                {% } %}
+                            </td>
+                        </tr>
+                        {% if (data[0].insurance_company != "") { %}
+                        <tr>
+                            <td style="text-align:left; border: 0px"><b>Insurance:</b></td>
+                            <td style="text-align:left; border: 0px">{%= data[0].insurance_company %}</td>
+                            <td style="text-align:left; border: 0px"><b>Authorization No:</b></td>
+                            <td style="text-align:left; border: 0px">{%= data[0].authorization_number %}</td>
+
+                        </tr>
+                        <tr>
+                            <td style="text-align:left; border: 0px"><b>Coverage Name:</b></td>
+                            <td style="text-align:left; border: 0px">{%= data[0].coverage_plan_name %}</td>
+                            <td style="text-align:left; border: 0px"><b>Card Number:</b></td>
+                            <td style="text-align:left; border: 0px">{%= data[0].coverage_plan_card_number %}</td>
+                        </tr>
+                        {% } %}
+
+                        {% if (data[0].admitted_date) { %}
+                        <tr>
+                            <td style="text-align:left; border: 0px"><b>Admitted Date:</b></td>
+                            <td style="text-align:left; border: 0px">{%= data[0].admitted_date %}</td>
+                            <td style="text-align:left; border: 0px"><b>Discharge Date:</b></td>
+                            <td style="text-align:left; border: 0px">{%= data[0].discharge_date %}</td>
+                        </tr>
+                        {% } %}
+                    </tbody>
+                </table>
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <table class="table table-bordered">
+                    <colgroup>
+                        <col style="width: 5%" />
+                        <col style="width: 12%" />
+                        <col style="width: 27%" />
+                        <col style="width: 26%" />
+                        <col style="width: 8%" />
+                        <col style="width: 11%" />
+                        <col style="width: 11%" />
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th style="text-align:center">{%= __("SrNo") %}</th>
+                            <th style="text-align:center">{%= __("Date") %}</th>
+                            <th style="text-align:left">{%= __("Category") %}</th>
+                            <th style="text-align:left">{%= __("Description") %}</th>
+                            <th style="text-align:center">{%= __("Quantity") %}</th>
+                            <th style="text-align:center">{%= __("Rate") %}</th>
+                            <th style="text-align:center">{%= __("Amount") %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% var total_amount=0; %}
+                        {% for(var i=0, l=data.length - 1; i<l; i++) { %}
+                            <tr>
+                                {% var total_amount = total_amount + data[i].amount; %}
+                                <td style="text-align: center; ">{%= i+1 %}</td>
+                                <td style="text-align: left; ">{%= data[i].date %}</td>
+                                <td style="text-align: left; ">{%= data[i].category %}</td>
+                                <td style="text-align: left; ">{%= data[i].description %}</td>
+                                <td style="text-align: center; ">{%= data[i].quantity %}</td>
+                                <td style="text-align: right; ">{%= data[i][("rate")].toLocaleString(undefined,
+                                    {minimumFractionDigits: 2, maximumFractionDigits: 2}) %}</td>
+                                <td style="text-align: right; ">{%= data[i][("amount")].toLocaleString(undefined,
+                                    {minimumFractionDigits: 2, maximumFractionDigits: 2}) %}</td>
+                            
+                            </tr>
+                        {% } %}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th style="text-align: left; " colspan="6">Total</th>
+                            <th style="text-align: right; ">{%= total_amount.toLocaleString(undefined, {minimumFractionDigits: 2,
+                                maximumFractionDigits: 2}) %}</th>
+                        </tr>
+                    </tfoot>
+                </table>
+            </td>
+        </tr>
+        {% for(var d=0, h=data.length; d<h; d++) { %}
+            {% if (data[d].limit_exceeded_items) { %}
+                {% var exceeded_items = data[d].limit_exceeded_items %}
+                {% if (exceeded_items.length > 0) { %}
+                    <tr>
+                        <td>
+                            <br>
+                            <hr>
+                            <h5 style="justify-content: center;">{%= __("Daily Limit Exceeded Items:") %}</h5>
+                            <table class="table table-bordered">
+                                <colgroup>
+                                    <col style="width: 5%" />
+                                    <col style="width: 12%" />
+                                    <col style="width: 27%" />
+                                    <col style="width: 26%" />
+                                    <col style="width: 8%" />
+                                    <col style="width: 11%" />
+                                    <col style="width: 11%" />
+                                </colgroup>
+                                <thead>
+                                    <tr>
+                                        <th style="text-align:center">{%= __("SrNo") %}</th>
+                                        <th style="text-align:center">{%= __("Date") %}</th>
+                                        <th style="text-align:left">{%= __("Category") %}</th>
+                                        <th style="text-align:left">{%= __("Description") %}</th>
+                                        <th style="text-align:center">{%= __("Quantity") %}</th>
+                                        <th style="text-align:center">{%= __("Rate") %}</th>
+                                        <th style="text-align:center">{%= __("Amount") %}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for(var i=0, l=exceeded_items.length; i<l; i++) { %}
+                                        <tr>
+                                            <td style="text-align: center; ">{%= i+1 %}</td>
+                                            <td style="text-align: left; ">{%= exceeded_items[i].date %}</td>
+                                            <td style="text-align: left; ">{%= exceeded_items[i].category %}</td>
+                                            <td style="text-align: left; ">{%= exceeded_items[i].description %}</td>
+                                            <td style="text-align: center; ">{%= exceeded_items[i].quantity %}</td>
+                                            <td style="text-align: right; ">{%= exceeded_items[i][("rate")].toLocaleString(undefined,
+                                                {minimumFractionDigits: 2, maximumFractionDigits: 2}) %}</td>
+                                            <td style="text-align: right; ">{%= exceeded_items[i][("amount")].toLocaleString(undefined,
+                                                {minimumFractionDigits: 2, maximumFractionDigits: 2}) %}</td>
+                                        
+                                        </tr>
+                                    {% } %}
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th style="text-align: left; " colspan="6">Total</th>
+                                        <th style="text-align: right; ">{%= data[d].total_limit_exceeded_amount.toLocaleString(undefined, {minimumFractionDigits: 2,
+                                            maximumFractionDigits: 2}) %}</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </td>
+                    </tr>
+                {% } %}
+            {% } %}
+        {% } %}
+        <tr>
+            <td>
+                <div style="padding-bottom: 3px; margin-top: 0px; margin-bottom: 0px; border: 0;">
+                    <div class="col-xs-6 column-break">
+                        <div class="row">
+                            <div class="col-xs-4 text-left">
+                                <label>Printed By: </label>
+                            </div>
+                            <div class="col-xs-7  value">
+                                {% for(var i=0, l=data.length; i<l; i++) { %} {%=data[i][("printed_by")] %} {% } %} </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-xs-4 text-left">
+                                <label>Signature:</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </td>
+        </tr>
+    </tbody>
+</table>

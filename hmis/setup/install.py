@@ -38,6 +38,12 @@ def after_migrate():
 
 	narrow_all()
 	clear_policy_cache()
+	from hmis.setup.absorb import apply_switches
+	from hmis.tz.setup import after_migrate as tz_after_migrate
+
+	apply_switches()
+
+	tz_after_migrate()
 
 
 def before_uninstall():

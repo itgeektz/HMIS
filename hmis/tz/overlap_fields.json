@@ -1,0 +1,1317 @@
+{
+ "Clinical Procedure Template": [
+  {
+   "collapsible": 1,
+   "fieldname": "medical_coding_section",
+   "fieldtype": "Section Break",
+   "insert_after": "item",
+   "label": "Medical Coding"
+  },
+  {
+   "fieldname": "medical_code_standard",
+   "fieldtype": "Link",
+   "insert_after": "medical_coding_section",
+   "label": "Code System",
+   "options": "Code System"
+  },
+  {
+   "depends_on": "medical_code_standard",
+   "fieldname": "medical_code",
+   "fieldtype": "Link",
+   "insert_after": "medical_code_standard",
+   "label": "Code Value",
+   "options": "Code Value"
+  },
+  {
+   "fieldname": "healthcare_service_unit_type",
+   "fieldtype": "Link",
+   "insert_after": "staff_role",
+   "label": "Healthcare Service Unit Type",
+   "options": "Healthcare Service Unit Type"
+  },
+  {
+   "fieldname": "healthcare_service_order_category",
+   "fieldtype": "Link",
+   "insert_after": "healthcare_service_unit_type",
+   "label": "Healthcare Service Order Category",
+   "options": "Healthcare Service Order Category",
+   "reqd": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_nursing_tasks",
+   "fieldtype": "Section Break",
+   "insert_after": "healthcare_service_order_category",
+   "label": "Nursing Tasks"
+  },
+  {
+   "fieldname": "clinical_procedure_check_list_template",
+   "fieldtype": "Link",
+   "insert_after": "sb_nursing_tasks",
+   "label": "Clinical Procedure Check List Template",
+   "options": "Clinical Procedure Check List Template"
+  },
+  {
+   "fieldname": "nursing_tasks",
+   "fieldtype": "Table",
+   "insert_after": "clinical_procedure_check_list_template",
+   "label": "Nursing Tasks",
+   "options": "Clinical Procedure Nursing Task"
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "insert_after": "nursing_tasks"
+  },
+  {
+   "fieldname": "section_break_16",
+   "fieldtype": "Section Break",
+   "insert_after": "section_break_2"
+  },
+  {
+   "fieldname": "company_options",
+   "fieldtype": "Table",
+   "insert_after": "section_break_16",
+   "label": "Companys Options",
+   "options": "Healthcare Company Option",
+   "reqd": 1
+  }
+ ],
+ "Diagnosis": [
+  {
+   "fieldname": "medical_code_standard",
+   "fieldtype": "Link",
+   "insert_after": "diagnosis",
+   "label": "Code System",
+   "options": "Code System"
+  },
+  {
+   "fieldname": "medical_code",
+   "fieldtype": "Link",
+   "insert_after": "medical_code_standard",
+   "label": "Code Value",
+   "options": "Code Value"
+  }
+ ],
+ "Drug Prescription": [
+  {
+   "default": "0",
+   "fieldname": "usage_interval",
+   "fieldtype": "Check",
+   "insert_after": "interval_uom",
+   "label": "Dosage by Time Interval"
+  },
+  {
+   "fieldname": "replaces",
+   "fieldtype": "Link",
+   "insert_after": "usage_interval",
+   "label": "Replaces",
+   "options": "Healthcare Service Order"
+  },
+  {
+   "fieldname": "order_details_section",
+   "fieldtype": "Section Break",
+   "insert_after": "replaces",
+   "label": "Order Details"
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Int",
+   "insert_after": "intent",
+   "label": "Quantity"
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "insert_after": "quantity",
+   "label": "Sequence in Order Group"
+  },
+  {
+   "fieldname": "expected_date",
+   "fieldtype": "Date",
+   "insert_after": "sequence",
+   "label": "Expected Date"
+  },
+  {
+   "default": "0",
+   "fieldname": "as_needed",
+   "fieldtype": "Check",
+   "insert_after": "expected_date",
+   "label": "As Needed"
+  },
+  {
+   "fieldname": "patient_instruction",
+   "fieldtype": "Small Text",
+   "insert_after": "as_needed",
+   "label": "Patient Instruction"
+  },
+  {
+   "fieldname": "column_break_25",
+   "fieldtype": "Column Break",
+   "insert_after": "patient_instruction"
+  },
+  {
+   "fieldname": "occurrence",
+   "fieldtype": "Datetime",
+   "insert_after": "priority",
+   "label": "Occurrence"
+  },
+  {
+   "fieldname": "occurence_period",
+   "fieldtype": "Duration",
+   "insert_after": "occurrence",
+   "label": "Occurence Period"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "insert_after": "occurence_period",
+   "label": "Note"
+  },
+  {
+   "fieldname": "section_break_25",
+   "fieldtype": "Section Break",
+   "insert_after": "note"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "drug_prescription_created",
+   "fieldtype": "Check",
+   "insert_after": "section_break_25",
+   "label": "drug_prescription_created"
+  }
+ ],
+ "Healthcare Practitioner": [
+  {
+   "fieldname": "healthcare_practitioner_type",
+   "fieldtype": "Select",
+   "insert_after": "address_and_contacts_section",
+   "label": "Healthcare Practitioner Type",
+   "options": "Internal\nExternal"
+  }
+ ],
+ "Healthcare Service Unit": [
+  {
+   "bold": 1,
+   "fieldname": "total_service_unit_capacity",
+   "fieldtype": "Int",
+   "insert_after": "tree_details_section",
+   "label": "Total Service Unit Capacity",
+   "mandatory_depends_on": "eval:doc.overlap_appointments == 1"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.is_group != 1 && doc.allow_appointments == 1 && doc.inpatient_occupany != 1 && doc.overlap_appointments != 1",
+   "fetch_from": "service_unit_type.is_modality",
+   "fieldname": "is_modality",
+   "fieldtype": "Check",
+   "insert_after": "total_service_unit_capacity",
+   "label": "Is Modality",
+   "read_only": 1
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "depends_on": "is_modality",
+   "fetch_from": "service_unit_type.modality_type",
+   "fieldname": "modality_type",
+   "fieldtype": "Link",
+   "insert_after": "is_modality",
+   "label": "Modality Type",
+   "options": "Modality Type",
+   "read_only": 1
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "depends_on": "is_modality",
+   "fieldname": "modality_name",
+   "fieldtype": "Data",
+   "insert_after": "modality_type",
+   "label": "Modality Name",
+   "mandatory_depends_on": "eval: doc.is_modality == 1 "
+  }
+ ],
+ "Healthcare Service Unit Type": [
+  {
+   "default": "0",
+   "depends_on": "eval:doc.allow_appointments == 1 && doc.inpatient_occupany != 1",
+   "fieldname": "allow_procedures",
+   "fieldtype": "Check",
+   "insert_after": "change_in_item",
+   "label": "Allow Procedures"
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.allow_appointments == 1 && doc.inpatient_occupany != 1 && doc.allow_procedures != 1 && doc.overlap_appointments != 1",
+   "fieldname": "is_modality",
+   "fieldtype": "Check",
+   "insert_after": "allow_procedures",
+   "label": "Is Modality"
+  },
+  {
+   "depends_on": "is_modality",
+   "fieldname": "modality_type",
+   "fieldtype": "Link",
+   "insert_after": "is_modality",
+   "label": "Modality Type",
+   "mandatory_depends_on": "eval:doc.is_modality == 1",
+   "options": "Modality Type"
+  }
+ ],
+ "Inpatient Record": [
+  {
+   "fieldname": "discharge_date",
+   "fieldtype": "Date",
+   "insert_after": "therapies",
+   "label": "Discharge Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_source",
+   "fieldtype": "Section Break",
+   "insert_after": "discharge_date",
+   "label": "Source"
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "insert_after": "sb_source",
+   "label": "Source",
+   "options": "Direct\nReferral\nExternal Referral",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_19",
+   "fieldtype": "Column Break",
+   "insert_after": "source"
+  },
+  {
+   "fieldname": "referring_practitioner",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "ignore_user_permissions": 1,
+   "insert_after": "column_break_19",
+   "label": "Referring Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "radiology_orders_section",
+   "fieldtype": "Section Break",
+   "insert_after": "referring_practitioner",
+   "label": "Radiology Orders"
+  },
+  {
+   "fieldname": "radiology_procedure_prescription",
+   "fieldtype": "Table",
+   "insert_after": "radiology_orders_section",
+   "label": "Radiology Procedure Prescription",
+   "options": "Radiology Procedure Prescription"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "diet_recommendation_section",
+   "fieldtype": "Section Break",
+   "insert_after": "radiology_procedure_prescription",
+   "label": "Diet Recommendation"
+  },
+  {
+   "fieldname": "diet_recommendation",
+   "fieldtype": "Table",
+   "insert_after": "diet_recommendation_section",
+   "label": "Diet Recommendation",
+   "options": "Diet Recommendation"
+  },
+  {
+   "fieldname": "insurance_section",
+   "fieldtype": "Section Break",
+   "insert_after": "diet_recommendation",
+   "label": "Insurance"
+  },
+  {
+   "fieldname": "column_break_23",
+   "fieldtype": "Column Break",
+   "insert_after": "insurance_section"
+  },
+  {
+   "fetch_from": "insurance_subscription.insurance_company",
+   "fieldname": "insurance_company",
+   "fieldtype": "Link",
+   "insert_after": "column_break_23",
+   "label": "Insurance Company",
+   "options": "Healthcare Insurance Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "insurance_subscription",
+   "fieldtype": "Link",
+   "insert_after": "insurance_company",
+   "label": "Insurance Subscription",
+   "options": "Healthcare Insurance Subscription"
+  },
+  {
+   "fieldname": "insurance_claim",
+   "fieldtype": "Link",
+   "insert_after": "insurance_subscription",
+   "label": "Insurance Claim",
+   "options": "Healthcare Insurance Claim",
+   "read_only": 1
+  },
+  {
+   "fieldname": "claim_status",
+   "fieldtype": "Select",
+   "insert_after": "insurance_claim",
+   "label": "Claim Status",
+   "options": "\nPending\nApproved\nRejected",
+   "read_only": 1
+  }
+ ],
+ "Lab Prescription": [
+  {
+   "fieldname": "replaces",
+   "fieldtype": "Link",
+   "insert_after": "lab_test_created",
+   "label": "Replaces",
+   "options": "Healthcare Service Order"
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "insert_after": "replaces",
+   "label": "Sequence in Order Group"
+  },
+  {
+   "default": "0",
+   "fieldname": "as_needed",
+   "fieldtype": "Check",
+   "insert_after": "sequence",
+   "label": "As Needed"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "insert_after": "as_needed",
+   "label": "Note"
+  },
+  {
+   "fieldname": "patient_instruction",
+   "fieldtype": "Small Text",
+   "insert_after": "note",
+   "label": "Patient Instruction"
+  },
+  {
+   "fieldname": "column_break_20",
+   "fieldtype": "Column Break",
+   "insert_after": "priority"
+  },
+  {
+   "fieldname": "order_details_section",
+   "fieldtype": "Section Break",
+   "insert_after": "column_break_20",
+   "label": "Order Details"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "lab_test",
+   "fieldtype": "Link",
+   "insert_after": "order_details_section",
+   "label": "Lab Test",
+   "options": "Lab Test",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "department_hsu",
+   "fieldtype": "Link",
+   "insert_after": "lab_test",
+   "label": "Department HSU",
+   "options": "Healthcare Service Unit"
+  }
+ ],
+ "Lab Test": [
+  {
+   "fetch_from": "template.medical_code",
+   "fieldname": "medical_code",
+   "fieldtype": "Link",
+   "insert_after": "lab_test_group",
+   "label": "Code Value",
+   "options": "Code Value",
+   "read_only": 1
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "insert_after": "organism_test_items",
+   "label": "Source",
+   "options": "Direct\nReferral\nExternal Referral",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_37",
+   "fieldtype": "Column Break",
+   "insert_after": "source"
+  },
+  {
+   "fieldname": "referring_practitioner",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "ignore_user_permissions": 1,
+   "insert_after": "column_break_37",
+   "label": "Referring Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "sb_source",
+   "fieldtype": "Section Break",
+   "insert_after": "referring_practitioner",
+   "label": "Source"
+  },
+  {
+   "fieldname": "insurance_section",
+   "fieldtype": "Section Break",
+   "insert_after": "sb_source",
+   "label": "Insurance"
+  },
+  {
+   "fieldname": "column_break_41",
+   "fieldtype": "Column Break",
+   "insert_after": "insurance_section"
+  },
+  {
+   "fetch_from": "insurance_subscription.insurance_company",
+   "fieldname": "insurance_company",
+   "fieldtype": "Link",
+   "insert_after": "column_break_41",
+   "label": "Insurance Company",
+   "options": "Healthcare Insurance Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "insurance_subscription",
+   "fieldtype": "Link",
+   "insert_after": "insurance_company",
+   "label": "Insurance Subscription",
+   "options": "Healthcare Insurance Subscription"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "insurance_claim",
+   "fieldtype": "Link",
+   "insert_after": "insurance_subscription",
+   "label": "Insurance Claim",
+   "options": "Healthcare Insurance Claim",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "claim_status",
+   "fieldtype": "Select",
+   "insert_after": "insurance_claim",
+   "label": "Claim Status",
+   "options": "\nPending\nApproved\nRejected",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "prescribe",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "insert_after": "claim_status",
+   "label": "Prescribe"
+  }
+ ],
+ "Lab Test Template": [
+  {
+   "collapsible": 1,
+   "fieldname": "medical_coding_section",
+   "fieldtype": "Section Break",
+   "insert_after": "lab_test_rate",
+   "label": "Medical Coding"
+  },
+  {
+   "depends_on": "medical_code_standard",
+   "fieldname": "medical_code",
+   "fieldtype": "Link",
+   "insert_after": "medical_coding_section",
+   "label": "Code Value",
+   "options": "Code Value"
+  },
+  {
+   "fieldname": "medical_code_standard",
+   "fieldtype": "Link",
+   "insert_after": "medical_code",
+   "label": "Code System",
+   "options": "Code System"
+  },
+  {
+   "fieldname": "healthcare_service_unit_type",
+   "fieldtype": "Link",
+   "insert_after": "staff_role",
+   "label": "Healthcare Service Unit Type",
+   "options": "Healthcare Service Unit Type"
+  },
+  {
+   "fieldname": "healthcare_service_order_category",
+   "fieldtype": "Link",
+   "insert_after": "healthcare_service_unit_type",
+   "label": "Healthcare Service Order Category",
+   "options": "Healthcare Service Order Category",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_15",
+   "fieldtype": "Section Break",
+   "insert_after": "healthcare_service_order_category"
+  },
+  {
+   "fieldname": "company_options",
+   "fieldtype": "Table",
+   "insert_after": "section_break_15",
+   "label": "Companys Options",
+   "options": "Healthcare Company Option",
+   "reqd": 1
+  }
+ ],
+ "Medical Department": [
+  {
+   "default": "0",
+   "fieldname": "is_main",
+   "fieldtype": "Check",
+   "insert_after": "patient_care_type",
+   "label": "Is Main"
+  },
+  {
+   "fieldname": "main_department",
+   "fieldtype": "Link",
+   "insert_after": "is_main",
+   "label": "Main Department",
+   "options": "Medical Department"
+  }
+ ],
+ "Medication": [
+  {
+   "fieldname": "medication_name",
+   "fieldtype": "Data",
+   "insert_after": "national_drug_code",
+   "label": "Medication Name",
+   "no_copy": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "insert_after": "abbr",
+   "label": "Item",
+   "no_copy": 1,
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "default_dosage_form",
+   "fieldtype": "Link",
+   "insert_after": "defaults_section",
+   "label": "Default Dosage Form",
+   "options": "Dosage Form"
+  },
+  {
+   "fieldname": "column_break_6",
+   "fieldtype": "Column Break",
+   "insert_after": "default_prescription_dosage"
+  },
+  {
+   "fieldname": "drug_interactions_section",
+   "fieldtype": "Section Break",
+   "insert_after": "reference_url",
+   "label": "Drug Interactions"
+  },
+  {
+   "default": "1",
+   "fieldname": "bypass_medication_class_interaction_check",
+   "fieldtype": "Check",
+   "insert_after": "drug_interactions_section",
+   "label": "Bypass Medication Class Interaction Check"
+  },
+  {
+   "depends_on": "eval:!doc.bypass_medication_class_interaction_check",
+   "fieldname": "medication_class_interaction",
+   "fieldtype": "Table",
+   "insert_after": "bypass_medication_class_interaction_check",
+   "label": "Medication Class Interaction",
+   "options": "Medication Class Interaction"
+  },
+  {
+   "fieldname": "allergy_interactions_section",
+   "fieldtype": "Section Break",
+   "insert_after": "medication_class_interaction",
+   "label": "Allergy Interactions"
+  },
+  {
+   "default": "1",
+   "fieldname": "bypass_allergy_check",
+   "fieldtype": "Check",
+   "insert_after": "allergy_interactions_section",
+   "label": "Bypass Allergy Check"
+  },
+  {
+   "depends_on": "eval:!doc.bypass_allergy_check",
+   "fieldname": "allergy_interaction",
+   "fieldtype": "Table",
+   "insert_after": "bypass_allergy_check",
+   "label": "Allergy Interaction",
+   "options": "Allergy Interaction"
+  },
+  {
+   "fieldname": "allowed_diagnostic_codes_section",
+   "fieldtype": "Section Break",
+   "insert_after": "allergy_interaction",
+   "label": "Allowed Diagnostic Codes"
+  },
+  {
+   "default": "1",
+   "fieldname": "bypass_medical_coding_check",
+   "fieldtype": "Check",
+   "insert_after": "allowed_diagnostic_codes_section",
+   "label": "Bypass Medical Coding Check"
+  },
+  {
+   "fieldname": "item_and_price_section",
+   "fieldtype": "Section Break",
+   "insert_after": "codification_table",
+   "label": "Item and Price"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "insert_after": "item_and_price_section",
+   "label": "Item Code",
+   "no_copy": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "insert_after": "item_code",
+   "label": "Item Group",
+   "no_copy": 1,
+   "options": "Item Group",
+   "reqd": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "insert_after": "item_group",
+   "label": "Description",
+   "no_copy": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_14",
+   "fieldtype": "Column Break",
+   "insert_after": "description"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "default": "0",
+   "fieldname": "is_billable",
+   "fieldtype": "Check",
+   "insert_after": "disabled",
+   "label": "Is Billable"
+  },
+  {
+   "allow_in_quick_entry": 1,
+   "depends_on": "is_billable",
+   "fieldname": "rate",
+   "fieldtype": "Float",
+   "insert_after": "is_billable",
+   "label": "Rate",
+   "mandatory_depends_on": "is_billable"
+  },
+  {
+   "fieldname": "stock_uom",
+   "fieldtype": "Link",
+   "insert_after": "section_break_36",
+   "label": "Stock UOM",
+   "no_copy": 1,
+   "options": "UOM",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "is_generic",
+   "fieldtype": "Check",
+   "insert_after": "stock_uom",
+   "label": "Is Generic"
+  },
+  {
+   "fetch_from": "healthcare_service_order_category.patient_care_type",
+   "fieldname": "patient_care_type",
+   "fieldtype": "Link",
+   "insert_after": "is_generic",
+   "label": "Patient Care Type",
+   "options": "Patient Care Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "healthcare_service_order_category",
+   "fieldtype": "Link",
+   "insert_after": "staff_role",
+   "label": "Healthcare Service Order Category",
+   "options": "Healthcare Service Order Category",
+   "reqd": 1
+  },
+  {
+   "fieldname": "medication_category",
+   "fieldtype": "Link",
+   "insert_after": "healthcare_service_order_category",
+   "label": "Medication Category",
+   "options": "Medication Category"
+  }
+ ],
+ "Medication Class": [
+  {
+   "description": "Drug Item of the same medication class is allowed to be prescribed after days specified on this field",
+   "fieldname": "prescribed_after",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "insert_after": "medication_class",
+   "label": "Prescribed After",
+   "reqd": 1
+  }
+ ],
+ "Patient": [
+  {
+   "allow_in_quick_entry": 1,
+   "fieldname": "triage",
+   "fieldtype": "Link",
+   "in_preview": 1,
+   "insert_after": "invite_user",
+   "label": "Triage",
+   "options": "Triage"
+  },
+  {
+   "fieldname": "nhif_employername",
+   "fieldtype": "Data",
+   "insert_after": "triage",
+   "label": "NHIF EmployerName",
+   "read_only": 1
+  }
+ ],
+ "Patient Appointment": [
+  {
+   "fieldname": "sb_source",
+   "fieldtype": "Section Break",
+   "insert_after": "practitioner_name",
+   "label": "Source"
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "insert_after": "sb_source",
+   "label": "Source",
+   "options": "Direct\nReferral\nExternal Referral",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_30",
+   "fieldtype": "Column Break",
+   "insert_after": "source"
+  },
+  {
+   "depends_on": "eval:!doc.procedure_template && !doc.therapy_type",
+   "fieldname": "radiology_examination_template",
+   "fieldtype": "Link",
+   "insert_after": "column_break_30",
+   "label": "Radiology Examination Template",
+   "options": "Radiology Examination Template"
+  },
+  {
+   "fieldname": "radiology_procedure_prescription",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "insert_after": "radiology_examination_template",
+   "label": "Radiology Procedure Prescription",
+   "options": "Radiology Procedure Prescription",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:!doc.procedure_template && doc.__islocal && doc.patient",
+   "fieldname": "get_ordered_radiology_procedures",
+   "fieldtype": "Button",
+   "insert_after": "radiology_procedure_prescription",
+   "label": "Get Ordered Radiology Procedures"
+  },
+  {
+   "depends_on": "eval: !doc.procedure_template && doc.patient",
+   "fetch_from": "service_unit.modality_type",
+   "fetch_if_empty": 1,
+   "fieldname": "modality_type",
+   "fieldtype": "Link",
+   "insert_after": "get_ordered_radiology_procedures",
+   "label": "Modality Type",
+   "options": "Modality Type",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.modality_type && doc.patient",
+   "fetch_from": "service_unit.modality_name",
+   "fieldname": "modality",
+   "fieldtype": "Data",
+   "insert_after": "modality_type",
+   "label": "Modality",
+   "read_only": 1
+  },
+  {
+   "fieldname": "practitioner_availability",
+   "fieldtype": "Link",
+   "insert_after": "modality",
+   "label": "Practitioner Availability",
+   "options": "Practitioner Availability",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "patient.triage",
+   "fieldname": "triage",
+   "fieldtype": "Link",
+   "insert_after": "practitioner_availability",
+   "label": "Triage",
+   "options": "Triage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "patient_referral",
+   "fieldtype": "Link",
+   "insert_after": "triage",
+   "label": "Patient Referral",
+   "options": "Patient Referral",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.patient",
+   "fieldname": "section_break_19",
+   "fieldtype": "Section Break",
+   "insert_after": "patient_referral"
+  },
+  {
+   "fieldname": "column_break_23",
+   "fieldtype": "Column Break",
+   "insert_after": "section_break_19"
+  },
+  {
+   "fieldname": "column_break_27",
+   "fieldtype": "Column Break",
+   "insert_after": "column_break_23"
+  },
+  {
+   "fieldname": "emergency_section",
+   "fieldtype": "Section Break",
+   "insert_after": "column_break_27",
+   "label": "Emergency"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break",
+   "insert_after": "emergency_section"
+  },
+  {
+   "depends_on": "triage",
+   "fetch_from": "triage.color",
+   "fieldname": "color",
+   "fieldtype": "Color",
+   "insert_after": "column_break_3",
+   "label": "Color"
+  },
+  {
+   "fieldname": "section_break_5",
+   "fieldtype": "Section Break",
+   "insert_after": "color"
+  },
+  {
+   "fieldname": "insurance_section",
+   "fieldtype": "Section Break",
+   "insert_after": "section_break_5",
+   "label": "Insurance "
+  },
+  {
+   "fieldname": "column_break_49",
+   "fieldtype": "Column Break",
+   "insert_after": "insurance_section"
+  },
+  {
+   "fetch_from": "insurance_subscription.insurance_company",
+   "fieldname": "insurance_company",
+   "fieldtype": "Link",
+   "insert_after": "column_break_49",
+   "label": "Insurance Company",
+   "options": "Healthcare Insurance Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "insurance_subscription",
+   "fieldtype": "Link",
+   "insert_after": "insurance_company",
+   "label": "Insurance Subscription",
+   "options": "Healthcare Insurance Subscription"
+  },
+  {
+   "fieldname": "insurance_claim",
+   "fieldtype": "Link",
+   "insert_after": "insurance_subscription",
+   "label": "Insurance Claim",
+   "options": "Healthcare Insurance Claim",
+   "read_only": 1
+  },
+  {
+   "fieldname": "claim_status",
+   "fieldtype": "Select",
+   "insert_after": "insurance_claim",
+   "label": "Claim Status",
+   "options": "\nPending\nApproved\nRejected",
+   "read_only": 1
+  }
+ ],
+ "Patient Encounter": [
+  {
+   "fieldname": "therapy_plan",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "insert_after": "section_break_33",
+   "label": "Therapy Plan",
+   "options": "Therapy Plan",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_source",
+   "fieldtype": "Section Break",
+   "insert_after": "title",
+   "label": "Source"
+  },
+  {
+   "fieldname": "source",
+   "fieldtype": "Select",
+   "insert_after": "sb_source",
+   "label": "Source",
+   "options": "Direct\nReferral\nExternal Referral",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_27",
+   "fieldtype": "Column Break",
+   "insert_after": "source"
+  },
+  {
+   "fieldname": "referring_practitioner",
+   "fieldtype": "Link",
+   "hidden": 1,
+   "ignore_user_permissions": 1,
+   "insert_after": "column_break_27",
+   "label": "Referring Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "radiology_procedure_prescription",
+   "fieldtype": "Table",
+   "insert_after": "referring_practitioner",
+   "label": "Radiology Procedure",
+   "options": "Radiology Procedure Prescription"
+  },
+  {
+   "fieldname": "radiology_procedures_section",
+   "fieldtype": "Section Break",
+   "insert_after": "radiology_procedure_prescription",
+   "label": "Radiology Orders"
+  },
+  {
+   "fieldname": "patient_vitals_summary_section",
+   "fieldtype": "Section Break",
+   "insert_after": "radiology_procedures_section",
+   "label": "Patient Vitals Summary"
+  },
+  {
+   "fieldname": "patient_vitals",
+   "fieldtype": "HTML",
+   "insert_after": "patient_vitals_summary_section",
+   "label": "Patient Vitals"
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break",
+   "insert_after": "patient_vitals"
+  },
+  {
+   "fetch_from": "patient.triage",
+   "fieldname": "triage",
+   "fieldtype": "Link",
+   "insert_after": "section_break_3",
+   "label": "Triage",
+   "options": "Triage",
+   "read_only": 1
+  },
+  {
+   "fieldname": "diet_recommendation_section",
+   "fieldtype": "Section Break",
+   "insert_after": "triage",
+   "label": "Diet Recommendation"
+  },
+  {
+   "fieldname": "diet_recommendation",
+   "fieldtype": "Table",
+   "insert_after": "diet_recommendation_section",
+   "label": "Diet Recommendation",
+   "options": "Diet Recommendation"
+  },
+  {
+   "fieldname": "insurance_section",
+   "fieldtype": "Section Break",
+   "insert_after": "diet_recommendation",
+   "label": "Insurance"
+  },
+  {
+   "fetch_from": "insurance_subscription.insurance_company",
+   "fieldname": "insurance_company",
+   "fieldtype": "Link",
+   "insert_after": "insurance_section",
+   "label": "Insurance Company",
+   "options": "Healthcare Insurance Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_35",
+   "fieldtype": "Column Break",
+   "insert_after": "insurance_company"
+  },
+  {
+   "fieldname": "insurance_subscription",
+   "fieldtype": "Link",
+   "insert_after": "column_break_35",
+   "label": "Insurance Subscription",
+   "options": "Healthcare Insurance Subscription"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "insurance_claim",
+   "fieldtype": "Link",
+   "insert_after": "insurance_subscription",
+   "label": "Insurance Claim",
+   "options": "Healthcare Insurance Claim",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "claim_status",
+   "fieldtype": "Select",
+   "insert_after": "insurance_claim",
+   "label": "Claim Status",
+   "options": "\nPending\nApproved\nRejected",
+   "read_only": 1
+  },
+  {
+   "depends_on": "patient",
+   "fieldname": "hms_tz_patient_history",
+   "fieldtype": "Button",
+   "insert_after": "claim_status",
+   "label": "Patient History"
+  },
+  {
+   "fieldname": "cost_estimate",
+   "fieldtype": "Button",
+   "insert_after": "hms_tz_patient_history",
+   "label": "Cost Estimate"
+  }
+ ],
+ "Procedure Prescription": [
+  {
+   "fieldname": "replaces",
+   "fieldtype": "Link",
+   "insert_after": "invoiced",
+   "label": "Replaces",
+   "options": "Healthcare Service Order"
+  },
+  {
+   "fieldname": "order_details_section",
+   "fieldtype": "Section Break",
+   "insert_after": "replaces",
+   "label": "Order Details"
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "insert_after": "intent",
+   "label": "Sequence in Order Group"
+  },
+  {
+   "default": "0",
+   "fieldname": "as_needed",
+   "fieldtype": "Check",
+   "insert_after": "sequence",
+   "label": "As Needed"
+  },
+  {
+   "fieldname": "patient_instruction",
+   "fieldtype": "Small Text",
+   "insert_after": "as_needed",
+   "label": "Patient Instruction"
+  },
+  {
+   "fieldname": "column_break_23",
+   "fieldtype": "Column Break",
+   "insert_after": "patient_instruction"
+  },
+  {
+   "fieldname": "body_part",
+   "fieldtype": "Link",
+   "insert_after": "priority",
+   "label": "Body Part",
+   "options": "Body Part"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "insert_after": "body_part",
+   "label": "Note"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "clinical_procedure",
+   "fieldtype": "Link",
+   "insert_after": "note",
+   "label": "Clinical Procedure",
+   "options": "Clinical Procedure",
+   "read_only": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "department_hsu",
+   "fieldtype": "Link",
+   "insert_after": "clinical_procedure",
+   "label": "Department HSU",
+   "options": "Healthcare Service Unit"
+  }
+ ],
+ "Therapy Plan Detail": [
+  {
+   "fieldname": "order_details_section",
+   "fieldtype": "Section Break",
+   "insert_after": "sessions_completed",
+   "label": "Order Details"
+  },
+  {
+   "fieldname": "sequence",
+   "fieldtype": "Int",
+   "insert_after": "order_details_section",
+   "label": "Sequence in Order Group"
+  },
+  {
+   "default": "0",
+   "fieldname": "as_needed",
+   "fieldtype": "Check",
+   "insert_after": "sequence",
+   "label": "As Needed"
+  },
+  {
+   "fieldname": "patient_instruction",
+   "fieldtype": "Small Text",
+   "insert_after": "as_needed",
+   "label": "Patient Instruction"
+  },
+  {
+   "fieldname": "column_break_9",
+   "fieldtype": "Column Break",
+   "insert_after": "patient_instruction"
+  },
+  {
+   "fieldname": "replaces",
+   "fieldtype": "Link",
+   "insert_after": "column_break_9",
+   "label": "Replaces",
+   "options": "Healthcare Service Order"
+  },
+  {
+   "fieldname": "body_part",
+   "fieldtype": "Link",
+   "insert_after": "priority",
+   "label": "Body Part",
+   "options": "Body Part"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "insert_after": "body_part",
+   "label": "Note"
+  },
+  {
+   "allow_on_submit": 1,
+   "fieldname": "department_hsu",
+   "fieldtype": "Link",
+   "insert_after": "intent",
+   "label": "Department HSU",
+   "options": "Healthcare Service Unit"
+  }
+ ],
+ "Therapy Session": [
+  {
+   "fetch_from": "therapy_type.medical_code",
+   "fieldname": "medical_code",
+   "fieldtype": "Link",
+   "insert_after": "patient_name",
+   "label": "Code Value",
+   "options": "Code Value",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "patient.inpatient_record",
+   "fieldname": "inpatient_record",
+   "fieldtype": "Link",
+   "insert_after": "medical_code",
+   "label": "Inpatient Record",
+   "options": "Inpatient Record",
+   "read_only": 1
+  }
+ ],
+ "Therapy Type": [
+  {
+   "collapsible": 1,
+   "fieldname": "medical_coding_section",
+   "fieldtype": "Section Break",
+   "insert_after": "section_break_18",
+   "label": "Medical Coding",
+   "options": "Medical Coding"
+  },
+  {
+   "fieldname": "medical_code_standard",
+   "fieldtype": "Link",
+   "insert_after": "medical_coding_section",
+   "label": "Code System",
+   "options": "Code System"
+  },
+  {
+   "depends_on": "medical_code_standard",
+   "fieldname": "medical_code",
+   "fieldtype": "Link",
+   "insert_after": "medical_code_standard",
+   "label": "Code Value",
+   "options": "Code Value"
+  },
+  {
+   "fieldname": "healthcare_service_order_category",
+   "fieldtype": "Link",
+   "insert_after": "staff_role",
+   "label": "Healthcare Service Order Category",
+   "options": "Healthcare Service Order Category",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_break_20",
+   "fieldtype": "Section Break",
+   "insert_after": "healthcare_service_order_category"
+  },
+  {
+   "fieldname": "company_options",
+   "fieldtype": "Table",
+   "insert_after": "section_break_20",
+   "label": "Companys Options",
+   "options": "Healthcare Company Option",
+   "reqd": 1
+  }
+ ]
+}
