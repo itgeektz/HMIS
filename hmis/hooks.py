@@ -22,7 +22,7 @@ after_migrate = "hmis.setup.install.after_migrate"
 before_uninstall = "hmis.setup.install.before_uninstall"
 
 app_include_css = ["/assets/hmis/css/hmis.css"]
-app_include_js = ["/assets/hmis/js/hmis_ui.js"]
+app_include_js = ["/assets/hmis/js/hmis_ui.js", "/assets/hmis/js/hmis_ip.js"]
 
 # --------------------------------------------------------------------------- client scripts
 doctype_js = {
@@ -62,7 +62,41 @@ doc_events = {
 	},
 	"Patient Visit": {"validate": "hmis.dha.events.patient_visit_validate"},
 	"Inpatient Record": {"on_update": "hmis.dha.events.inpatient_record_on_update"},
-	"Lab Test": {"before_cancel": "hmis.dha.events.lab_test_before_cancel"},
+	"Lab Test": {
+		"before_cancel": "hmis.dha.events.lab_test_before_cancel",
+		"before_insert": "hmis.ip.events.order_before_insert",
+		"after_insert": "hmis.ip.events.order_after_insert",
+		"on_cancel": "hmis.ip.events.order_on_cancel",
+		"on_trash": "hmis.ip.events.order_on_cancel",
+	},
+	"Clinical Procedure": {
+		"before_insert": "hmis.ip.events.order_before_insert",
+		"after_insert": "hmis.ip.events.order_after_insert",
+		"on_cancel": "hmis.ip.events.order_on_cancel",
+	},
+	"Radiology Examination": {
+		"before_insert": "hmis.ip.events.order_before_insert",
+		"after_insert": "hmis.ip.events.order_after_insert",
+		"on_cancel": "hmis.ip.events.order_on_cancel",
+	},
+	# ---- inpatient
+	"HMIS Admission": {"validate": "hmis.ip.events.admission_validate"},
+	"HMIS Emergency Registration": {"before_insert": "hmis.ip.events.emergency_before_insert"},
+	"HMIS Transfer Request": {"validate": "hmis.ip.events.transfer_validate"},
+	"HMIS Deposit": {"validate": "hmis.ip.events.deposit_validate", "on_submit": "hmis.ip.events.deposit_on_change", "on_cancel": "hmis.ip.events.deposit_on_change"},
+	"HMIS IP Charge": {"validate": "hmis.ip.events.charge_validate"},
+	"HMIS IP Settings": {"on_update": "hmis.ip.events.settings_on_update"},
+	"HMIS Approval Request": {"validate": "hmis.ip.events.approval_validate"},
+	"HMIS Form Template": {"validate": "hmis.ip.clinical.template_validate"},
+	"HMIS Form Response": {"validate": "hmis.ip.clinical.form_response_validate", "after_insert": "hmis.ip.clinical.form_response_after_insert"},
+	"HMIS Clinical Note": {"validate": "hmis.ip.clinical.note_validate"},
+	"HMIS Bedside Test": {"after_insert": "hmis.ip.clinical.bedside_after_insert"},
+	"HMIS IP Referral": {"validate": "hmis.ip.clinical.referral_validate"},
+	"HMIS IP Medication Order": {"validate": "hmis.ip.medication.order_validate", "after_insert": "hmis.ip.medication.order_after_insert"},
+	"HMIS IP Indent": {"validate": "hmis.ip.medication.indent_validate", "after_insert": "hmis.ip.medication.indent_after_insert"},
+	"HMIS IP Return": {"validate": "hmis.ip.medication.return_validate"},
+	"HMIS Ward Consumption": {"validate": "hmis.ip.medication.consumption_validate", "after_insert": "hmis.ip.medication.consumption_after_insert"},
+	"HMIS Discharge Summary": {"validate": "hmis.ip.discharge.summary_validate"},
 	"Sales Invoice": {
 		"validate": "hmis.events.sales_invoice.validate",
 		"before_submit": "hmis.events.sales_invoice.before_submit",
@@ -104,15 +138,17 @@ scheduler_events = {
 			"hmis.dha.service.pull_referrals",
 		],
 		"*/5 * * * *": ["hmis.dha.outbox.process", "hmis.dha.outbox.confirm_shr"],
+		"*/15 * * * *": ["hmis.ip.beds.expire_reservations", "hmis.ip.medication.mark_missed"],
+		"5 0 * * *": ["hmis.ip.billing.daily_room_charges"],
 	},
-	"hourly": ["hmis.api.emr.expire_grants", "hmis.hr.fees.release_collected", "hmis.dha.outbox.deadline_alerts", "hmis.dha.service.expire_preauths"],
+	"hourly": ["hmis.ip.billing.daily_room_charges", "hmis.api.emr.expire_grants", "hmis.hr.fees.release_collected", "hmis.dha.outbox.deadline_alerts", "hmis.dha.service.expire_preauths"],
 	"daily": ["hmis.hr.credentials.notify_expiring", "hmis.ops.procurement.daily_reorder"],
 }
 
 # --------------------------------------------------------------------------- website
 website_route_rules = [{"from_route": "/hmis-checkin", "to_route": "hmis_checkin"}]
 
-jinja = {"methods": ["hmis.api.token.qr_checkin_url"]}
+jinja = {"methods": ["hmis.api.token.qr_checkin_url", "hmis.ip.billing.hmis_ip_bill"]}
 
 # Tests run with: bench --site <site> run-tests --app hmis
 before_tests = "hmis.tests.fixtures.before_tests"

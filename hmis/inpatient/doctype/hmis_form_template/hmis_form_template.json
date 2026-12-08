@@ -1,0 +1,158 @@
+{
+ "actions": [],
+ "autoname": "field:template_name",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "template_name",
+  "form_type",
+  "standard",
+  "version",
+  "enabled",
+  "description",
+  "sb_fields",
+  "fields",
+  "sb_score_bands",
+  "bands",
+  "sb_where_it_is_used",
+  "screens"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "label": "Template Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "default": "Assessment",
+   "fieldname": "form_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Form Type",
+   "options": "Assessment\nRisk Score\nEarly Warning\nCare Plan\nHandover\nFluid Balance\nChecklist\nOther"
+  },
+  {
+   "fieldname": "standard",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Standard",
+   "options": "\nWHO\nKenya MOH\nNICE / RCP\nLocal"
+  },
+  {
+   "default": "1",
+   "fieldname": "version",
+   "fieldtype": "Int",
+   "label": "Version",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Description"
+  },
+  {
+   "fieldname": "sb_fields",
+   "fieldtype": "Section Break",
+   "label": "Fields"
+  },
+  {
+   "fieldname": "fields",
+   "fieldtype": "Table",
+   "label": "Fields",
+   "options": "HMIS Form Field"
+  },
+  {
+   "fieldname": "sb_score_bands",
+   "fieldtype": "Section Break",
+   "label": "Score bands"
+  },
+  {
+   "fieldname": "bands",
+   "fieldtype": "Table",
+   "label": "Bands",
+   "options": "HMIS Form Band"
+  },
+  {
+   "fieldname": "sb_where_it_is_used",
+   "fieldtype": "Section Break",
+   "label": "Where it is used"
+  },
+  {
+   "fieldname": "screens",
+   "fieldtype": "Table",
+   "label": "Screens",
+   "options": "HMIS Form Screen"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inpatient",
+ "name": "HMIS Form Template",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

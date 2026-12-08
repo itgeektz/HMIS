@@ -106,6 +106,8 @@ def get_policy() -> Policy:
 					"doctypes": [r.document_type for r in g.document_types],
 					"companies": [r.company for r in g.companies],
 					"include_restricted": cint(g.include_restricted),
+					"visit_types": [k for k, f in (("OP", "see_op"), ("IP", "see_ip"), ("Daycare", "see_daycare"), ("ER", "see_er"))
+						if cint(g.get(f) if g.get(f) is not None else 1)],
 				}
 			)
 		data = {
@@ -121,7 +123,8 @@ def get_policy() -> Policy:
 		unrestricted_roles=set(data["unrestricted_roles"]),
 		sharing_groups=[
 			SharingGroup(
-				g["name"], set(g["departments"]), set(g["doctypes"]), set(g["companies"]), bool(g["include_restricted"])
+				g["name"], set(g["departments"]), set(g["doctypes"]), set(g["companies"]), bool(g["include_restricted"]),
+				visit_types=set(g.get("visit_types") or []) if len(g.get("visit_types") or []) < 4 else set(),
 			)
 			for g in data["groups"]
 		],
@@ -260,6 +263,16 @@ def has_care_relationship(ctx: UserContext, patient: str) -> bool:
 				{"patient": patient, "practitioner": ctx.practitioner, "appointment_date": (">=", cutoff), "status": ("!=", "Cancelled")},
 			)
 		)
+	if not found and compat.doctype_exists("HMIS Admission"):
+		# inpatient care team (admitting, consultant, assistant, ward doctor, referred, nurse)
+		open_adm = frappe.get_all("HMIS Admission", filters={"patient": patient, "status": ("not in", ["Cancelled", "Discharged"])}, pluck="name")
+		if open_adm:
+			conds = {"parent": ("in", open_adm), "parenttype": "HMIS Admission", "active": 1}
+			found = bool((ctx.practitioner and frappe.db.exists("HMIS Care Team Member", {**conds, "practitioner": ctx.practitioner}))
+				or frappe.db.exists("HMIS Care Team Member", {**conds, "user": ctx.user}))
+			if not found:
+				st = frappe.get_all("HMIS Admission", filters={"name": ("in", open_adm)}, pluck="nursing_station")
+				found = bool([x for x in st if x] and frappe.db.exists("HMIS User Link", {"parent": ("in", [x for x in st if x]), "parenttype": "HMIS Nursing Station", "user": ctx.user}))
 	if not found and ctx.departments:
 		# nurses / allied staff: patient currently in an open visit of their department
 		found = bool(
@@ -308,7 +321,25 @@ def record_context(doc) -> Optional[RecordContext]:
 		practitioner=doc.get(cfg["practitioner"]) if cfg["practitioner"] else None,
 		owner=doc.get("owner"),
 		restricted=restricted,
+		visit_type=visit_type_of(doc),
 	)
+
+
+VISIT_TYPE_MAP = {"Emergency": "ER", "Day Care": "Daycare", "IP": "IP", "Daycare": "Daycare", "ER Observation": "ER"}
+
+
+def visit_type_of(doc) -> Optional[str]:
+	"""OP / IP / Daycare / ER for sharing-group visibility."""
+	if doc.doctype == "HMIS Admission":
+		return VISIT_TYPE_MAP.get(doc.get("visit_type"), "IP")
+	if doc.doctype == "Patient Visit":
+		return VISIT_TYPE_MAP.get(doc.get("visit_type"), "OP")
+	adm = doc.get("admission") if doc.meta.has_field("admission") else None
+	if adm:
+		return VISIT_TYPE_MAP.get(frappe.db.get_value("HMIS Admission", adm, "visit_type"), "IP")
+	if doc.meta.has_field("inpatient_record") and doc.get("inpatient_record"):
+		return "IP"
+	return None
 
 
 def sensitive_prefixes() -> list:

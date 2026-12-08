@@ -99,6 +99,26 @@ def get_custom_fields():
 			_f("hmis_order_kind", "Data", "Order Kind", "hmis_payer_share_reason", read_only=1, hidden=1),
 		],
 	}
+	fields["Healthcare Service Unit"] = [
+		_f("hmis_sb_bed", "Section Break", "Bed (HMIS)", "", collapsible=1),
+		_f("hmis_bed_status", "Link", "Bed Status", "hmis_sb_bed", options="HMIS Bed Status", read_only=1, in_list_view=1, in_standard_filter=1),
+		_f("hmis_admission", "Link", "Current Admission", "hmis_bed_status", options="HMIS Admission", read_only=1),
+		_f("hmis_nursing_station", "Link", "Nursing Station", "hmis_admission", options="HMIS Nursing Station", read_only=1),
+		_f("hmis_bed_gender", "Select", "Bed Gender", "hmis_nursing_station", options="Any\nMale\nFemale", default="Any"),
+		_f("hmis_isolation", "Check", "Isolation Bed", "hmis_bed_gender"),
+	]
+	fields["Patient"] += [
+		_f("hmis_unknown", "Check", "Unidentified Patient", "hmis_deceased", read_only=1, description="Registered at emergency without identity; identify from the Emergency Registration"),
+	]
+	fields["Medical Department"] = [
+		_f("hmis_sb_ip", "Section Break", "Inpatient (HMIS)", "", collapsible=1),
+		_f("hmis_discharge_template", "Link", "Discharge Summary Template", "hmis_sb_ip", options="HMIS Discharge Summary Template"),
+	]
+	fields["Item"] = [
+		_f("hmis_sb_med", "Section Break", "Medication Safety (HMIS)", "", collapsible=1),
+		_f("hmis_high_alert", "Check", "High-alert Medicine", "hmis_sb_med", description="Needs a second nurse's check at administration"),
+		_f("hmis_controlled", "Check", "Controlled Drug", "hmis_high_alert", description="Two signatures and a running register"),
+	]
 	for dt in ORDER_CHILD_DOCTYPES:
 		fields[dt] = [dict(f) for f in order_fields]
 	fields["Drug Prescription"].insert(

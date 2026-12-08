@@ -103,6 +103,15 @@ non-Kenyan sites. To start: DHA Settings → Environment *Mock*, switch on the f
 the setup checklist in [KENYA_DHA.md](KENYA_DHA.md#6-setup-checklist). Existing hms_tz NHIF/SHA data is not
 migrated automatically; open claims should be finished in the old system.
 
+### Inpatient (v1.3)
+
+`bench migrate` runs `hmis.patches.v1_3.inpatient`. It adds the *HMIS Housekeeping* and *HMIS Security* roles; custom fields on
+Healthcare Service Unit (bed status, admission, station, bed gender, isolation), Patient (unidentified), Item
+(high-alert, controlled) and Medical Department (discharge template); and seeds bed statuses, discharge clearances, a
+standard discharge summary template and the starter nursing forms. Then set up nursing stations (beds, ward and IP
+pharmacy warehouses), room charge policies, advance rules and approver rules. Communication stays in dry-run until
+you switch it off in HMIS IP Settings. Existing beds start as Vacant Clean.
+
 ## 5. Uninstall
 
 `bench --site <site> uninstall-app hmis` removes all `hmis_` custom fields.

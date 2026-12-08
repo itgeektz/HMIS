@@ -1,0 +1,81 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "item_code",
+  "order",
+  "qty_requested",
+  "qty_verified",
+  "qty_issued",
+  "substitute_for",
+  "note",
+  "gate_state"
+ ],
+ "fields": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "order",
+   "fieldtype": "Link",
+   "label": "Order",
+   "options": "HMIS IP Medication Order"
+  },
+  {
+   "fieldname": "qty_requested",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty Requested",
+   "reqd": 1
+  },
+  {
+   "fieldname": "qty_verified",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty Verified"
+  },
+  {
+   "fieldname": "qty_issued",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Qty Issued",
+   "read_only": 1
+  },
+  {
+   "fieldname": "substitute_for",
+   "fieldtype": "Link",
+   "label": "Substitute For",
+   "options": "Item"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Data",
+   "label": "Note"
+  },
+  {
+   "fieldname": "gate_state",
+   "fieldtype": "Data",
+   "label": "Gate State",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inpatient",
+ "name": "HMIS Indent Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

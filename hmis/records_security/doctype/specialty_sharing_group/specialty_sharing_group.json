@@ -9,6 +9,13 @@
   "enabled",
   "include_restricted",
   "description",
+  "sb_visibility",
+  "see_op",
+  "see_ip",
+  "cb_vis",
+  "see_daycare",
+  "see_er",
+  "access_level",
   "sb_members",
   "departments",
   "cb_1",
@@ -41,6 +48,48 @@
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
+  },
+  {
+   "fieldname": "sb_visibility",
+   "fieldtype": "Section Break",
+   "label": "Patients the group's doctors may see"
+  },
+  {
+   "default": "1",
+   "fieldname": "see_op",
+   "fieldtype": "Check",
+   "label": "Outpatients (OP)"
+  },
+  {
+   "default": "1",
+   "fieldname": "see_ip",
+   "fieldtype": "Check",
+   "label": "Inpatients (IP)"
+  },
+  {
+   "fieldname": "cb_vis",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "default": "1",
+   "fieldname": "see_daycare",
+   "fieldtype": "Check",
+   "label": "Day care"
+  },
+  {
+   "default": "1",
+   "fieldname": "see_er",
+   "fieldtype": "Check",
+   "label": "Emergency (ER)"
+  },
+  {
+   "default": "Read only",
+   "description": "Patients the doctor is not assigned to: view only, or also place orders",
+   "fieldname": "access_level",
+   "fieldtype": "Select",
+   "label": "Access",
+   "options": "Read only\nRead and order"
   },
   {
    "fieldname": "sb_members",
@@ -76,7 +125,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-05 12:00:00.000000",
+ "modified": "2026-12-08 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Records Security",
  "name": "Specialty Sharing Group",

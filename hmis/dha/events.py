@@ -62,6 +62,23 @@ def inpatient_record_on_update(doc, method=None):
 				frappe.msgprint(_("SHA claim: {0} to {1}").format(res["action"].lower(), mapping.sha_code), alert=True)
 
 
+def on_ip_transfer(adm, old_bed, new_bed):
+	"""HMIS Admission bed move: same bed-eligibility and per-diem switch as Inpatient Record."""
+	sut = frappe.db.get_value("Healthcare Service Unit", new_bed, "service_unit_type")
+	v = frappe.get_doc("Patient Visit", adm.visit)
+	if on("feature_bed_eligibility"):
+		check_bed(v, sut)
+	if on("feature_icu_switch") and v.sha_claim:
+		mapping = next((m for m in dha().ward_mappings if m.service_unit_type == sut), None)
+		if mapping:
+			c = frappe.get_doc("SHA Claim", v.sha_claim)
+			if mapping.sha_code not in [r.sha_code for r in c.interventions if r.active]:
+				from hmis.dha.service import change_intervention
+
+				res = change_intervention(c.name, mapping.sha_code)
+				frappe.msgprint(_("SHA claim: {0} to {1}").format(res["action"].lower(), mapping.sha_code), alert=True)
+
+
 def check_bed(v, service_unit_type):
 	"""Not a hard block by default: SHA pays a general-ward rate; a patient may
 	take an upgrade if the difference payer is recorded (Room Upgrade Consent)."""

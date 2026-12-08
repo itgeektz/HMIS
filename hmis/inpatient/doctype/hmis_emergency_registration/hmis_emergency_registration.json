@@ -1,0 +1,236 @@
+{
+ "actions": [],
+ "autoname": "format:ER-{YYYY}-{#####}",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "unknown_patient",
+  "first_name",
+  "last_name",
+  "sex",
+  "approx_age",
+  "mobile",
+  "cb_1",
+  "company",
+  "arrival_mode",
+  "brought_by",
+  "brought_by_phone",
+  "medico_legal",
+  "police_ob_number",
+  "sb_triage",
+  "triage_level",
+  "chief_complaint",
+  "identifying_marks",
+  "sb_result",
+  "patient",
+  "visit",
+  "identified",
+  "identified_on"
+ ],
+ "fields": [
+  {
+   "description": "Unidentified (e.g. accident, unconscious). A temporary name is given; identify later",
+   "fieldname": "unknown_patient",
+   "fieldtype": "Check",
+   "label": "Unknown Patient"
+  },
+  {
+   "depends_on": "eval:!doc.unknown_patient",
+   "fieldname": "first_name",
+   "fieldtype": "Data",
+   "label": "First Name"
+  },
+  {
+   "depends_on": "eval:!doc.unknown_patient",
+   "fieldname": "last_name",
+   "fieldtype": "Data",
+   "label": "Last Name"
+  },
+  {
+   "fieldname": "sex",
+   "fieldtype": "Link",
+   "label": "Sex",
+   "options": "Gender",
+   "reqd": 1
+  },
+  {
+   "fieldname": "approx_age",
+   "fieldtype": "Int",
+   "label": "Approx. age (years)"
+  },
+  {
+   "fieldname": "mobile",
+   "fieldtype": "Data",
+   "label": "Mobile"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "Walk-in",
+   "fieldname": "arrival_mode",
+   "fieldtype": "Select",
+   "label": "Arrival Mode",
+   "options": "Walk-in\nAmbulance\nPolice\nReferral\nOther"
+  },
+  {
+   "fieldname": "brought_by",
+   "fieldtype": "Data",
+   "label": "Brought By"
+  },
+  {
+   "fieldname": "brought_by_phone",
+   "fieldtype": "Data",
+   "label": "Brought By Phone"
+  },
+  {
+   "fieldname": "medico_legal",
+   "fieldtype": "Check",
+   "label": "Medico-legal / police case"
+  },
+  {
+   "depends_on": "medico_legal",
+   "fieldname": "police_ob_number",
+   "fieldtype": "Data",
+   "label": "Police Ob Number"
+  },
+  {
+   "fieldname": "sb_triage",
+   "fieldtype": "Section Break",
+   "label": "Triage"
+  },
+  {
+   "fieldname": "triage_level",
+   "fieldtype": "Select",
+   "label": "Triage Level",
+   "options": "\nRed - Immediate\nOrange - Very urgent\nYellow - Urgent\nGreen - Standard\nBlue - Non-urgent"
+  },
+  {
+   "fieldname": "chief_complaint",
+   "fieldtype": "Small Text",
+   "label": "Chief Complaint"
+  },
+  {
+   "depends_on": "unknown_patient",
+   "fieldname": "identifying_marks",
+   "fieldtype": "Small Text",
+   "label": "Identifying Marks"
+  },
+  {
+   "fieldname": "sb_result",
+   "fieldtype": "Section Break",
+   "label": "Result"
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Patient",
+   "options": "Patient",
+   "read_only": 1
+  },
+  {
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "label": "Visit",
+   "options": "Patient Visit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "identified",
+   "fieldtype": "Check",
+   "label": "Identified",
+   "read_only": 1
+  },
+  {
+   "fieldname": "identified_on",
+   "fieldtype": "Datetime",
+   "label": "Identified On",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inpatient",
+ "name": "HMIS Emergency Registration",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

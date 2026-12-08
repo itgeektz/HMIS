@@ -147,6 +147,11 @@ def seed_workforce_and_operations():
 	seed_sha_starter()
 	if compat.doctype_exists("DHA Settings"):
 		backfill_single_defaults("DHA Settings")
+	if compat.doctype_exists("HMIS IP Settings"):
+		from hmis.ip.seed import seed_all
+
+		backfill_single_defaults("HMIS IP Settings")
+		seed_all()
 	for reason, action in REJECTION_REASONS.items():
 		if compat.doctype_exists("HMIS Rejection Reason") and not frappe.db.exists("HMIS Rejection Reason", reason):
 			frappe.get_doc({"doctype": "HMIS Rejection Reason", "reason": reason, "action": action}).insert(ignore_permissions=True)

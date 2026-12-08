@@ -47,6 +47,7 @@ class SharingGroup:
 	companies: Set[str] = field(default_factory=set)  # empty = all companies
 	include_restricted: bool = False
 	enabled: bool = True
+	visit_types: Set[str] = field(default_factory=set)  # OP | IP | Daycare | ER; empty = all
 
 
 @dataclass
@@ -70,6 +71,7 @@ class RecordContext:
 	practitioner: Optional[str] = None
 	owner: Optional[str] = None
 	restricted: bool = False
+	visit_type: Optional[str] = None  # OP | IP | Daycare | ER
 
 
 @dataclass
@@ -164,6 +166,8 @@ def _matching_groups(user: UserContext, rec: RecordContext, groups: Iterable[Sha
 		if g.companies and rec.company not in g.companies:
 			continue
 		if g.doctypes and rec.doctype not in g.doctypes:
+			continue
+		if rec.visit_type and g.visit_types and rec.visit_type not in g.visit_types:
 			continue
 		if rec.department in g.departments and (user.departments & g.departments):
 			out.append(g)

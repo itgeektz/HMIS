@@ -29,6 +29,8 @@ ROLES = {
 	"HMIS Billing": "Raises payer and patient invoices",
 	"HMIS Pharmacist": "Dispenses and returns medicines",
 	"HMIS Claims Reviewer": "Reviews flagged SHA claims (maker-checker)",
+	"HMIS Housekeeping": "Cleans and releases beds",
+	"HMIS Security": "Checks gate passes at the exit",
 }
 
 # Encounter order tables across healthcare versions and hms_tz:

@@ -1,0 +1,250 @@
+{
+ "actions": [],
+ "autoname": "format:IPMO-{YYYY}-{######}",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "admission",
+  "patient",
+  "item_code",
+  "dose",
+  "dose_uom",
+  "route",
+  "frequency",
+  "custom_times",
+  "cb_1",
+  "start",
+  "duration_days",
+  "end",
+  "status",
+  "high_alert",
+  "controlled",
+  "sb_prescriber",
+  "prescriber",
+  "verbal_order",
+  "verbal_signed_on",
+  "stop_reason",
+  "indications"
+ ],
+ "fields": [
+  {
+   "fieldname": "admission",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Admission",
+   "options": "HMIS Admission",
+   "reqd": 1
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "label": "Patient",
+   "options": "Patient",
+   "read_only": 1
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dose",
+   "fieldtype": "Float",
+   "label": "Dose",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dose_uom",
+   "fieldtype": "Link",
+   "label": "Dose Uom",
+   "options": "UOM"
+  },
+  {
+   "default": "Oral",
+   "fieldname": "route",
+   "fieldtype": "Select",
+   "label": "Route",
+   "options": "Oral\nIV\nIM\nSC\nInhaled\nTopical\nRectal\nSublingual\nOther"
+  },
+  {
+   "fieldname": "frequency",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Frequency",
+   "options": "OD\nBD\nTID\nQID\nNOCTE\nSTAT\nPRN\nWEEKLY\nALTERNATE DAYS\nMONTHLY",
+   "reqd": 1
+  },
+  {
+   "description": "Override dose times, e.g. 07:00,19:00",
+   "fieldname": "custom_times",
+   "fieldtype": "Data",
+   "label": "Custom Times"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "start",
+   "fieldtype": "Datetime",
+   "label": "Start",
+   "reqd": 1
+  },
+  {
+   "default": "3",
+   "fieldname": "duration_days",
+   "fieldtype": "Int",
+   "label": "Duration Days"
+  },
+  {
+   "fieldname": "end",
+   "fieldtype": "Datetime",
+   "label": "End",
+   "read_only": 1
+  },
+  {
+   "default": "Active",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Active\nHeld\nStopped\nCompleted"
+  },
+  {
+   "fieldname": "high_alert",
+   "fieldtype": "Check",
+   "label": "High Alert",
+   "read_only": 1
+  },
+  {
+   "fieldname": "controlled",
+   "fieldtype": "Check",
+   "label": "Controlled",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_prescriber",
+   "fieldtype": "Section Break",
+   "label": "Prescriber"
+  },
+  {
+   "fieldname": "prescriber",
+   "fieldtype": "Link",
+   "label": "Prescriber",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "verbal_order",
+   "fieldtype": "Check",
+   "label": "Verbal Order"
+  },
+  {
+   "fieldname": "verbal_signed_on",
+   "fieldtype": "Datetime",
+   "label": "Verbal Signed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "stop_reason",
+   "fieldtype": "Data",
+   "label": "Stop Reason"
+  },
+  {
+   "fieldname": "indications",
+   "fieldtype": "Small Text",
+   "label": "Indications"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Inpatient",
+ "name": "HMIS IP Medication Order",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Pharmacist",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -197,6 +197,14 @@ lists and credit increases. Fallbacks: offline registration with reconciliation,
 a durable outbox with deadline-ordered retries and a circuit breaker; emergency care and clinical sign-off are
 never blocked. Full details: [KENYA_DHA.md](KENYA_DHA.md).
 
+## 3.11 Inpatient (IPD)
+
+One **HMIS Admission** owns the stay: bed, care team, orders, charges and discharge. Rules are in
+`hmis/engine/inpatient.py` (bed state machine, room-charge days, automatic charges, money gate, approver bands,
+medication-chart slots, return balance, note amendment, summary rights, clearances, gate pass, reversal window);
+services are in `hmis/ip/`. Every order passes a money gate before it reaches its department. Approvals go to
+designated users by SMS, email or OTP (sandbox dry run by default). Details: [INPATIENT.md](INPATIENT.md).
+
 ## 4. Medical record security
 
 Protected doctypes (default: Patient Encounter, Vital Signs, Lab Test,
