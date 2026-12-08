@@ -1,0 +1,48 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sub_role",
+  "practitioner",
+  "signed"
+ ],
+ "fields": [
+  {
+   "fieldname": "sub_role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Sub Role",
+   "options": "Surgeon\nAnaesthetist\nAssistant\nEndoscopist\nPerfusionist\nOther",
+   "reqd": 1
+  },
+  {
+   "fieldname": "practitioner",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Practitioner",
+   "options": "Healthcare Practitioner",
+   "reqd": 1
+  },
+  {
+   "description": "Operation / anaesthesia note signed",
+   "fieldname": "signed",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Signed"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Doctor Share",
+ "name": "HMIS Procedure Team Member",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

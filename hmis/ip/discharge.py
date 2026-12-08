@@ -272,6 +272,9 @@ def lock_bill(admission):
 	adm.reload()
 	adm.db_set({"bill_locked": 1, "status": "Bill Locked", "discharged_on": now})
 	billing.refresh_totals(adm.name)
+	from hmis.share.accrual import accrue_admission
+
+	accrue_admission(adm)  # doctor share lines for the finalised inpatient bill
 	return billing.interim_bill(admission)
 
 
@@ -350,6 +353,9 @@ def reverse(admission, reason, approval=None):
 		adm.append("bed_history", {"service_unit": adm.bed, "room_type": adm.room_type, "nursing_station": adm.nursing_station, "start": now, "reason": "Discharge reversed"})
 	if adm.discharge_summary and frappe.db.get_value("HMIS Discharge Summary", adm.discharge_summary, "status") == "Signed":
 		frappe.db.set_value("HMIS Discharge Summary", adm.discharge_summary, "status", "Draft")
+	from hmis.share.accrual import reverse_source
+
+	reverse_source("HMIS Admission", adm.name, _("Discharge reversed: {0}").format(reason))
 	adm.status = "Admitted"
 	adm.bill_locked = 0
 	adm.discharged_on = None

@@ -100,8 +100,8 @@ doc_events = {
 	"Sales Invoice": {
 		"validate": "hmis.events.sales_invoice.validate",
 		"before_submit": "hmis.events.sales_invoice.before_submit",
-		"on_submit": "hmis.hr.fees.accrue",
-		"on_cancel": "hmis.hr.fees.reverse",
+		"on_submit": "hmis.share.accrual.accrue_invoice",
+		"on_cancel": "hmis.share.accrual.reverse_invoice",
 	},
 	"Employee": {
 		"validate": "hmis.hr.events.validate_employee",
@@ -139,16 +139,16 @@ scheduler_events = {
 		],
 		"*/5 * * * *": ["hmis.dha.outbox.process", "hmis.dha.outbox.confirm_shr"],
 		"*/15 * * * *": ["hmis.ip.beds.expire_reservations", "hmis.ip.medication.mark_missed"],
-		"5 0 * * *": ["hmis.ip.billing.daily_room_charges"],
+		"5 0 * * *": ["hmis.ip.billing.daily_room_charges", "hmis.share.outcomes.bad_debt"],
 	},
-	"hourly": ["hmis.ip.billing.daily_room_charges", "hmis.api.emr.expire_grants", "hmis.hr.fees.release_collected", "hmis.dha.outbox.deadline_alerts", "hmis.dha.service.expire_preauths"],
+	"hourly": ["hmis.ip.billing.daily_room_charges", "hmis.api.emr.expire_grants", "hmis.share.accrual.refresh", "hmis.share.outcomes.apply_due", "hmis.dha.outbox.deadline_alerts", "hmis.dha.service.expire_preauths"],
 	"daily": ["hmis.hr.credentials.notify_expiring", "hmis.ops.procurement.daily_reorder"],
 }
 
 # --------------------------------------------------------------------------- website
 website_route_rules = [{"from_route": "/hmis-checkin", "to_route": "hmis_checkin"}]
 
-jinja = {"methods": ["hmis.api.token.qr_checkin_url", "hmis.ip.billing.hmis_ip_bill"]}
+jinja = {"methods": ["hmis.api.token.qr_checkin_url", "hmis.ip.billing.hmis_ip_bill", "hmis.share.payout.hmis_share_statement"]}
 
 # Tests run with: bench --site <site> run-tests --app hmis
 before_tests = "hmis.tests.fixtures.before_tests"

@@ -22,6 +22,8 @@
   "cb_2",
   "expected_los_days",
   "requested_room_type",
+  "referred_by",
+  "referral_source",
   "sb_bed",
   "bed",
   "room_type",
@@ -167,6 +169,19 @@
    "fieldtype": "Link",
    "label": "Requested Room Type",
    "options": "Healthcare Service Unit Type"
+  },
+  {
+   "description": "Referring doctor (for referral share and analytics)",
+   "fieldname": "referred_by",
+   "fieldtype": "Link",
+   "label": "Referred By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "referral_source",
+   "fieldtype": "Select",
+   "label": "Referral Source",
+   "options": "\nInternal Doctor\nExternal Doctor\nAgent\nCorporate\nSelf"
   },
   {
    "fieldname": "sb_bed",

@@ -1,0 +1,420 @@
+{
+ "actions": [],
+ "autoname": "field:policy_name",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "policy_name",
+  "layer",
+  "country",
+  "company",
+  "effective_from",
+  "enabled",
+  "locked_switches",
+  "sb_shares",
+  "default_base",
+  "referral_share",
+  "referral_value",
+  "ordering_share",
+  "ordering_value",
+  "ordering_kinds",
+  "cb_1",
+  "discount_reduces_base",
+  "absent_role_goes_to",
+  "supervised_share_to",
+  "evidence_required",
+  "sb_when_it_is_payable",
+  "trigger_cash",
+  "trigger_insurer",
+  "cb_2",
+  "trigger_sha",
+  "trigger_corporate",
+  "sb_deductions",
+  "collection_fee_on",
+  "collection_fee_pct",
+  "tax_type",
+  "tax_resident_pct",
+  "tax_nonresident_pct",
+  "tax_threshold",
+  "cb_3",
+  "retention_pct",
+  "notice_retention_pct",
+  "retention_months",
+  "sb_rejections_and_recoveries",
+  "clawback_enabled",
+  "clawback_cap_pct",
+  "dispute_days",
+  "clawback_age_months",
+  "cb_4",
+  "rejection_decision",
+  "bad_debt_days",
+  "bad_debt_action",
+  "payout_cycle",
+  "sb_accounts",
+  "wht_account",
+  "hold_roles"
+ ],
+ "fields": [
+  {
+   "fieldname": "policy_name",
+   "fieldtype": "Data",
+   "label": "Policy Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "layer",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Layer",
+   "options": "Global\nCountry\nFacility",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.layer=='Country'",
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Country",
+   "options": "Country"
+  },
+  {
+   "depends_on": "eval:doc.layer=='Facility'",
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "default": "Today",
+   "description": "Applies to new share lines from this date; earlier lines keep their rules",
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Effective From",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "description": "Switches lower layers may not change (field names, one per line)",
+   "fieldname": "locked_switches",
+   "fieldtype": "Small Text",
+   "label": "Locked Switches"
+  },
+  {
+   "fieldname": "sb_shares",
+   "fieldtype": "Section Break",
+   "label": "Shares"
+  },
+  {
+   "description": "What the share is calculated on when a rule does not say",
+   "fieldname": "default_base",
+   "fieldtype": "Select",
+   "label": "Default Base",
+   "options": "\nItem\nWhole Bill\nPackage"
+  },
+  {
+   "description": "Pay the referring doctor",
+   "fieldname": "referral_share",
+   "fieldtype": "Select",
+   "label": "Referral Share",
+   "options": "\nOff\nPercent\nFixed"
+  },
+  {
+   "fieldname": "referral_value",
+   "fieldtype": "Float",
+   "label": "Referral Value"
+  },
+  {
+   "description": "Pay the ordering doctor on tests, drugs, scans",
+   "fieldname": "ordering_share",
+   "fieldtype": "Select",
+   "label": "Ordering Share",
+   "options": "\nOff\nPercent\nFixed"
+  },
+  {
+   "fieldname": "ordering_value",
+   "fieldtype": "Float",
+   "label": "Ordering Value"
+  },
+  {
+   "description": "Order kinds that earn an ordering share, comma separated (e.g. Lab,Radiology,Medication)",
+   "fieldname": "ordering_kinds",
+   "fieldtype": "Data",
+   "label": "Ordering Kinds"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "description": "Whether a bill discount reduces the doctor's base",
+   "fieldname": "discount_reduces_base",
+   "fieldtype": "Select",
+   "label": "Discount Reduces Base",
+   "options": "\nAll\nDoctor-approved only\nNone"
+  },
+  {
+   "description": "A split role nobody filled (e.g. no assistant)",
+   "fieldname": "absent_role_goes_to",
+   "fieldtype": "Select",
+   "label": "Absent Role Goes To",
+   "options": "\nHospital\nLead"
+  },
+  {
+   "description": "Work done by a resident / MO under supervision",
+   "fieldname": "supervised_share_to",
+   "fieldtype": "Select",
+   "label": "Supervised Share To",
+   "options": "\nSupervisor\nHospital\nPerformer"
+  },
+  {
+   "description": "1 = no signed note or authorised result, no share",
+   "fieldname": "evidence_required",
+   "fieldtype": "Select",
+   "label": "Evidence Required",
+   "options": "\n0\n1"
+  },
+  {
+   "fieldname": "sb_when_it_is_payable",
+   "fieldtype": "Section Break",
+   "label": "When it is payable"
+  },
+  {
+   "fieldname": "trigger_cash",
+   "fieldtype": "Select",
+   "label": "Trigger Cash",
+   "options": "\nBilling\nCollection\nBilling with Clawback"
+  },
+  {
+   "fieldname": "trigger_insurer",
+   "fieldtype": "Select",
+   "label": "Trigger Insurer",
+   "options": "\nBilling\nCollection\nBilling with Clawback"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "trigger_sha",
+   "fieldtype": "Select",
+   "label": "Trigger Sha",
+   "options": "\nBilling\nCollection\nBilling with Clawback"
+  },
+  {
+   "fieldname": "trigger_corporate",
+   "fieldtype": "Select",
+   "label": "Trigger Corporate",
+   "options": "\nBilling\nCollection\nBilling with Clawback"
+  },
+  {
+   "fieldname": "sb_deductions",
+   "fieldtype": "Section Break",
+   "label": "Deductions"
+  },
+  {
+   "fieldname": "collection_fee_on",
+   "fieldtype": "Select",
+   "label": "Collection Fee On",
+   "options": "\nNone\nCash\nInsurance\nBoth"
+  },
+  {
+   "fieldname": "collection_fee_pct",
+   "fieldtype": "Percent",
+   "label": "Collection Fee Pct"
+  },
+  {
+   "fieldname": "tax_type",
+   "fieldtype": "Select",
+   "label": "Tax Type",
+   "options": "\nNone\nWHT\nTDS\nOther"
+  },
+  {
+   "fieldname": "tax_resident_pct",
+   "fieldtype": "Percent",
+   "label": "Tax Resident Pct"
+  },
+  {
+   "fieldname": "tax_nonresident_pct",
+   "fieldtype": "Percent",
+   "label": "Tax Nonresident Pct"
+  },
+  {
+   "description": "No tax below this amount per payout",
+   "fieldname": "tax_threshold",
+   "fieldtype": "Currency",
+   "label": "Tax Threshold"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "description": "Kept back from every payout",
+   "fieldname": "retention_pct",
+   "fieldtype": "Percent",
+   "label": "Retention Pct"
+  },
+  {
+   "description": "Kept back while the doctor is on notice",
+   "fieldname": "notice_retention_pct",
+   "fieldtype": "Percent",
+   "label": "Notice Retention Pct"
+  },
+  {
+   "description": "Retention is released after this many months",
+   "fieldname": "retention_months",
+   "fieldtype": "Int",
+   "label": "Retention Months"
+  },
+  {
+   "fieldname": "sb_rejections_and_recoveries",
+   "fieldtype": "Section Break",
+   "label": "Rejections and recoveries"
+  },
+  {
+   "fieldname": "clawback_enabled",
+   "fieldtype": "Select",
+   "label": "Clawback Enabled",
+   "options": "\n0\n1"
+  },
+  {
+   "description": "Most that can be recovered from one payout (% of payable after fee)",
+   "fieldname": "clawback_cap_pct",
+   "fieldtype": "Percent",
+   "label": "Clawback Cap Pct"
+  },
+  {
+   "description": "Days the doctor has to accept or dispute",
+   "fieldname": "dispute_days",
+   "fieldtype": "Int",
+   "label": "Dispute Days"
+  },
+  {
+   "description": "No recovery for rejections older than this",
+   "fieldname": "clawback_age_months",
+   "fieldtype": "Int",
+   "label": "Clawback Age Months"
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break",
+   "label": "Cb 4"
+  },
+  {
+   "fieldname": "rejection_decision",
+   "fieldtype": "Select",
+   "label": "Rejection Decision",
+   "options": "\nSingle approver\nJoint panel"
+  },
+  {
+   "fieldname": "bad_debt_days",
+   "fieldtype": "Int",
+   "label": "Bad Debt Days"
+  },
+  {
+   "fieldname": "bad_debt_action",
+   "fieldtype": "Select",
+   "label": "Bad Debt Action",
+   "options": "\nWrite off\nRecover"
+  },
+  {
+   "fieldname": "payout_cycle",
+   "fieldtype": "Select",
+   "label": "Payout Cycle",
+   "options": "\nMonthly\nFortnightly\nWeekly"
+  },
+  {
+   "fieldname": "sb_accounts",
+   "fieldtype": "Section Break",
+   "label": "Accounts"
+  },
+  {
+   "description": "Tax deducted on supplier payouts",
+   "fieldname": "wht_account",
+   "fieldtype": "Link",
+   "label": "Wht Account",
+   "options": "Account"
+  },
+  {
+   "default": "HMIS Share Approver",
+   "description": "Roles that may hold and release share lines",
+   "fieldname": "hold_roles",
+   "fieldtype": "Small Text",
+   "label": "Hold Roles"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Doctor Share",
+ "name": "HMIS Share Policy",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Share Approver",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

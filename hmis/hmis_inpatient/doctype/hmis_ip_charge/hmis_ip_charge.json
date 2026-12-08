@@ -28,7 +28,15 @@
   "cash_share",
   "payer_key",
   "gate_state",
-  "note"
+  "note",
+  "sb_doctors_for_doctor_share",
+  "performing_practitioner",
+  "ordering_practitioner",
+  "authorising_practitioner",
+  "cb_9",
+  "order_kind",
+  "evidence_doctype",
+  "evidence_name"
  ],
  "fields": [
   {
@@ -182,6 +190,53 @@
    "fieldname": "note",
    "fieldtype": "Small Text",
    "label": "Note"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_doctors_for_doctor_share",
+   "fieldtype": "Section Break",
+   "label": "Doctors (for doctor share)"
+  },
+  {
+   "fieldname": "performing_practitioner",
+   "fieldtype": "Link",
+   "label": "Performing Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "ordering_practitioner",
+   "fieldtype": "Link",
+   "label": "Ordering Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "authorising_practitioner",
+   "fieldtype": "Link",
+   "label": "Authorising Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "cb_9",
+   "fieldtype": "Column Break",
+   "label": "Cb 9"
+  },
+  {
+   "description": "Consultation, Lab, Radiology, Procedure, Medication, Ward Round...",
+   "fieldname": "order_kind",
+   "fieldtype": "Data",
+   "label": "Order Kind"
+  },
+  {
+   "fieldname": "evidence_doctype",
+   "fieldtype": "Link",
+   "label": "Evidence Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "evidence_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Evidence Name",
+   "options": "evidence_doctype"
   }
  ],
  "index_web_pages_for_search": 0,

@@ -205,6 +205,13 @@ medication-chart slots, return balance, note amendment, summary rights, clearanc
 services are in `hmis/ip/`. Every order passes a money gate before it reaches its department. Approvals go to
 designated users by SMS, email or OTP (sandbox dry run by default). Details: [INPATIENT.md](INPATIENT.md).
 
+## 3.12 Doctor share
+
+Share lines are a ledger: Accrued → Payable → Paid, plus Held and Adjusted. Paid lines are never edited; corrections are
+adjustment lines. Rules and policy resolution are in `hmis/engine/doctor_share.py` (policy layers with locks and effective
+dates, rule specificity, team splits, realisation, short-payment deltas, capped recoveries, tax, retention); services are in
+`hmis/share/`. Details: [DOCTOR_SHARE.md](DOCTOR_SHARE.md).
+
 ## 4. Medical record security
 
 Protected doctypes (default: Patient Encounter, Vital Signs, Lab Test,

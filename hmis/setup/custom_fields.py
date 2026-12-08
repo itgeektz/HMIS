@@ -97,8 +97,21 @@ def get_custom_fields():
 		"Sales Invoice Item": [
 			_f("hmis_payer_share_reason", "Data", "Share Reason", "description", read_only=1),
 			_f("hmis_order_kind", "Data", "Order Kind", "hmis_payer_share_reason", read_only=1, hidden=1),
+			_f("hmis_performing_practitioner", "Link", "Performing Doctor", "hmis_order_kind", options="Healthcare Practitioner", allow_on_submit=1),
+			_f("hmis_ordering_practitioner", "Link", "Ordering Doctor", "hmis_performing_practitioner", options="Healthcare Practitioner", allow_on_submit=1),
+			_f("hmis_authorising_practitioner", "Link", "Authorising Doctor", "hmis_ordering_practitioner", options="Healthcare Practitioner", allow_on_submit=1),
+			_f("hmis_evidence_doctype", "Link", "Evidence Type", "hmis_authorising_practitioner", options="DocType", read_only=1, hidden=1),
+			_f("hmis_evidence_name", "Dynamic Link", "Evidence", "hmis_evidence_doctype", options="hmis_evidence_doctype", read_only=1, hidden=1),
 		],
 	}
+	fields["Clinical Procedure"] = [
+		_f("hmis_sb_team", "Section Break", "Procedure Team (HMIS)", "", collapsible=1),
+		_f("hmis_team", "Table", "Team", "hmis_sb_team", options="HMIS Procedure Team Member", description="Who performed: surgeon, anaesthetist, assistant. Doctor share is paid from this, not from the booking"),
+		_f("hmis_op_note_signed", "Check", "Operation Note Signed", "hmis_team"),
+	]
+	fields["Lab Test"] = [
+		_f("hmis_authorising_practitioner", "Link", "Authorised By (Doctor)", "", options="Healthcare Practitioner", description="Pathologist / radiologist who verified the result"),
+	]
 	fields["Healthcare Service Unit"] = [
 		_f("hmis_sb_bed", "Section Break", "Bed (HMIS)", "", collapsible=1),
 		_f("hmis_bed_status", "Link", "Bed Status", "hmis_sb_bed", options="HMIS Bed Status", read_only=1, in_list_view=1, in_standard_filter=1),

@@ -15,6 +15,8 @@
   "restricted",
   "sb_consultation",
   "practitioner",
+  "hmis_referred_by",
+  "hmis_referral_source",
   "medical_department",
   "cb_2",
   "service_point",
@@ -128,6 +130,19 @@
    "in_standard_filter": 1,
    "label": "Practitioner",
    "options": "Healthcare Practitioner"
+  },
+  {
+   "description": "Referring doctor (referral share and analytics)",
+   "fieldname": "hmis_referred_by",
+   "fieldtype": "Link",
+   "label": "Referred By",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "hmis_referral_source",
+   "fieldtype": "Select",
+   "label": "Referral Source",
+   "options": "\nInternal Doctor\nExternal Doctor\nAgent\nCorporate\nSelf"
   },
   {
    "fieldname": "medical_department",
@@ -376,7 +391,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-05 12:00:00.000000",
+ "modified": "2026-12-08 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Patient Flow",
  "name": "Patient Visit",

@@ -147,6 +147,10 @@ def seed_workforce_and_operations():
 	seed_sha_starter()
 	if compat.doctype_exists("DHA Settings"):
 		backfill_single_defaults("DHA Settings")
+	if compat.doctype_exists("HMIS Share Policy"):
+		from hmis.share.policy import seed as seed_share
+
+		seed_share()
 	if compat.doctype_exists("HMIS IP Settings"):
 		from hmis.ip.seed import seed_all
 

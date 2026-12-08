@@ -1,0 +1,244 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "rule_name",
+  "company",
+  "enabled",
+  "priority",
+  "cb_1",
+  "role",
+  "practitioner",
+  "medical_department",
+  "payer_type",
+  "sb_applies_to",
+  "applies_to_type",
+  "applies_to",
+  "sb_share",
+  "value_type",
+  "value",
+  "base",
+  "cb_2",
+  "eligible_pct",
+  "trigger",
+  "valid_from",
+  "valid_till",
+  "sb_team_split",
+  "splits"
+ ],
+ "fields": [
+  {
+   "fieldname": "rule_name",
+   "fieldtype": "Data",
+   "label": "Rule Name",
+   "reqd": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "priority",
+   "fieldtype": "Int",
+   "label": "Priority"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Performing",
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Role",
+   "options": "Performing\nAttending\nReferred\nAuthorising\nOrdering\nReferring",
+   "reqd": 1
+  },
+  {
+   "description": "Empty = every doctor",
+   "fieldname": "practitioner",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "medical_department",
+   "fieldtype": "Link",
+   "label": "Medical Department",
+   "options": "Medical Department"
+  },
+  {
+   "default": "Any",
+   "fieldname": "payer_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Payer Type",
+   "options": "Any\nCash\nInsurer\nSHA\nCorporate"
+  },
+  {
+   "fieldname": "sb_applies_to",
+   "fieldtype": "Section Break",
+   "label": "Applies to"
+  },
+  {
+   "default": "All",
+   "fieldname": "applies_to_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Applies To Type",
+   "options": "All\nItem\nItem Group\nOrder Type\nPackage"
+  },
+  {
+   "description": "Item code, item group, order type (Consultation, Lab, Radiology, Procedure, Medication, Ward Round) or package code",
+   "fieldname": "applies_to",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Applies To"
+  },
+  {
+   "fieldname": "sb_share",
+   "fieldtype": "Section Break",
+   "label": "Share"
+  },
+  {
+   "default": "Percent",
+   "fieldname": "value_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Value Type",
+   "options": "Percent\nFixed"
+  },
+  {
+   "description": "Percent of the eligible amount, or a fixed amount per unit",
+   "fieldname": "value",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Value"
+  },
+  {
+   "default": "Item",
+   "fieldname": "base",
+   "fieldtype": "Select",
+   "label": "Base",
+   "options": "Item\nWhole Bill\nPackage"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "default": "100",
+   "description": "Professional-fee part of the line (e.g. leave out implants)",
+   "fieldname": "eligible_pct",
+   "fieldtype": "Percent",
+   "label": "Eligible Pct"
+  },
+  {
+   "description": "Empty = the policy's trigger for the payer",
+   "fieldname": "trigger",
+   "fieldtype": "Select",
+   "label": "Trigger",
+   "options": "\nBilling\nCollection\nBilling with Clawback"
+  },
+  {
+   "fieldname": "valid_from",
+   "fieldtype": "Date",
+   "label": "Valid From"
+  },
+  {
+   "fieldname": "valid_till",
+   "fieldtype": "Date",
+   "label": "Valid Till"
+  },
+  {
+   "fieldname": "sb_team_split",
+   "fieldtype": "Section Break",
+   "label": "Team split"
+  },
+  {
+   "description": "For one fee shared by surgeon, anaesthetist, assistant...",
+   "fieldname": "splits",
+   "fieldtype": "Table",
+   "label": "Splits",
+   "options": "HMIS Share Split"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Doctor Share",
+ "name": "HMIS Share Rule",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Share Approver",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

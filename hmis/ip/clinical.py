@@ -169,6 +169,26 @@ def sign_note(note):
 	if n.author != frappe.session.user:
 		frappe.throw(_("Only the author signs a note"))
 	n.db_set({"signed": 1, "signed_on": now_datetime()})
+	_ward_round_charge(n)
+
+
+def _ward_round_charge(n):
+	"""A signed ward-round note bills one ward visit per doctor per day (fixed-rate doctor share)."""
+	from hmis.ip.settings import ip
+
+	item = ip().get("ward_round_item")
+	if n.note_type != "Ward Round" or not n.admission or not item or not n.practitioner:
+		return
+	day = getdate(n.signed_on or now_datetime())
+	if frappe.db.exists("HMIS IP Charge", {"admission": n.admission, "item_code": item, "performing_practitioner": n.practitioner, "service_date": day, "status": "Active"}):
+		return
+	adm = frappe.get_doc("HMIS Admission", n.admission)
+	if adm.status not in ("Admitted", "Discharge Initiated"):
+		return
+	from hmis.ip import billing
+
+	c = billing.post_charge(adm, item, 1, None, "Order", ("HMIS Clinical Note", n.name), service_date=day, gated=False)
+	frappe.db.set_value("HMIS IP Charge", c, {"performing_practitioner": n.practitioner, "order_kind": "Ward Round", "evidence_doctype": "HMIS Clinical Note", "evidence_name": n.name})
 
 
 @frappe.whitelist(methods=["POST"])

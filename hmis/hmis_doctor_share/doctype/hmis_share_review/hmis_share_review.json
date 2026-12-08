@@ -1,0 +1,278 @@
+{
+ "actions": [],
+ "autoname": "format:SRV-{YYYY}-{#####}",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "source_doctype",
+  "source_name",
+  "payer_key",
+  "payer_type",
+  "billed_amount",
+  "approved_amount",
+  "outcome",
+  "cb_1",
+  "status",
+  "reason_code",
+  "cause",
+  "decision",
+  "sb_panel",
+  "proposed_by",
+  "confirmed_management",
+  "confirmed_medical",
+  "notified_on",
+  "dispute_deadline",
+  "cb_2",
+  "doctor_response",
+  "doctor_comment",
+  "applied_on",
+  "sb_lines",
+  "affected_lines",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Link",
+   "label": "Source Doctype",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "source_name",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Source Name",
+   "options": "source_doctype",
+   "reqd": 1
+  },
+  {
+   "fieldname": "payer_key",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Payer Key"
+  },
+  {
+   "fieldname": "payer_type",
+   "fieldtype": "Data",
+   "label": "Payer Type"
+  },
+  {
+   "fieldname": "billed_amount",
+   "fieldtype": "Currency",
+   "label": "Billed Amount"
+  },
+  {
+   "description": "What the payer accepted (0 = rejected)",
+   "fieldname": "approved_amount",
+   "fieldtype": "Currency",
+   "label": "Approved Amount"
+  },
+  {
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Outcome",
+   "options": "Rejected\nShort Paid\nPaid on Appeal\nMoved to Cash"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Proposed",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Proposed\nConfirmed\nNotified\nAccepted\nDisputed\nApplied\nClosed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reason_code",
+   "fieldtype": "Link",
+   "label": "Reason Code",
+   "options": "HMIS Rejection Reason",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "reason_code.cause",
+   "fieldname": "cause",
+   "fieldtype": "Data",
+   "label": "Cause",
+   "read_only": 1
+  },
+  {
+   "fieldname": "decision",
+   "fieldtype": "Select",
+   "label": "Decision",
+   "options": "\nAbsorb\nAdjust",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_panel",
+   "fieldtype": "Section Break",
+   "label": "Panel"
+  },
+  {
+   "fieldname": "proposed_by",
+   "fieldtype": "Link",
+   "label": "Proposed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "confirmed_management",
+   "fieldtype": "Link",
+   "label": "Confirmed Management",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "confirmed_medical",
+   "fieldtype": "Link",
+   "label": "Confirmed Medical",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notified_on",
+   "fieldtype": "Date",
+   "label": "Notified On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispute_deadline",
+   "fieldtype": "Date",
+   "label": "Dispute Deadline",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "doctor_response",
+   "fieldtype": "Select",
+   "label": "Doctor Response",
+   "options": "\nAccepted\nDisputed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "doctor_comment",
+   "fieldtype": "Small Text",
+   "label": "Doctor Comment"
+  },
+  {
+   "fieldname": "applied_on",
+   "fieldtype": "Datetime",
+   "label": "Applied On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_lines",
+   "fieldtype": "Section Break",
+   "label": "Lines"
+  },
+  {
+   "fieldname": "affected_lines",
+   "fieldtype": "Small Text",
+   "label": "Affected Lines",
+   "read_only": 1
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Doctor Share",
+ "name": "HMIS Share Review",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Share Approver",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Medical Director",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

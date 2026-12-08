@@ -1,0 +1,387 @@
+{
+ "actions": [],
+ "autoname": "format:SHL-{YYYY}-{#######}",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "practitioner",
+  "role",
+  "sub_role",
+  "company",
+  "posting_date",
+  "state",
+  "is_adjustment",
+  "cb_1",
+  "patient",
+  "payer_type",
+  "payer_key",
+  "item_code",
+  "package",
+  "source_doctype",
+  "source_name",
+  "source_line",
+  "sb_amounts",
+  "billed_amount",
+  "eligible_amount",
+  "rate_type",
+  "rate",
+  "gross_share",
+  "cb_2",
+  "trigger",
+  "collected_amount",
+  "realised_amount",
+  "paid_amount",
+  "paid_unrealised",
+  "sb_evidence_and_control",
+  "evidence_doctype",
+  "evidence_name",
+  "evidence_ok",
+  "hold_reason",
+  "held_by",
+  "released_by",
+  "released_on",
+  "cb_3",
+  "rule",
+  "contract",
+  "policy_snapshot",
+  "payout",
+  "adjusts",
+  "review",
+  "reason_code",
+  "note"
+ ],
+ "fields": [
+  {
+   "fieldname": "practitioner",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Practitioner",
+   "options": "Healthcare Practitioner",
+   "reqd": 1
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Role"
+  },
+  {
+   "fieldname": "sub_role",
+   "fieldtype": "Data",
+   "label": "Sub Role"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date"
+  },
+  {
+   "default": "Accrued",
+   "fieldname": "state",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "State",
+   "options": "Accrued\nPayable\nHeld\nPaid\nAdjusted\nReversed"
+  },
+  {
+   "fieldname": "is_adjustment",
+   "fieldtype": "Check",
+   "label": "Is Adjustment",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "label": "Patient",
+   "options": "Patient"
+  },
+  {
+   "fieldname": "payer_type",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Payer Type"
+  },
+  {
+   "fieldname": "payer_key",
+   "fieldtype": "Data",
+   "label": "Payer Key"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item Code",
+   "options": "Item"
+  },
+  {
+   "fieldname": "package",
+   "fieldtype": "Data",
+   "label": "Package"
+  },
+  {
+   "fieldname": "source_doctype",
+   "fieldtype": "Link",
+   "label": "Source Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "source_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Source Name",
+   "options": "source_doctype"
+  },
+  {
+   "fieldname": "source_line",
+   "fieldtype": "Data",
+   "label": "Source Line"
+  },
+  {
+   "fieldname": "sb_amounts",
+   "fieldtype": "Section Break",
+   "label": "Amounts"
+  },
+  {
+   "fieldname": "billed_amount",
+   "fieldtype": "Currency",
+   "label": "Billed Amount"
+  },
+  {
+   "fieldname": "eligible_amount",
+   "fieldtype": "Currency",
+   "label": "Eligible Amount"
+  },
+  {
+   "fieldname": "rate_type",
+   "fieldtype": "Data",
+   "label": "Rate Type"
+  },
+  {
+   "fieldname": "rate",
+   "fieldtype": "Float",
+   "label": "Rate"
+  },
+  {
+   "fieldname": "gross_share",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Gross Share"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "trigger",
+   "fieldtype": "Data",
+   "label": "Trigger"
+  },
+  {
+   "description": "Payer money received for this portion",
+   "fieldname": "collected_amount",
+   "fieldtype": "Currency",
+   "label": "Collected Amount"
+  },
+  {
+   "description": "Payable so far",
+   "fieldname": "realised_amount",
+   "fieldtype": "Currency",
+   "label": "Realised Amount"
+  },
+  {
+   "fieldname": "paid_amount",
+   "fieldtype": "Currency",
+   "label": "Paid Amount"
+  },
+  {
+   "description": "Paid on billing before the payer paid",
+   "fieldname": "paid_unrealised",
+   "fieldtype": "Check",
+   "label": "Paid Unrealised"
+  },
+  {
+   "fieldname": "sb_evidence_and_control",
+   "fieldtype": "Section Break",
+   "label": "Evidence and control"
+  },
+  {
+   "fieldname": "evidence_doctype",
+   "fieldtype": "Link",
+   "label": "Evidence Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "evidence_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Evidence Name",
+   "options": "evidence_doctype"
+  },
+  {
+   "default": "1",
+   "fieldname": "evidence_ok",
+   "fieldtype": "Check",
+   "label": "Evidence Ok"
+  },
+  {
+   "fieldname": "hold_reason",
+   "fieldtype": "Small Text",
+   "label": "Hold Reason"
+  },
+  {
+   "fieldname": "held_by",
+   "fieldtype": "Link",
+   "label": "Held By",
+   "options": "User"
+  },
+  {
+   "fieldname": "released_by",
+   "fieldtype": "Link",
+   "label": "Released By",
+   "options": "User"
+  },
+  {
+   "fieldname": "released_on",
+   "fieldtype": "Datetime",
+   "label": "Released On"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "fieldname": "rule",
+   "fieldtype": "Link",
+   "label": "Rule",
+   "options": "HMIS Share Rule"
+  },
+  {
+   "fieldname": "contract",
+   "fieldtype": "Link",
+   "label": "Contract",
+   "options": "HMIS Doctor Contract"
+  },
+  {
+   "description": "Switches in force when the line was calculated",
+   "fieldname": "policy_snapshot",
+   "fieldtype": "JSON",
+   "label": "Policy Snapshot"
+  },
+  {
+   "fieldname": "payout",
+   "fieldtype": "Link",
+   "label": "Payout",
+   "options": "HMIS Share Payout"
+  },
+  {
+   "fieldname": "adjusts",
+   "fieldtype": "Link",
+   "label": "Adjusts",
+   "options": "HMIS Share Line"
+  },
+  {
+   "fieldname": "review",
+   "fieldtype": "Link",
+   "label": "Review",
+   "options": "HMIS Share Review"
+  },
+  {
+   "fieldname": "reason_code",
+   "fieldtype": "Link",
+   "label": "Reason Code",
+   "options": "HMIS Rejection Reason"
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Doctor Share",
+ "name": "HMIS Share Line",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Share Approver",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

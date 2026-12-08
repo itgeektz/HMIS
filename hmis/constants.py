@@ -31,6 +31,8 @@ ROLES = {
 	"HMIS Claims Reviewer": "Reviews flagged SHA claims (maker-checker)",
 	"HMIS Housekeeping": "Cleans and releases beds",
 	"HMIS Security": "Checks gate passes at the exit",
+	"HMIS Share Approver": "Holds / releases doctor share, confirms rejection reasons, approves payouts",
+	"HMIS Medical Director": "Senior medical team: confirms doctor-caused rejection reasons",
 }
 
 # Encounter order tables across healthcare versions and hms_tz:

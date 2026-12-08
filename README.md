@@ -12,6 +12,7 @@ Global Hospital Management Information System for **Frappe / ERPNext / Healthcar
 - **HRMS**: Employee drives clinical staff and practitioner status; shifts, approved leave and holidays decide bookability (and, optionally, nurses' access); licences/credentials block prescribing, access or appointments when expired; clinician fee share paid through payroll (Additional Salary) or Purchase Invoice.
 - **Kenya DHA (switchable)**: Client Registry, SHA eligibility, claim OTP consent, preauth (incl. elective pre-visit and correct-and-resend), eClaims / ECCIF emergency, ward ⇄ ICU switching, Shared Health Record FHIR bundles, referrals, KNHTS terminology, preferred-drug lists, multi-payer with credit limits — guarded by a claim scrubber, fraud signals, maker-checker and an offline queue with circuit breaker. Every feature has its own on/off switch; a Mock HIE lets you run it end to end without credentials. See [docs/KENYA_DHA.md](docs/KENYA_DHA.md).
 - **Inpatient (IPD)**: admission separate from OP registration, care team (admitting, consultant, assistants, ward doctor, referred), master-driven bed status board, transfers, housekeeping, wristbands, quick ER registration for unknown patients, a money gate on every order (advance / credit / payer cover, emergency exempt), credit and discount approvals by designated users with SMS / email / OTP (sandbox dry-run), interim bill and manual payer split, configurable nursing forms, notes with author-only amendment, one-click history, medication chart with scan and double check, IP indent / returns / ward stock, configurable discharge clearances and summary templates, bill lock, reversal and gate pass. See [docs/INPATIENT.md](docs/INPATIENT.md).
+- **Doctor share**: policy layers (global → country → facility → contract) with locks and effective dates; percent or fixed shares per service, package, role and payer; team splits; referral and ordering switches; evidence gate; payable on billing, collection or billing with clawback; reason-coded rejection review (finance → management / medical → doctor accepts or disputes); holds; capped recoveries; collection fee, WHT/TDS, retention; payout to HRMS payroll or supplier invoice with statements. See [docs/DOCTOR_SHARE.md](docs/DOCTOR_SHARE.md).
 - **ERPNext**: pharmacy dispensing with FEFO batches via Stock Entries, insurance claim batches with remittance (Payment Entry, write-off / bill-patient Journal Entries), department cost centers, consumption-based reorder to Material Requests, revenue-by-department report.
 
 ## Install
@@ -31,7 +32,7 @@ bench --site test_site set-config allow_tests true
 bench --site test_site run-tests --app hmis               # integration tests
 ```
 
-Status: 196 engine tests; 94 integration tests (15 Kenya DHA against the Mock HIE, 12 inpatient)
+Status: 208 engine tests; 102 integration tests (15 Kenya DHA against the Mock HIE, 12 inpatient, 9 doctor share)
 passing on local v14 and v15 benches; GitHub CI runs them on **v14, v15, v16 and develop (v17)**
 with ERPNext, HRMS and Healthcare of the same major.
 
@@ -41,12 +42,14 @@ with ERPNext, HRMS and Healthcare of the same major.
 - [What changes, and how to migrate from hms_tz / regency](docs/CHANGES_AND_MIGRATION.md)
 - [Kenya DHA: switches, journey, revenue protection, fallbacks, setup](docs/KENYA_DHA.md)
 - [Inpatient: flow, screens, configuration, safety rules](docs/INPATIENT.md)
+- [Doctor share: policy layers, roles, states, rejections, payout](docs/DOCTOR_SHARE.md)
 
 ## Layout
 
 ```
 hmis/engine/        pure-python rules (tokens, access, vitals, icd11, order_checks, billing, workforce, operations,
                     dha_rules, multipayer, claim_scrubber, fraud, terminology, fhir_kenya, resilience)
+hmis/share/         doctor share (policy, accrual, payer outcomes and reviews, payout)
 hmis/ip/            inpatient services (admission, beds, billing, clinical, medication, discharge, comms)
 hmis/dha/           Kenya DHA adapters (client + mock HIE, outbox, service, journey, payers, events, api)
 hmis/hr/            HRMS adapters (staff sync, roster, credentials, fee share)

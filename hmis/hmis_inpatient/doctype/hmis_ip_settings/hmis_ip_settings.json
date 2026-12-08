@@ -31,6 +31,7 @@
   "sb_clinical",
   "note_edit_hours",
   "verbal_order_sign_hours",
+  "ward_round_item",
   "summary_draft_roles",
   "summary_sign_roles",
   "cb_4",
@@ -214,6 +215,13 @@
    "fieldname": "verbal_order_sign_hours",
    "fieldtype": "Float",
    "label": "Verbal Order Sign Hours"
+  },
+  {
+   "description": "Billed once per doctor per day when a ward-round note is signed (fixed-rate doctor share)",
+   "fieldname": "ward_round_item",
+   "fieldtype": "Link",
+   "label": "Ward Round Item",
+   "options": "Item"
   },
   {
    "default": "Primary Consultant\nAssistant Doctor\nWard Doctor",

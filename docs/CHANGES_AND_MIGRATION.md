@@ -112,6 +112,10 @@ standard discharge summary template and the starter nursing forms. Then set up n
 pharmacy warehouses), room charge policies, advance rules and approver rules. Communication stays in dry-run until
 you switch it off in HMIS IP Settings. Existing beds start as Vacant Clean.
 
+### Doctor share (v1.4)
+
+`hmis.patches.v1_4.doctor_share` adds the *HMIS Share Approver* and *HMIS Medical Director* roles; the procedure team on Clinical Procedure; the authorising doctor on Lab Test; and the performing, ordering and authorising doctors on Sales Invoice Item. It seeds the Global, Kenya and India policy packs and the rejection reason codes, and converts old fee-share rules and entries. After migrating, add a Facility policy and doctor contracts, and check the converted rules: their trigger is kept on each rule.
+
 ## 5. Uninstall
 
 `bench --site <site> uninstall-app hmis` removes all `hmis_` custom fields.

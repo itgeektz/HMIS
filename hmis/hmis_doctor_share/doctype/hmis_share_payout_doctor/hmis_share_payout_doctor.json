@@ -1,0 +1,117 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "practitioner",
+  "gross",
+  "recoveries",
+  "collection_fee",
+  "tax",
+  "retention",
+  "retention_released",
+  "net",
+  "unrealised",
+  "carried_forward",
+  "held",
+  "output_doctype",
+  "output_name",
+  "statement"
+ ],
+ "fields": [
+  {
+   "fieldname": "practitioner",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "gross",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Gross"
+  },
+  {
+   "fieldname": "recoveries",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Recoveries"
+  },
+  {
+   "fieldname": "collection_fee",
+   "fieldtype": "Currency",
+   "label": "Collection Fee"
+  },
+  {
+   "fieldname": "tax",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Tax"
+  },
+  {
+   "fieldname": "retention",
+   "fieldtype": "Currency",
+   "label": "Retention"
+  },
+  {
+   "fieldname": "retention_released",
+   "fieldtype": "Currency",
+   "label": "Retention Released"
+  },
+  {
+   "fieldname": "net",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Net"
+  },
+  {
+   "description": "Paid before the payer paid",
+   "fieldname": "unrealised",
+   "fieldtype": "Currency",
+   "label": "Unrealised"
+  },
+  {
+   "description": "Recoveries left for later payouts",
+   "fieldname": "carried_forward",
+   "fieldtype": "Currency",
+   "label": "Carried Forward"
+  },
+  {
+   "fieldname": "held",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Held"
+  },
+  {
+   "fieldname": "output_doctype",
+   "fieldtype": "Link",
+   "label": "Output Doctype",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "output_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Output Name",
+   "options": "output_doctype"
+  },
+  {
+   "fieldname": "statement",
+   "fieldtype": "JSON",
+   "label": "Statement"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Doctor Share",
+ "name": "HMIS Share Payout Doctor",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
