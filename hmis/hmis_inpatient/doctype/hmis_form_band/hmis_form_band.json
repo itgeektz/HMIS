@@ -1,0 +1,58 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "min_score",
+  "max_score",
+  "band",
+  "action",
+  "alert"
+ ],
+ "fields": [
+  {
+   "fieldname": "min_score",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Min Score"
+  },
+  {
+   "fieldname": "max_score",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Max Score"
+  },
+  {
+   "fieldname": "band",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Band"
+  },
+  {
+   "fieldname": "action",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Action"
+  },
+  {
+   "description": "Notify the consultant and nurse in charge",
+   "fieldname": "alert",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Alert"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Inpatient",
+ "name": "HMIS Form Band",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

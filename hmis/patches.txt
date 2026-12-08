@@ -7,3 +7,4 @@ hmis.patches.v1_1.backfill_settings_defaults
 hmis.patches.v1_1.seed_workforce_operations
 hmis.patches.v1_2.kenya_dha
 hmis.patches.v1_3.inpatient
+hmis.patches.v1_3.rename_inpatient_module

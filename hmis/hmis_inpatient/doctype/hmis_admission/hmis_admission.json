@@ -1,0 +1,449 @@
+{
+ "actions": [],
+ "autoname": "naming_series:",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "patient",
+  "patient_name",
+  "visit",
+  "company",
+  "cb_1",
+  "status",
+  "visit_type",
+  "admission_type",
+  "emergency",
+  "medical_department",
+  "sb_clinical",
+  "reason",
+  "provisional_diagnosis",
+  "cb_2",
+  "expected_los_days",
+  "requested_room_type",
+  "sb_bed",
+  "bed",
+  "room_type",
+  "nursing_station",
+  "cb_3",
+  "reserved_until",
+  "admitted_on",
+  "discharged_on",
+  "sb_care_team",
+  "care_team",
+  "sb_money",
+  "advance_required",
+  "credit_limit",
+  "cb_4",
+  "deposits",
+  "running_total",
+  "bill_locked",
+  "sb_discharge",
+  "discharge_type",
+  "fit_for_discharge",
+  "discharge_initiated_by",
+  "discharge_initiated_on",
+  "cb_5",
+  "discharge_summary",
+  "gate_pass",
+  "reversals",
+  "death_notification",
+  "sb_history",
+  "bed_history",
+  "inpatient_record"
+ ],
+ "fields": [
+  {
+   "default": "ADM-.YYYY.-",
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Naming Series",
+   "options": "ADM-.YYYY.-"
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.patient_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Patient Name",
+   "read_only": 1
+  },
+  {
+   "description": "The OP / ER / day-care visit the admission came from (payers carry over)",
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "label": "Visit",
+   "options": "Patient Visit"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Requested",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Requested\nBed Reserved\nAdmitted\nDischarge Initiated\nReady for Billing\nBill Locked\nDischarged\nCancelled",
+   "read_only": 1
+  },
+  {
+   "default": "IP",
+   "fieldname": "visit_type",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Visit Type",
+   "options": "IP\nDaycare\nER Observation"
+  },
+  {
+   "default": "Elective",
+   "fieldname": "admission_type",
+   "fieldtype": "Select",
+   "label": "Admission Type",
+   "options": "Elective\nEmergency"
+  },
+  {
+   "fieldname": "emergency",
+   "fieldtype": "Check",
+   "label": "Emergency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "medical_department",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Medical Department",
+   "options": "Medical Department"
+  },
+  {
+   "fieldname": "sb_clinical",
+   "fieldtype": "Section Break",
+   "label": "Clinical"
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "reqd": 1
+  },
+  {
+   "fieldname": "provisional_diagnosis",
+   "fieldtype": "Data",
+   "label": "Provisional Diagnosis"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "expected_los_days",
+   "fieldtype": "Int",
+   "label": "Expected Los Days"
+  },
+  {
+   "fieldname": "requested_room_type",
+   "fieldtype": "Link",
+   "label": "Requested Room Type",
+   "options": "Healthcare Service Unit Type"
+  },
+  {
+   "fieldname": "sb_bed",
+   "fieldtype": "Section Break",
+   "label": "Bed"
+  },
+  {
+   "fieldname": "bed",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Bed",
+   "options": "Healthcare Service Unit"
+  },
+  {
+   "fieldname": "room_type",
+   "fieldtype": "Link",
+   "label": "Room Type",
+   "options": "Healthcare Service Unit Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nursing_station",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Nursing Station",
+   "options": "HMIS Nursing Station"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "fieldname": "reserved_until",
+   "fieldtype": "Datetime",
+   "label": "Reserved Until",
+   "read_only": 1
+  },
+  {
+   "fieldname": "admitted_on",
+   "fieldtype": "Datetime",
+   "label": "Admitted On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "discharged_on",
+   "fieldtype": "Datetime",
+   "label": "Discharged On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_care_team",
+   "fieldtype": "Section Break",
+   "label": "Care team"
+  },
+  {
+   "fieldname": "care_team",
+   "fieldtype": "Table",
+   "label": "Care Team",
+   "options": "HMIS Care Team Member"
+  },
+  {
+   "fieldname": "sb_money",
+   "fieldtype": "Section Break",
+   "label": "Money"
+  },
+  {
+   "fieldname": "advance_required",
+   "fieldtype": "Currency",
+   "label": "Advance Required",
+   "read_only": 1
+  },
+  {
+   "description": "Approved credit for the patient's own share",
+   "fieldname": "credit_limit",
+   "fieldtype": "Currency",
+   "label": "Credit Limit"
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break",
+   "label": "Cb 4"
+  },
+  {
+   "fieldname": "deposits",
+   "fieldtype": "Currency",
+   "label": "Deposits",
+   "read_only": 1
+  },
+  {
+   "fieldname": "running_total",
+   "fieldtype": "Currency",
+   "label": "Running Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bill_locked",
+   "fieldtype": "Check",
+   "label": "Bill Locked",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_discharge",
+   "fieldtype": "Section Break",
+   "label": "Discharge"
+  },
+  {
+   "fieldname": "discharge_type",
+   "fieldtype": "Select",
+   "label": "Discharge Type",
+   "options": "\nNormal\nReferred\nAgainst Medical Advice\nAbsconded\nDeceased"
+  },
+  {
+   "fieldname": "fit_for_discharge",
+   "fieldtype": "Check",
+   "label": "Fit For Discharge"
+  },
+  {
+   "fieldname": "discharge_initiated_by",
+   "fieldtype": "Link",
+   "label": "Discharge Initiated By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "discharge_initiated_on",
+   "fieldtype": "Datetime",
+   "label": "Discharge Initiated On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_5",
+   "fieldtype": "Column Break",
+   "label": "Cb 5"
+  },
+  {
+   "fieldname": "discharge_summary",
+   "fieldtype": "Link",
+   "label": "Discharge Summary",
+   "options": "HMIS Discharge Summary",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gate_pass",
+   "fieldtype": "Link",
+   "label": "Gate Pass",
+   "options": "HMIS Gate Pass",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reversals",
+   "fieldtype": "Int",
+   "label": "Reversals",
+   "read_only": 1
+  },
+  {
+   "fieldname": "death_notification",
+   "fieldtype": "Check",
+   "label": "Death Notification"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_history",
+   "fieldtype": "Section Break",
+   "label": "History"
+  },
+  {
+   "fieldname": "bed_history",
+   "fieldtype": "Table",
+   "label": "Bed History",
+   "options": "HMIS Bed Movement"
+  },
+  {
+   "fieldname": "inpatient_record",
+   "fieldtype": "Link",
+   "label": "Inpatient Record",
+   "options": "Inpatient Record",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Inpatient",
+ "name": "HMIS Admission",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Pharmacist",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "patient_name",
+ "track_changes": 1
+}
