@@ -72,6 +72,9 @@ Sources: OP invoices accrue when the Sales Invoice is submitted; IP bills accrue
 
 ## Payer outcomes and the rejection review
 
+The reason codes are the same **HMIS Rejection Reason** master used for claims. Each reason has a claim action (resubmit, write off, bill patient) and a **cause** (hospital or doctor), so one list drives both the claim follow-up and the doctor-share decision.
+
+
 Record a payer's result with **Doctor Share → Record payer outcome**:
 
 - **Paid:** realises collection-basis lines in proportion to the money received. A successful appeal re-releases any earlier recovery.

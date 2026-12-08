@@ -7,6 +7,8 @@
  "field_order": [
   "reason",
   "action",
+  "cause",
+  "enabled",
   "description"
  ],
  "fields": [
@@ -28,6 +30,21 @@
    "reqd": 1
   },
   {
+   "default": "Hospital",
+   "description": "Doctor share: Hospital = absorbed by the hospital; Doctor = adjusted in the doctor's share",
+   "fieldname": "cause",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Cause",
+   "options": "Hospital\nDoctor"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
    "fieldname": "description",
    "fieldtype": "Small Text",
    "label": "Description"
@@ -35,7 +52,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-05 12:00:00.000000",
+ "modified": "2026-12-08 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Operations",
  "name": "HMIS Rejection Reason",
@@ -89,6 +106,20 @@
    "role": "Accounts Manager",
    "share": 1,
    "write": 1
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Share Approver"
+  },
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician"
   }
  ],
  "sort_field": "modified",

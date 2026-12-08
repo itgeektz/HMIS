@@ -102,4 +102,5 @@ def seed():
 		d.db_set("company", None)
 	for code, title, cause in REASONS:
 		if not frappe.db.exists("HMIS Rejection Reason", code):
-			frappe.get_doc({"doctype": "HMIS Rejection Reason", "code": code, "title": title, "cause": cause, "enabled": 1}).insert(ignore_permissions=True)
+			frappe.get_doc({"doctype": "HMIS Rejection Reason", "reason": code, "description": title, "cause": cause, "enabled": 1,
+				"action": "Resubmit"}).insert(ignore_permissions=True)

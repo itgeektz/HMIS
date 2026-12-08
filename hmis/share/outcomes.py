@@ -115,7 +115,7 @@ def _notify(r, pol):
 		user = frappe.db.get_value("Healthcare Practitioner", p, "user_id")
 		mobile, email = comms.user_contacts(user) if user else (None, None)
 		text = _("{0}: {1} share adjustment on {2} ({3}). Accept or dispute by {4}.").format(r.name, r.outcome, r.source_name,
-			frappe.db.get_value("HMIS Rejection Reason", r.reason_code, "title"), r.dispute_deadline)
+			(frappe.db.get_value("HMIS Rejection Reason", r.reason_code, "description") or r.reason_code), r.dispute_deadline)
 		if email:
 			comms.send_email(email, _("Doctor share review {0}").format(r.name), text, ("HMIS Share Review", r.name))
 		if mobile:
