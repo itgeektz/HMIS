@@ -4,14 +4,14 @@ from .constants import PROTECTED_DOCTYPES as _PROTECTED
 app_name = "hmis"
 app_title = "HMIS"
 app_publisher = "itgeektz"
-app_description = "Global Hospital Management Information System on Frappe/ERPNext Healthcare (v14-v17)"
+app_description = "Global Hospital Management Information System on Frappe and ERPNext (includes Frappe Health, hms_tz and regency)"
 app_email = "info@itgeektz.com"
-app_license = "MIT"
+app_license = "GPL-3.0"
 app_icon = "octicon octicon-pulse"
 app_color = "#0E7C86"
 
 # honoured by v15+, ignored by v14
-required_apps = ["frappe", "erpnext", "hrms", "healthcare"]
+required_apps = ["frappe", "erpnext", "hrms"]
 
 add_to_apps_screen = [
 	{"name": "hmis", "logo": "/assets/hmis/images/hmis.svg", "title": "HMIS", "route": "/app/patient-visit"}
@@ -20,9 +20,10 @@ add_to_apps_screen = [
 after_install = "hmis.setup.install.after_install"
 after_migrate = "hmis.setup.install.after_migrate"
 before_uninstall = "hmis.setup.install.before_uninstall"
+before_migrate = "hmis.setup.absorb.before_migrate"
 
 app_include_css = ["/assets/hmis/css/hmis.css"]
-app_include_js = ["/assets/hmis/js/hmis_ui.js", "/assets/hmis/js/hmis_ip.js"]
+app_include_js = ["healthcare.bundle.js", "/assets/hmis/js/hmis_ui.js", "/assets/hmis/js/hmis_ip.js"]
 
 # --------------------------------------------------------------------------- client scripts
 doctype_js = {
@@ -30,7 +31,7 @@ doctype_js = {
 	"Vital Signs": "public/js/vital_signs.js",
 	"Patient": "public/js/patient.js",
 	"Patient Appointment": "public/js/patient_appointment.js",
-	"Sales Invoice": "public/js/sales_invoice.js",
+	"Sales Invoice": ["public/js/healthcare/sales_invoice.js", "public/js/sales_invoice.js"],
 	"Employee": "public/js/employee.js",
 	"Healthcare Practitioner": "public/js/healthcare_practitioner.js",
 }
@@ -116,6 +117,55 @@ doc_events = {
 	"HMIS Company Settings": {"on_update": "hmis.utils.context.clear_policy_cache"},
 }
 
+# ---- from Frappe Health (absorbed into hmis.healthcare)
+_HC = "hmis.healthcare."
+for _ev, _m in (("on_submit", "create_medical_record"), ("on_cancel", "delete_medical_record"), ("on_update_after_submit", "update_medical_record")):
+	doc_events.setdefault("*", {})[_ev] = _HC + "doctype.patient_history_settings.patient_history_settings." + _m
+
+
+def _add(dt, ev, method):
+	cur = doc_events.setdefault(dt, {}).get(ev)
+	cur = [] if cur is None else ([cur] if isinstance(cur, str) else list(cur))
+	doc_events[dt][ev] = [method] + cur  # Frappe Health's handler first, then HMIS
+
+
+_add("Sales Invoice", "on_submit", _HC + "utils.manage_invoice_submit_cancel")
+_add("Sales Invoice", "on_cancel", _HC + "utils.manage_invoice_submit_cancel")
+_add("Sales Invoice", "validate", _HC + "utils.manage_invoice_validate")
+_add("Company", "after_insert", _HC + "utils.create_healthcare_service_unit_tree_root")
+_add("Company", "on_trash", _HC + "utils.company_on_trash")
+_add("Patient", "after_insert", _HC + "regional.india.abdm.utils.set_consent_attachment_details")
+
+override_doctype_class = {"Sales Invoice": _HC + "custom_doctype.sales_invoice.HealthcareSalesInvoice"}
+auto_cancel_exempted_doctypes = ["Inpatient Medication Entry"]
+global_search_doctypes = {
+	"Healthcare": [
+		{"doctype": dt, "index": i + 1}
+		for i, dt in enumerate([
+			"Patient", "Medical Department", "Vital Signs", "Healthcare Practitioner", "Patient Appointment", "Healthcare Service Unit",
+			"Patient Encounter", "Antibiotic", "Diagnosis", "Lab Test", "Clinical Procedure", "Inpatient Record", "Sample Collection",
+			"Patient Medical Record", "Appointment Type", "Fee Validity", "Practitioner Schedule", "Dosage Form", "Lab Test Sample",
+			"Prescription Duration", "Prescription Dosage", "Sensitivity", "Complaint", "Medical Code",
+		])
+	]
+}
+domains = {"Healthcare": "hmis.healthcare.setup"}
+standard_portal_menu_items = [
+	{"title": "Personal Details", "route": "/personal-details", "reference_doctype": "Patient", "role": "Patient"},
+	{"title": "Lab Test", "route": "/lab-test", "reference_doctype": "Lab Test", "role": "Patient"},
+	{"title": "Prescription", "route": "/prescription", "reference_doctype": "Patient Encounter", "role": "Patient"},
+	{"title": "Patient Appointment", "route": "/patient-appointments", "reference_doctype": "Patient Appointment", "role": "Patient"},
+]
+has_website_permission = {
+	"Lab Test": _HC + "web_form.lab_test.lab_test.has_website_permission",
+	"Patient Encounter": _HC + "web_form.prescription.prescription.has_website_permission",
+	"Patient Appointment": _HC + "web_form.patient_appointments.patient_appointments.has_website_permission",
+	"Patient": _HC + "web_form.personal_details.personal_details.has_website_permission",
+}
+standard_queries = {"Healthcare Practitioner": _HC + "doctype.healthcare_practitioner.healthcare_practitioner.get_practitioner_list"}
+treeviews = ["Healthcare Service Unit"]
+company_data_to_be_ignored = ["Healthcare Service Unit"]
+
 for _dt in _PROTECTED:
 	doc_events.setdefault(_dt, {})["onload"] = "hmis.events.audit.on_load"
 
@@ -126,6 +176,8 @@ permission_query_conditions = {
 }
 
 override_whitelisted_methods = {
+	"hmis.healthcare.doctype.patient_appointment.patient_appointment.update_status": "hmis.events.patient_appointment.update_status",
+	# old paths still called by cached browser code after the cut-over
 	"healthcare.healthcare.doctype.patient_appointment.patient_appointment.update_status": "hmis.events.patient_appointment.update_status",
 }
 
@@ -142,13 +194,20 @@ scheduler_events = {
 		"5 0 * * *": ["hmis.ip.billing.daily_room_charges", "hmis.share.outcomes.bad_debt"],
 	},
 	"hourly": ["hmis.ip.billing.daily_room_charges", "hmis.api.emr.expire_grants", "hmis.share.accrual.refresh", "hmis.share.outcomes.apply_due", "hmis.dha.outbox.deadline_alerts", "hmis.dha.service.expire_preauths"],
-	"daily": ["hmis.hr.credentials.notify_expiring", "hmis.ops.procurement.daily_reorder"],
+	"daily": ["hmis.hr.credentials.notify_expiring", "hmis.ops.procurement.daily_reorder",
+		"hmis.healthcare.doctype.patient_appointment.patient_appointment.update_appointment_status",
+		"hmis.healthcare.doctype.fee_validity.fee_validity.update_validity_status"],
+	"all": ["hmis.healthcare.doctype.patient_appointment.patient_appointment.send_appointment_reminder"],
 }
 
 # --------------------------------------------------------------------------- website
 website_route_rules = [{"from_route": "/hmis-checkin", "to_route": "hmis_checkin"}]
 
-jinja = {"methods": ["hmis.api.token.qr_checkin_url", "hmis.ip.billing.hmis_ip_bill", "hmis.share.payout.hmis_share_statement"]}
+jinja = {"methods": [
+	"hmis.healthcare.doctype.diagnostic_report.diagnostic_report.diagnostic_report_print",
+	"hmis.healthcare.utils.generate_barcodes",
+	"hmis.healthcare.doctype.observation.observation.get_observations_for_medical_record",
+	"hmis.api.token.qr_checkin_url", "hmis.ip.billing.hmis_ip_bill", "hmis.share.payout.hmis_share_statement"]}
 
 # Tests run with: bench --site <site> run-tests --app hmis
 before_tests = "hmis.tests.fixtures.before_tests"

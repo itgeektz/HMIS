@@ -12,6 +12,9 @@ DEFAULT_BYPASS = {
 
 
 def after_install():
+	from hmis.healthcare.setup import setup_healthcare
+
+	setup_healthcare()  # Frappe Health masters, domain, custom fields on ERPNext doctypes
 	create_roles()
 	install_custom_fields()
 	seed_settings()

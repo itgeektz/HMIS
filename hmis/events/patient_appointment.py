@@ -73,7 +73,7 @@ def on_cancel(doc, method=None):
 def update_status(appointment_id, status):
 	"""Wraps healthcare's update_status (a raw set_value that fires no hooks) so
 	the Patient Visit follows cancellations/reopenings made from the calendar."""
-	from healthcare.healthcare.doctype.patient_appointment.patient_appointment import update_status as _core
+	from hmis.healthcare.doctype.patient_appointment.patient_appointment import update_status as _core
 
 	out = _core(appointment_id, status)
 	sync_visit_status(appointment_id)

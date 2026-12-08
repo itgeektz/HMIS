@@ -22,7 +22,7 @@ bench get-app https://github.com/itgeektz/HMIS
 bench --site <site> install-app hmis
 ```
 
-Requires `erpnext`, `hrms` and `healthcare` on the same Frappe major.
+Requires only `erpnext` and `hrms` on the same Frappe major. Frappe Health (the `healthcare` app) is included in HMIS; hms_tz and regency are being merged in the same way. See [docs/ABSORBED_APPS.md](docs/ABSORBED_APPS.md).
 
 ## Test
 
@@ -63,4 +63,4 @@ tests/unit/         engine tests (pytest)
 hmis/tests/         Frappe integration tests
 ```
 
-License: MIT
+License: GPL-3.0-only (see license.txt and NOTICE.md)

@@ -40,8 +40,6 @@ jobs:
           - frappe: v14
             frappe_branch: version-14
             erpnext_branch: version-14
-            healthcare_repo: earthians/marley
-            healthcare_branch: version-14
             python: "3.10"
             node: "18"
             mariadb: "10.6"
@@ -49,8 +47,6 @@ jobs:
           - frappe: v15
             frappe_branch: version-15
             erpnext_branch: version-15
-            healthcare_repo: earthians/marley
-            healthcare_branch: version-15
             python: "3.11"
             node: "20"
             mariadb: "10.6"
@@ -58,8 +54,6 @@ jobs:
           - frappe: v16
             frappe_branch: version-16
             erpnext_branch: version-16
-            healthcare_repo: earthians/marley
-            healthcare_branch: version-16
             python: "3.14"
             node: "24"
             mariadb: "11.8"
@@ -67,8 +61,6 @@ jobs:
           - frappe: v17-develop
             frappe_branch: develop
             erpnext_branch: develop
-            healthcare_repo: earthians/marley
-            healthcare_branch: develop
             python: "3.14"
             node: "24"
             mariadb: "11.8"
@@ -131,7 +123,6 @@ jobs:
         run: |
           bench get-app --skip-assets --branch ${{ matrix.erpnext_branch }} erpnext https://github.com/frappe/erpnext
           bench get-app --skip-assets --branch ${{ matrix.erpnext_branch }} hrms https://github.com/frappe/hrms
-          bench get-app --skip-assets --branch ${{ matrix.healthcare_branch }} healthcare https://github.com/${{ matrix.healthcare_repo }}
           bench get-app --skip-assets hmis $GITHUB_WORKSPACE/hmis
 
       - name: Build Frappe assets (v16+ validates against the asset manifest)
@@ -147,7 +138,6 @@ jobs:
           bench --site test_site set-config allow_tests true
           bench --site test_site install-app erpnext
           bench --site test_site install-app hrms
-          bench --site test_site install-app healthcare
           bench --site test_site install-app hmis
 
       - name: Run HMIS integration tests
