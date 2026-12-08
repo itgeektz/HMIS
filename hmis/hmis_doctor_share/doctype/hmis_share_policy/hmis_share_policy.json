@@ -33,6 +33,7 @@
   "sb_deductions",
   "collection_fee_on",
   "collection_fee_pct",
+  "tax_rule",
   "tax_type",
   "tax_resident_pct",
   "tax_nonresident_pct",
@@ -48,8 +49,8 @@
   "clawback_age_months",
   "cb_4",
   "rejection_decision",
-  "bad_debt_days",
   "bad_debt_action",
+  "bad_debt_days",
   "payout_cycle",
   "sb_accounts",
   "wht_account",
@@ -156,11 +157,11 @@
    "label": "Cb 1"
   },
   {
-   "description": "Whether a bill discount reduces the doctor's base",
+   "description": "Marked at billing: only discounts ticked 'Adjust doctor share' at billing reduce the doctor's base",
    "fieldname": "discount_reduces_base",
    "fieldtype": "Select",
    "label": "Discount Reduces Base",
-   "options": "\nAll\nDoctor-approved only\nNone"
+   "options": "\nAll\nMarked at billing\nNone"
   },
   {
    "description": "A split role nobody filled (e.g. no assistant)",
@@ -232,6 +233,13 @@
    "fieldname": "collection_fee_pct",
    "fieldtype": "Percent",
    "label": "Collection Fee Pct"
+  },
+  {
+   "description": "Tax master (rates, threshold period, remittance). Overrides the simple fields below",
+   "fieldname": "tax_rule",
+   "fieldtype": "Link",
+   "label": "Tax Rule",
+   "options": "HMIS Share Tax Rule"
   },
   {
    "fieldname": "tax_type",
@@ -319,15 +327,17 @@
    "options": "\nSingle approver\nJoint panel"
   },
   {
-   "fieldname": "bad_debt_days",
-   "fieldtype": "Int",
-   "label": "Bad Debt Days"
-  },
-  {
+   "description": "Unpaid bill after the bad-debt days: hospital writes off, recover the doctor's paid share, or open a review",
    "fieldname": "bad_debt_action",
    "fieldtype": "Select",
    "label": "Bad Debt Action",
-   "options": "\nWrite off\nRecover"
+   "options": "\nWrite off\nRecover automatically\nReview manually"
+  },
+  {
+   "description": "Days after billing before a bill counts as bad debt",
+   "fieldname": "bad_debt_days",
+   "fieldtype": "Int",
+   "label": "Bad Debt Days"
   },
   {
    "fieldname": "payout_cycle",

@@ -43,13 +43,13 @@ NEUTRAL: Dict[str, object] = {
 	"collection_fee_on": "None", "collection_fee_pct": 0,
 	"trigger_cash": BILLING, "trigger_insurer": BILLING, "trigger_sha": BILLING, "trigger_corporate": BILLING,
 	"evidence_required": 0,
-	"discount_reduces_base": "All",
+	"discount_reduces_base": "All",  # All | Marked at billing | None
 	"absent_role_goes_to": "Hospital",
 	"clawback_enabled": 0, "clawback_cap_pct": 0, "dispute_days": 30, "clawback_age_months": 12,
 	"rejection_decision": "Single approver",
 	"tax_type": "None", "tax_resident_pct": 0, "tax_nonresident_pct": 0, "tax_threshold": 0,
 	"retention_pct": 0, "retention_months": 0, "notice_retention_pct": 0,
-	"bad_debt_days": 0, "bad_debt_action": "Write off",
+	"bad_debt_days": 0, "bad_debt_action": "Write off",  # Write off | Recover automatically | Review manually
 	"supervised_share_to": "Supervisor",
 	"payout_cycle": "Monthly",
 }
@@ -154,7 +154,7 @@ class BillLine:
 	department: Optional[str] = None
 	doctors: Dict[str, List[Doctor]] = field(default_factory=dict)
 	discount: float = 0  # discount already taken off ``amount``
-	discount_by_doctor: bool = False
+	discount_by_doctor: bool = False  # billing marked this discount as adjusting the doctor's share
 	evidence_ok: bool = True
 	referral_source: Optional[str] = None
 	bill: Optional[str] = None  # groups lines for whole-bill rules
@@ -210,7 +210,7 @@ def match_rule(rules: Iterable[Rule], line: BillLine, role: str, practitioner: s
 def eligible_amount(line: BillLine, rule: Rule, policy: Dict[str, object]) -> Decimal:
 	base = Decimal(str(line.amount))
 	mode = policy.get("discount_reduces_base", "All")
-	if line.discount and (mode == "None" or (mode == "Doctor-approved only" and not line.discount_by_doctor)):
+	if line.discount and (mode == "None" or (mode in ("Marked at billing", "Doctor-approved only") and not line.discount_by_doctor)):
 		base += Decimal(str(line.discount))  # the hospital's discount does not cut the doctor's base
 	return m(base * Decimal(str(rule.eligible_pct if rule.eligible_pct not in (None, "") else 100)) / 100)
 
@@ -429,7 +429,9 @@ class Statement:
 
 
 def payout(lines: Sequence[PayLine], recoveries: Sequence[Recovery], policy: Dict[str, object], *, today: date, resident: bool = True,
-	employee: bool = False, on_notice: bool = False, retention_held: Sequence[RetentionHeld] = (), exited: bool = False) -> Statement:
+	employee: bool = False, on_notice: bool = False, retention_held: Sequence[RetentionHeld] = (), exited: bool = False,
+	tax_rule: Optional["TaxRule"] = None, has_pin: bool = True, period_taxable_before=0, period_tax_before=0,
+	lower_rate: Optional[float] = None) -> Statement:
 	"""Payable − recoveries (capped) − collection fee − tax − retention = net.
 	Example: share 8,000, fee 3% and WHT 5% → 240 + 400 → net 7,360."""
 	gross = m(sum(m(x.amount) for x in lines))
@@ -463,7 +465,12 @@ def payout(lines: Sequence[PayLine], recoveries: Sequence[Recovery], policy: Dic
 	rec_total = m(sum(a for _n, a in applied))
 	taxable = m(max(Decimal(0), gross - rec_total))
 	tax = Decimal(0)
-	if policy.get("tax_type") not in (None, "", "None") and not employee:
+	tax_note, tax_rate = "", None
+	if tax_rule is not None:
+		tr = compute_tax(tax_rule, taxable, today, resident=resident, has_pin=has_pin, employee=employee,
+			period_taxable_before=period_taxable_before, period_tax_before=period_tax_before, lower_rate=lower_rate)
+		tax, tax_note, tax_rate = tr.tax, tr.note, tr.rate
+	elif policy.get("tax_type") not in (None, "", "None") and not employee:
 		rate = Decimal(str(policy.get("tax_resident_pct") if resident else policy.get("tax_nonresident_pct") or 0))
 		thr = m(policy.get("tax_threshold") or 0)
 		if taxable >= thr:
@@ -478,4 +485,109 @@ def payout(lines: Sequence[PayLine], recoveries: Sequence[Recovery], policy: Dic
 	rel_total = m(sum(a for _n, a in released))
 	net = m(gross - rec_total - fee - tax - retention + rel_total)
 	unreal = m(sum(m(x.amount) for x in lines if x.unrealised))
-	return Statement(gross, applied, carried, fee, taxable, tax, retention, released, net, unreal, expired)
+	st = Statement(gross, applied, carried, fee, taxable, tax, retention, released, net, unreal, expired)
+	st.tax_note, st.tax_rate = tax_note, tax_rate
+	return st
+
+
+# =========================================================================== tax rules (WHT / TDS ...)
+
+PERIODS = ("None", "Per payment", "Monthly", "Quarterly", "Financial year", "Calendar year")
+
+
+@dataclass
+class TaxRule:
+	name: str
+	enabled: bool = True
+	resident_pct: float = 0
+	nonresident_pct: float = 0
+	no_pin_pct: float = 0  # higher rate when the doctor has no tax PIN / PAN (0 = same as normal)
+	threshold: float = 0
+	threshold_period: str = "None"
+	threshold_basis: str = "Whole amount once crossed"  # | "Excess over threshold"
+	threshold_residents_only: bool = True
+	fy_start_month: int = 1
+	remittance_day: int = 20  # due on this day of the month after the period
+	remittance_period: str = "Monthly"  # Monthly | Quarterly
+	skip_employees: bool = True  # employees are taxed through payroll
+
+
+def _add_months(d: date, n: int) -> date:
+	y, mth = divmod(d.month - 1 + n, 12)
+	return date(d.year + y, mth + 1, 1)
+
+
+def period_bounds(on: date, period: str, fy_start_month: int = 1) -> Tuple[date, date]:
+	"""Start and end (inclusive) of the threshold period containing ``on``."""
+	if period in ("Per payment", "None"):
+		return on, on
+	if period == "Monthly":
+		start = date(on.year, on.month, 1)
+		return start, _add_months(start, 1) - timedelta(days=1)
+	if period == "Calendar year":
+		return date(on.year, 1, 1), date(on.year, 12, 31)
+	fy = max(1, min(12, int(fy_start_month or 1)))
+	start_year = on.year if on.month >= fy else on.year - 1
+	fy_start = date(start_year, fy, 1)
+	if period == "Financial year":
+		return fy_start, _add_months(fy_start, 12) - timedelta(days=1)
+	if period == "Quarterly":
+		q = ((on.year - fy_start.year) * 12 + on.month - fy_start.month) // 3
+		start = _add_months(fy_start, 3 * q)
+		return start, _add_months(start, 3) - timedelta(days=1)
+	raise RuleStop(f"Unknown tax period {period}")
+
+
+def remittance_due(paid_on: date, rule: TaxRule) -> date:
+	"""Day the withheld tax must reach the tax authority."""
+	if rule.remittance_period == "Quarterly":
+		_s, end = period_bounds(paid_on, "Quarterly", rule.fy_start_month)
+		base = _add_months(date(end.year, end.month, 1), 1)
+	else:
+		base = _add_months(date(paid_on.year, paid_on.month, 1), 1)
+	day = max(1, min(28, int(rule.remittance_day or 1)))
+	return date(base.year, base.month, day)
+
+
+@dataclass
+class TaxResult:
+	tax: Decimal
+	rate: float
+	note: str
+	period_start: date
+	period_end: date
+
+
+def compute_tax(rule: Optional[TaxRule], taxable, on: date, *, resident: bool = True, has_pin: bool = True, employee: bool = False,
+	period_taxable_before=0, period_tax_before=0, lower_rate: Optional[float] = None) -> TaxResult:
+	"""Tax on this payout, knowing what was already paid and withheld in the threshold period.
+
+	Kenya WHT: 5% resident above KSh 24,000 a month (whole amount), 20% non-resident.
+	India TDS 194J: 10% once payments in the financial year exceed the threshold (whole amount, with catch-up),
+	higher rate without PAN.
+	"""
+	taxable = m(taxable)
+	if not rule or not rule.enabled:
+		return TaxResult(m(0), 0, "tax switched off", on, on)
+	start, end = period_bounds(on, rule.threshold_period, rule.fy_start_month)
+	if employee and rule.skip_employees:
+		return TaxResult(m(0), 0, "employee: taxed through payroll", start, end)
+	rate = rule.resident_pct if resident else rule.nonresident_pct
+	if not has_pin and rule.no_pin_pct:
+		rate = max(rate, rule.no_pin_pct)
+	if lower_rate is not None and has_pin:
+		rate = lower_rate
+	r = Decimal(str(rate)) / 100
+	thr = m(rule.threshold)
+	uses_threshold = rule.threshold_period not in ("None",) and thr > 0 and (resident or not rule.threshold_residents_only)
+	if not uses_threshold:
+		return TaxResult(m(taxable * r), rate, "", start, end)
+	if rule.threshold_period == "Per payment":
+		return TaxResult(m(taxable * r) if taxable > thr else m(0), rate, "" if taxable > thr else "below the per-payment threshold", start, end)
+	cum = m(period_taxable_before) + taxable
+	if cum <= thr:
+		return TaxResult(m(0), rate, f"below the {rule.threshold_period.lower()} threshold so far", start, end)
+	due = cum * r if rule.threshold_basis == "Whole amount once crossed" else (cum - thr) * r
+	tax = max(m(0), m(due) - m(period_tax_before))
+	note = "threshold crossed: tax on the whole period's amount (includes earlier payments)" if m(period_taxable_before) and rule.threshold_basis == "Whole amount once crossed" and not m(period_tax_before) else ""
+	return TaxResult(tax, rate, note, start, end)

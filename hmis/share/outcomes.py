@@ -207,16 +207,96 @@ def move_to_cash(source_doctype, source_name, payer_key=None, payer_type=None):
 	return made
 
 
+RECOVER = ("Recover", "Recover automatically")
+
+
+def _source_lines(source_doctype, source_name):
+	return frappe.get_all("HMIS Share Line", filters={"source_doctype": source_doctype, "source_name": source_name, "is_adjustment": 0,
+		"state": ["not in", ["Reversed"]]}, fields=["*"])
+
+
+def _open_bad_debt_review(source_doctype, source_name, lines, reason_code, note=None):
+	if frappe.db.exists("HMIS Share Review", {"source_doctype": source_doctype, "source_name": source_name, "outcome": "Bad Debt",
+		"status": ["not in", ["Applied", "Cancelled"]]}):
+		return None
+	billed = sum(flt(ln.billed_amount) for ln in lines)
+	r = frappe.get_doc({"doctype": "HMIS Share Review", "source_doctype": source_doctype, "source_name": source_name, "payer_key": lines[0].payer_key,
+		"payer_type": lines[0].payer_type, "billed_amount": billed, "approved_amount": 0, "outcome": "Bad Debt", "reason_code": reason_code,
+		"status": "Proposed", "proposed_by": frappe.session.user, "affected_lines": "\n".join(ln.name for ln in lines)})
+	if note and r.meta.has_field("comment"):
+		r.comment = note
+	r.insert(ignore_permissions=True)
+	return r.name
+
+
+def _write_off(lines, note):
+	for ln in lines:
+		if "Bad debt" not in (ln.note or ""):
+			frappe.db.set_value("HMIS Share Line", ln.name, "note", ((ln.note or "") + "\n" + note).strip())
+
+
+def _recover(lines, note):
+	made = []
+	for ln in lines:
+		if flt(ln.paid_amount) and not frappe.db.exists("HMIS Share Line", {"adjusts": ln.name, "note": ["like", "Bad debt%"]}):
+			made.append(_negative(frappe._dict(ln), -flt(ln.paid_amount), note))
+		elif not flt(ln.paid_amount) and ln.state in ("Accrued", "Payable"):
+			# not paid out yet: nothing to recover, just stop it becoming payable
+			frappe.db.set_value("HMIS Share Line", ln.name, {"state": "Held", "note": ((ln.note or "") + "\n" + note).strip()})
+	return made
+
+
 def bad_debt():
-	"""Scheduler: billing-basis shares on bills still unpaid after the bad-debt period."""
-	for ln in frappe.get_all("HMIS Share Line", filters={"source_doctype": "Sales Invoice", "trigger": ["in", [S.BILLING, S.CLAWBACK]], "is_adjustment": 0,
-		"state": "Paid"}, fields=["*"]):
+	"""Scheduler: bills still unpaid after the policy's bad-debt days.
+
+	Policy bad_debt_action: Write off (hospital bears it) | Recover automatically (recover the doctor's paid share)
+	| Review manually (open a Bad Debt review that finance / management decide like a rejection).
+	"""
+	seen = set()
+	for ln in frappe.get_all("HMIS Share Line", filters={"source_doctype": "Sales Invoice", "is_adjustment": 0, "state": ["in", ["Paid", "Payable", "Accrued"]]},
+		fields=["source_name", "company", "practitioner", "posting_date"]):
+		key = (ln.source_name, ln.practitioner)
+		if key in seen:
+			continue
+		seen.add(key)
 		pol = P.resolve(ln.company, ln.practitioner)[0]
-		days = int(pol.get("bad_debt_days") or 0)
-		if not days or pol.get("bad_debt_action") != "Recover" or (getdate() - getdate(ln.posting_date)).days < days:
+		days, action = int(pol.get("bad_debt_days") or 0), pol.get("bad_debt_action") or "Write off"
+		if not days or (getdate() - getdate(ln.posting_date)).days < days:
 			continue
 		if flt(frappe.db.get_value("Sales Invoice", ln.source_name, "outstanding_amount")) <= 0.005:
 			continue
-		if frappe.db.exists("HMIS Share Line", {"adjusts": ln.name, "note": ["like", "Bad debt%"]}):
-			continue
-		_negative(frappe._dict(ln), -flt(ln.paid_amount), "Bad debt: bill unpaid after {0} days".format(days))
+		lines = [x for x in _source_lines("Sales Invoice", ln.source_name) if x.practitioner == ln.practitioner]
+		note = "Bad debt: bill unpaid after {0} days".format(days)
+		if action in RECOVER:
+			_recover([x for x in lines if x.trigger in (S.BILLING, S.CLAWBACK)], note)
+		elif action == "Review manually":
+			_open_bad_debt_review("Sales Invoice", ln.source_name, lines, "BAD-DEBT-RECOVER", note)
+		else:
+			_write_off([x for x in lines if x.trigger in (S.BILLING, S.CLAWBACK)], note + " - written off by the hospital")
+
+
+@frappe.whitelist(methods=["POST"])
+def raise_bad_debt(source_doctype, source_name, action="Review", reason=None):
+	"""Manual intervention on an unpaid bill, whatever the policy says.
+
+	action: Review (open a Bad Debt review) | Recover (recover paid shares now) | Write off (hospital absorbs).
+	"""
+	def need(roles):
+		if frappe.session.user != "Administrator" and not set(frappe.get_roles()) & set(roles):
+			frappe.throw(_("Not permitted"), frappe.PermissionError)
+
+	need(("HMIS Billing", "HMIS Share Approver", "System Manager"))
+	lines = _source_lines(source_doctype, source_name)
+	if not lines:
+		frappe.throw(_("No doctor share lines for this bill"))
+	note = "Bad debt (manual): " + (reason or _("marked by {0}").format(frappe.session.user))
+	if action == "Review":
+		return {"review": _open_bad_debt_review(source_doctype, source_name, lines, "BAD-DEBT-RECOVER", note)}
+	if action == "Recover":
+		need(("HMIS Share Approver", "System Manager"))
+		return {"recovered": _recover(lines, note)}
+	if action == "Write off":
+		need(("HMIS Share Approver", "System Manager"))
+		_write_off(lines, note + " - written off by the hospital")
+		return {"written_off": [ln.name for ln in lines]}
+	frappe.throw(_("Unknown action {0}").format(action))

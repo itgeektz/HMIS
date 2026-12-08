@@ -118,9 +118,12 @@ def lines_from_invoice(si):
 				docs[S.ORDERING] = [_doctor(v.practitioner, si.company)]
 		if v and v.get("hmis_referred_by"):
 			docs[S.REFERRING] = [_doctor(v.hmis_referred_by, si.company)]
-		disc = flt(row.get("discount_amount")) * flt(row.qty) if row.get("discount_amount") else 0
-		out.append((S.BillLine(row.name, row.item_code, flt(row.qty), flt(row.net_amount or row.amount), payer_type, si.customer, row.item_group, kind,
-			None, dept, docs, disc, False, ok, v.get("hmis_referral_source") if v else None, si.name, getdate(si.posting_date)), evidence))
+		list_amount = flt(row.price_list_rate or row.rate) * flt(row.qty)
+		net = flt(row.net_amount if row.get("net_amount") not in (None, 0) else row.amount)
+		disc = max(0.0, list_amount - net)
+		marked = bool(cint(row.get("hmis_discount_adjusts_doctor_share")) or cint(si.get("hmis_discount_adjusts_doctor_share")))
+		out.append((S.BillLine(row.name, row.item_code, flt(row.qty), net, payer_type, si.customer, row.item_group, kind,
+			None, dept, docs, disc, marked, ok, v.get("hmis_referral_source") if v else None, si.name, getdate(si.posting_date)), evidence))
 	return out
 
 
@@ -153,7 +156,8 @@ def lines_from_admission(adm):
 			if not amt and len(portions) > 1:
 				continue
 			out.append((S.BillLine(f"{c.name}:{ptype}", c.item_code, flt(c.qty), amt, ptype, key, frappe.get_cached_value("Item", c.item_code, "item_group"),
-				kind, pkg, adm.medical_department, docs, flt(c.discount_amount) if ptype == "Cash" else 0, False, ok, adm.get("referral_source"),
+				kind, pkg, adm.medical_department, docs, flt(c.discount_amount) if ptype == "Cash" else 0, bool(cint(c.get("discount_adjusts_doctor_share"))),
+				ok, adm.get("referral_source"),
 				adm.name, getdate(c.service_date) if c.service_date else getdate()), evidence))
 	return out
 

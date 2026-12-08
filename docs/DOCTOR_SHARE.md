@@ -37,18 +37,39 @@ Settings resolve from the general to the specific: **Global → Country → Faci
 | Professional-fee part | Eligible % per rule, so implants and consumables can be left out |
 | Referral share | Off, percent or fixed (the referrer is always recorded) |
 | Ordering share | Off, percent or fixed, for the order kinds listed (Lab, Radiology, Medication) |
-| Discount | Reduces the doctor's base: all discounts, doctor-approved only, or none |
+| Discount | Reduces the doctor's base: all discounts, **marked at billing**, or none. "Marked at billing" uses the *Discount Adjusts Doctor Share* tick on the Sales Invoice (whole bill or per line) and on inpatient discount approvals |
 | Team split | Percent of the fee, percent of the lead's fee, or fixed per role; an absent role's part goes to the hospital or the lead |
 | Supervised resident's work | Paid to the supervisor, the hospital or the performer |
 | Payable trigger | Billing, collection, or billing with clawback, per payer type: cash, insurer, SHA, corporate |
 | Evidence | No signed operation note, authorised result or signed ward-round note, no share |
 | Collection fee | None, cash only, insurance only or both, at a rate (can be 0) |
-| Tax | Type (WHT, TDS), resident and non-resident rates, monthly threshold; employees are taxed through payroll |
+| Tax | Link to an **HMIS Share Tax Rule** master (see below); simple inline rates remain as a fallback |
 | Retention | Percent kept back (and a separate percent while on notice), released after N months or at exit |
 | Clawback | On or off; cap per payout; dispute window in days; no recovery older than N months |
 | Rejection decision | Single approver or joint panel (management and the medical team) |
-| Bad debt | Write off, or recover after N days |
+| Bad debt | After N days unpaid: **Write off** (hospital bears it), **Recover automatically** (recover the doctor's paid share), or **Review manually** (opens a Bad Debt review). Billing can also raise one by hand at any time |
 | Hold and release | Roles allowed to hold and release share (default *HMIS Share Approver*) |
+
+## Tax rules (WHT, TDS)
+
+An **HMIS Share Tax Rule** holds, per country and effective date:
+
+- an on/off switch, resident and non-resident rates, a no-PIN/PAN rate, and whether employees are skipped (payroll taxes them)
+- the threshold amount and **period**: per payment, monthly, quarterly, financial year (with a configurable start month) or calendar year
+- the threshold basis: *whole amount once crossed* (earlier payments in the period are caught up) or *excess over threshold*
+- remittance period and day, certificate frequency, liability account, and whether the tax is an advance (claimable) or final tax
+
+Each payout works out tax on the period-to-date total for the doctor, less tax already withheld in the period, and stores the period, rate and **remittance due date** on the doctor's row. A lower-deduction certificate rate and validity date can be set on the doctor's contract.
+
+Seeded rules (check them with your tax adviser):
+
+| | Kenya WHT, professional fees | India TDS 194J, professional fees |
+|---|---|---|
+| Rates | 5% resident, 20% non-resident | 10%; 20% without PAN |
+| Threshold | Resident fees of KSh 24,000 or less in a **month** are exempt | Rs 50,000 per **financial year** (April–March) |
+| Remit by | 20th of the following month | 7th of the following month |
+| Certificates | Monthly | Quarterly (Form 16A) |
+| Treatment | Advance tax for residents, final for non-residents | Advance tax; section 393(1) applies from 1 April 2026 |
 
 ## Who gets paid: roles on every bill line
 

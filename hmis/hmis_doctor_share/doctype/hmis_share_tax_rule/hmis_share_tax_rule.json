@@ -1,0 +1,268 @@
+{
+ "actions": [],
+ "autoname": "field:rule_name",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "rule_name",
+  "country",
+  "tax_type",
+  "section",
+  "enabled",
+  "cb_1",
+  "effective_from",
+  "effective_till",
+  "treatment",
+  "sb_rates",
+  "resident_pct",
+  "nonresident_pct",
+  "no_pin_pct",
+  "skip_employees",
+  "sb_threshold",
+  "threshold",
+  "threshold_period",
+  "threshold_basis",
+  "cb_2",
+  "threshold_residents_only",
+  "fy_start_month",
+  "sb_remittance",
+  "remittance_period",
+  "remittance_day",
+  "certificate_period",
+  "liability_account"
+ ],
+ "fields": [
+  {
+   "fieldname": "rule_name",
+   "fieldtype": "Data",
+   "label": "Rule Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Country",
+   "options": "Country"
+  },
+  {
+   "default": "WHT",
+   "fieldname": "tax_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Tax Type",
+   "options": "WHT\nTDS\nOther"
+  },
+  {
+   "description": "Law reference, e.g. WHT on professional fees, 194J",
+   "fieldname": "section",
+   "fieldtype": "Data",
+   "label": "Section"
+  },
+  {
+   "default": "1",
+   "description": "Switch tax deduction on or off",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "Today",
+   "fieldname": "effective_from",
+   "fieldtype": "Date",
+   "label": "Effective From",
+   "reqd": 1
+  },
+  {
+   "fieldname": "effective_till",
+   "fieldtype": "Date",
+   "label": "Effective Till"
+  },
+  {
+   "default": "Advance tax (claimable by the doctor)",
+   "description": "Shown on the doctor's statement",
+   "fieldname": "treatment",
+   "fieldtype": "Select",
+   "label": "Treatment",
+   "options": "Advance tax (claimable by the doctor)\nFinal tax"
+  },
+  {
+   "fieldname": "sb_rates",
+   "fieldtype": "Section Break",
+   "label": "Rates"
+  },
+  {
+   "fieldname": "resident_pct",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Resident Pct"
+  },
+  {
+   "fieldname": "nonresident_pct",
+   "fieldtype": "Percent",
+   "in_list_view": 1,
+   "label": "Nonresident Pct"
+  },
+  {
+   "description": "Rate when the doctor has no tax PIN / PAN (0 = normal rate)",
+   "fieldname": "no_pin_pct",
+   "fieldtype": "Percent",
+   "label": "No Pin Pct"
+  },
+  {
+   "default": "1",
+   "description": "Employees are taxed through payroll",
+   "fieldname": "skip_employees",
+   "fieldtype": "Check",
+   "label": "Skip Employees"
+  },
+  {
+   "fieldname": "sb_threshold",
+   "fieldtype": "Section Break",
+   "label": "Threshold"
+  },
+  {
+   "description": "No tax until payments in the period exceed this (0 = no threshold)",
+   "fieldname": "threshold",
+   "fieldtype": "Currency",
+   "label": "Threshold"
+  },
+  {
+   "default": "None",
+   "fieldname": "threshold_period",
+   "fieldtype": "Select",
+   "label": "Threshold Period",
+   "options": "None\nPer payment\nMonthly\nQuarterly\nFinancial year\nCalendar year"
+  },
+  {
+   "default": "Whole amount once crossed",
+   "description": "Whole amount: once crossed, tax the whole period's payments (earlier ones caught up)",
+   "fieldname": "threshold_basis",
+   "fieldtype": "Select",
+   "label": "Threshold Basis",
+   "options": "Whole amount once crossed\nExcess over threshold"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "default": "1",
+   "fieldname": "threshold_residents_only",
+   "fieldtype": "Check",
+   "label": "Threshold Residents Only"
+  },
+  {
+   "default": "1",
+   "description": "Month the financial year starts (India 4, Kenya government year 7)",
+   "fieldname": "fy_start_month",
+   "fieldtype": "Int",
+   "label": "Fy Start Month"
+  },
+  {
+   "fieldname": "sb_remittance",
+   "fieldtype": "Section Break",
+   "label": "Remittance"
+  },
+  {
+   "default": "Monthly",
+   "fieldname": "remittance_period",
+   "fieldtype": "Select",
+   "label": "Remittance Period",
+   "options": "Monthly\nQuarterly"
+  },
+  {
+   "default": "20",
+   "description": "Due on this day of the month after the period",
+   "fieldname": "remittance_day",
+   "fieldtype": "Int",
+   "label": "Remittance Day"
+  },
+  {
+   "default": "Monthly",
+   "description": "How often certificates go to doctors",
+   "fieldname": "certificate_period",
+   "fieldtype": "Select",
+   "label": "Certificate Period",
+   "options": "Monthly\nQuarterly\nAnnual"
+  },
+  {
+   "description": "Account the withheld tax is credited to",
+   "fieldname": "liability_account",
+   "fieldtype": "Link",
+   "label": "Liability Account",
+   "options": "Account"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Doctor Share",
+ "name": "HMIS Share Tax Rule",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Share Approver",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

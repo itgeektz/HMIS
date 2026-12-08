@@ -56,14 +56,16 @@ class TestDoctorShare(Base):
 	def tearDown(self):
 		frappe.set_user("Administrator")
 
-	def _invoice(self, payer_role="Patient", rate=10000, plan=None):
+	def _invoice(self, payer_role="Patient", rate=10000, plan=None, item_extra=None, header=None):
 		pat = fx.patient()
 		v = fx.visit(pat, self.prac, self.dept)
 		si = frappe.new_doc("Sales Invoice")
 		si.update({"customer": frappe.db.get_value("Patient", pat, "customer"), "company": fx.COMPANY, "hmis_visit": v, "hmis_patient": pat,
-			"hmis_payer_role": payer_role, "update_stock": 0})
+			"hmis_payer_role": payer_role, "update_stock": 0, **(header or {})})
 		si.append("items", {"item_code": self.item, "qty": 1, "rate": rate})
 		si.set_missing_values()
+		if item_extra:
+			si.items[0].update(item_extra)
 		si.insert(ignore_permissions=True)
 		si.submit()
 		return si
@@ -264,3 +266,77 @@ class TestDoctorShare(Base):
 		self.assertEqual((ln.practitioner, ln.gross_share, ln.evidence_ok, ln.evidence_doctype), (self.prac, 1500, 1, "HMIS Clinical Note"))
 		ip_set(money_gate_enabled=1, ward_round_item=None)
 		BL.refresh_totals(adm)
+
+	def test_tax_rule_master_monthly_threshold_and_due_date(self):
+		from frappe.utils import add_months, get_first_day, getdate
+
+		name = fx.uid("WHT test")
+		frappe.get_doc({"doctype": "HMIS Share Tax Rule", "rule_name": name, "tax_type": "WHT", "enabled": 1, "effective_from": "2025-01-01",
+			"resident_pct": 5, "nonresident_pct": 20, "threshold": 24000, "threshold_period": "Monthly", "remittance_day": 20}).insert(ignore_permissions=True)
+		policy(fx.COMPANY, tax_rule=name)
+		si = self._invoice()
+		frappe.db.set_value("Sales Invoice", si.name, "outstanding_amount", 0)
+		from hmis.share import accrual
+
+		accrual.refresh(fx.COMPANY)
+		po = self._payout()
+		row = next(d for d in po.doctors if d.practitioner == self.prac)
+		prior_taxable, prior_tax = frappe.db.sql("""select coalesce(sum(d.taxable),0), coalesce(sum(d.tax),0) from `tabHMIS Share Payout Doctor` d
+			join `tabHMIS Share Payout` p on p.name=d.parent where p.status='Posted' and d.practitioner=%s and month(p.period_to)=month(%s)
+			and year(p.period_to)=year(%s)""", (self.prac, po.period_to, po.period_to))[0]
+		cum = row.taxable + prior_taxable
+		expected = 0 if cum <= 24000 else round(cum * 0.05 - prior_tax, 2)  # whole month's amount once 24,000 is crossed
+		self.assertEqual((row.tax_rule, row.tax), (name, expected))
+		self.assertEqual(getdate(row.tax_due_date), add_months(get_first_day(getdate(po.period_to)), 1).replace(day=20))
+		# switched off: no tax at all
+		frappe.delete_doc("HMIS Share Payout", po.name, force=1, ignore_permissions=True)
+		frappe.db.sql("update `tabHMIS Share Line` set payout=null where payout=%s", po.name)
+		frappe.db.set_value("HMIS Share Tax Rule", name, "enabled", 0)
+		po = self._payout()
+		self.assertEqual(next(d for d in po.doctors if d.practitioner == self.prac).tax, 0)
+		frappe.delete_doc("HMIS Share Payout", po.name, force=1, ignore_permissions=True)
+		frappe.db.sql("update `tabHMIS Share Line` set payout=null where payout=%s", po.name)
+
+	def test_discount_marked_at_billing(self):
+		policy(fx.COMPANY, discount_reduces_base="Marked at billing")
+		extra = {"price_list_rate": 10000, "discount_amount": 1000, "rate": 9000}
+		si = self._invoice(rate=9000, item_extra=extra)
+		self.assertEqual(self._lines(si)[0].gross_share, 8000)  # hospital's discount: doctor keeps the full base
+		si = self._invoice(rate=9000, item_extra=extra, header={"hmis_discount_adjusts_doctor_share": 1})
+		self.assertEqual(self._lines(si)[0].gross_share, 7200)  # ticked at billing: discount shared
+
+	def test_bad_debt_policy_actions_and_manual(self):
+		from hmis.share import outcomes
+
+		def aged(si):
+			self.addCleanup(frappe.db.sql, "update `tabHMIS Share Line` set state='Reversed' where source_name=%s or adjusts in "
+				"(select name from (select name from `tabHMIS Share Line` where source_name=%s) x)", (si.name, si.name))
+			frappe.db.sql("update `tabHMIS Share Line` set posting_date=date_sub(curdate(), interval 10 day) where source_name=%s", si.name)
+
+		policy(fx.COMPANY, trigger_cash="Billing", bad_debt_days=5, bad_debt_action="Review manually")
+		si = self._invoice()
+		aged(si)
+		outcomes.bad_debt()
+		rv = frappe.get_all("HMIS Share Review", filters={"source_name": si.name, "outcome": "Bad Debt"}, fields=["status", "reason_code"])
+		self.assertEqual(rv, [{"status": "Proposed", "reason_code": "BAD-DEBT-RECOVER"}])
+		self.assertIsNone(outcomes.raise_bad_debt("Sales Invoice", si.name)["review"])  # one open review per bill
+
+		policy(fx.COMPANY, trigger_cash="Billing", bad_debt_days=5, bad_debt_action="Recover automatically")
+		si = self._invoice()
+		aged(si)
+		ln = self._lines(si)[0]
+		frappe.db.set_value("HMIS Share Line", ln.name, {"state": "Paid", "paid_amount": ln.gross_share})
+		outcomes.bad_debt()
+		outcomes.bad_debt()  # idempotent
+		self.assertEqual(frappe.get_all("HMIS Share Line", filters={"adjusts": ln.name}, pluck="gross_share"), [-ln.gross_share])
+
+		policy(fx.COMPANY, trigger_cash="Billing", bad_debt_days=5, bad_debt_action="Write off")
+		si = self._invoice()
+		aged(si)
+		outcomes.bad_debt()
+		ln = self._lines(si)[0]
+		self.assertIn("written off", ln.note)
+		self.assertFalse(frappe.db.exists("HMIS Share Line", {"adjusts": ln.name}))
+		frappe.set_user(self.u_fin)
+		self.assertRaises(frappe.PermissionError, outcomes.raise_bad_debt, "Sales Invoice", si.name, "Write off")
+		self.assertTrue(outcomes.raise_bad_debt("Sales Invoice", si.name, "Review", "patient untraceable")["review"])

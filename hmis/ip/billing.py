@@ -260,7 +260,7 @@ def _rules(request_type, company):
 
 
 @frappe.whitelist(methods=["POST"])
-def request_approval(request_type, amount, reason, admission=None, charge=None, target=None):
+def request_approval(request_type, amount, reason, admission=None, charge=None, target=None, adjust_doctor_share=0):
 	if admission:
 		adm = frappe.get_doc("HMIS Admission", admission)
 		adm.check_permission("read")
@@ -273,7 +273,7 @@ def request_approval(request_type, amount, reason, admission=None, charge=None, 
 	req = frappe.get_doc({
 		"doctype": "HMIS Approval Request", "request_type": request_type, "admission": admission, "patient": adm.patient if adm else None,
 		"company": adm.company if adm else None, "amount": flt(amount), "reason": reason, "charge": charge, "target": target,
-		"requested_by": frappe.session.user, "approvers": "\n".join(approvers), "status": "Pending",
+		"requested_by": frappe.session.user, "approvers": "\n".join(approvers), "status": "Pending", "adjust_doctor_share": cint(adjust_doctor_share),
 	}).insert(ignore_permissions=True)
 	_send_approval(req, approvers)
 	return req.name
@@ -333,7 +333,8 @@ def _apply(req):
 		c = frappe.get_doc("HMIS IP Charge", req.charge)
 		if flt(req.amount) > flt(c.cash_share) + flt(c.discount_amount):
 			frappe.throw(_("A discount cannot exceed the patient's share of the line; payer shares are never discounted"))
-		c.db_set("discount_amount", flt(c.discount_amount) + flt(req.amount))
+		c.db_set({"discount_amount": flt(c.discount_amount) + flt(req.amount),
+			"discount_adjusts_doctor_share": cint(req.get("adjust_doctor_share")) or cint(c.get("discount_adjusts_doctor_share"))})
 		recompute_charge(c.name)
 	elif req.request_type == "Split" and req.charge:
 		frappe.db.set_value("HMIS IP Charge", req.charge, "payer_override", req.target)

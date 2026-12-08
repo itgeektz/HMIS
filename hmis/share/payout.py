@@ -53,12 +53,31 @@ def prepare(company, period_to=None):
 		lines, recs, held = _doctor_inputs(company, prac, period_to)
 		if not lines and not recs and not held:
 			continue
+		trule = P.tax_rule(pol.get("tax_rule"), period_to)
+		before_taxable = before_tax = 0
+		lower = None
+		if trule:
+			ps, pe = S.period_bounds(getdate(period_to), trule.threshold_period, trule.fy_start_month)
+			prior = frappe.db.sql("""select coalesce(sum(d.taxable),0), coalesce(sum(d.tax),0) from `tabHMIS Share Payout Doctor` d
+				join `tabHMIS Share Payout` p on p.name=d.parent where p.status='Posted' and p.company=%s and d.practitioner=%s
+				and p.period_to between %s and %s and d.held=0""", (company, prac, ps, pe))[0]
+			before_taxable, before_tax = flt(prior[0]), flt(prior[1])
+			if contract and contract.lower_deduction_pct not in (None, "") and flt(contract.lower_deduction_pct) >= 0 and contract.get("lower_deduction_valid_till") \
+				and getdate(contract.lower_deduction_valid_till) >= getdate(period_to):
+				lower = flt(contract.lower_deduction_pct)
 		hold_all = bool(frappe.db.exists("HMIS Share Line", {"company": company, "practitioner": prac, "state": "Held", "role": ["!=", "Retention"], "hold_reason": ["like", "DOCTOR:%"]}))
 		st = S.payout([x for _p, x in lines], [x for _n, x in recs], pol, today=getdate(period_to),
 			resident=(contract.tax_residency if contract else "Resident") == "Resident",
 			employee=(contract.engagement_type if contract else "") == "Employee",
 			on_notice=(contract.status if contract else "") == "On Notice", retention_held=held,
-			exited=(contract.status if contract else "") == "Exited")
+			exited=(contract.status if contract else "") == "Exited", tax_rule=trule, has_pin=bool(contract and contract.tax_pin) or not trule or not trule.no_pin_pct,
+			period_taxable_before=before_taxable, period_tax_before=before_tax, lower_rate=lower)
+		tax_info = {}
+		if trule:
+			ps, pe = S.period_bounds(getdate(period_to), trule.threshold_period, trule.fy_start_month)
+			tax_info = {"tax_rule": trule.name, "tax_rate": float(getattr(st, "tax_rate", 0) or 0), "taxable": float(st.taxable),
+				"tax_period_start": ps, "tax_period_end": pe, "tax_due_date": S.remittance_due(getdate(period_to), trule),
+				"tax_note": getattr(st, "tax_note", "")[:140]}
 		detail = {
 			"lines": [{"line": p.name, "patient": p.patient, "service": p.item_code, "bill": p.source_name, "payer": p.payer_type, "role": p.role,
 				"sub_role": p.sub_role, "amount": float(x.amount), "status": "paid before payer paid" if x.unrealised else "paid", "note": p.note} for p, x in lines],
@@ -71,7 +90,8 @@ def prepare(company, period_to=None):
 		po.append("doctors", {"practitioner": prac, "gross": float(st.gross), "recoveries": float(sum(a for _n, a in st.recoveries_applied)),
 			"collection_fee": float(st.collection_fee), "tax": float(st.tax), "retention": float(st.retention),
 			"retention_released": float(sum(a for _n, a in st.retention_released)), "net": float(st.net), "unrealised": float(st.unrealised),
-			"carried_forward": float(sum(a for _n, a in st.recoveries_carried)), "held": int(hold_all), "statement": json.dumps(detail, default=str)})
+			"carried_forward": float(sum(a for _n, a in st.recoveries_carried)), "held": int(hold_all), "statement": json.dumps(detail, default=str),
+			"taxable": float(st.taxable), **tax_info})
 	po.total_gross = sum(flt(d.gross) for d in po.doctors if not d.held)
 	po.total_net = sum(flt(d.net) for d in po.doctors if not d.held)
 	po.total_tax = sum(flt(d.tax) for d in po.doctors if not d.held)
@@ -122,8 +142,9 @@ def post(payout):
 			pi = frappe.get_doc({"doctype": "Purchase Invoice", "supplier": supplier, "company": po.company, "posting_date": nowdate(),
 				"bill_no": f"{po.name}-{d.practitioner}"[:140],
 				"items": [{"item_code": s.fee_payout_item, "qty": 1, "rate": pre_tax, "description": _("Doctor share {0} (after recoveries, collection fee and retention)").format(po.name)}]})
-			if flt(d.tax) and fac and fac.wht_account:
-				pi.append("taxes", {"charge_type": "Actual", "account_head": fac.wht_account, "description": _("Withholding tax"), "tax_amount": flt(d.tax),
+			tax_account = (d.tax_rule and frappe.db.get_value("HMIS Share Tax Rule", d.tax_rule, "liability_account")) or (fac and fac.wht_account)
+			if flt(d.tax) and tax_account:
+				pi.append("taxes", {"charge_type": "Actual", "account_head": tax_account, "description": _("Withholding tax"), "tax_amount": flt(d.tax),
 					"add_deduct_tax": "Deduct", "category": "Total"})
 			pi.set_missing_values()
 			pi.insert(ignore_permissions=True)

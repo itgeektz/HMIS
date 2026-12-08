@@ -24,6 +24,7 @@
   "manual_copay_pct",
   "manual_copay_amount",
   "discount_amount",
+  "discount_adjusts_doctor_share",
   "payer_share",
   "cash_share",
   "payer_key",
@@ -157,6 +158,13 @@
    "fieldname": "discount_amount",
    "fieldtype": "Currency",
    "label": "Discount Amount",
+   "read_only": 1
+  },
+  {
+   "description": "Billing chose to reduce the doctor's share base by this discount",
+   "fieldname": "discount_adjusts_doctor_share",
+   "fieldtype": "Check",
+   "label": "Discount Adjusts Doctor Share",
    "read_only": 1
   },
   {

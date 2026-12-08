@@ -150,6 +150,7 @@ window.hmis_ip = (function () {
 		frappe.prompt([
 			{ fieldname: "amount", fieldtype: "Currency", label: __("Amount"), reqd: 1, default: extra.amount },
 			{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 },
+			{ fieldname: "adjust_doctor_share", fieldtype: "Check", label: __("Discount also reduces the doctor's share"), hidden: type !== "Discount" },
 		], (v) => call("hmis.ip.billing.request_approval", Object.assign({ request_type: type, admission }, extra, v)).then((name) =>
 			frappe.msgprint(__("Approval {0} sent to the designated approvers.", [name]))), __("{0} request", [__(type)]));
 	}

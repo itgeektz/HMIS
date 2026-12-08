@@ -13,6 +13,7 @@
   "reason",
   "charge",
   "target",
+  "adjust_doctor_share",
   "cb_1",
   "status",
   "requested_by",
@@ -76,6 +77,13 @@
    "fieldname": "target",
    "fieldtype": "Data",
    "label": "Target"
+  },
+  {
+   "depends_on": "eval:doc.request_type=='Discount'",
+   "description": "Discount also reduces the doctor's share base",
+   "fieldname": "adjust_doctor_share",
+   "fieldtype": "Check",
+   "label": "Adjust Doctor Share"
   },
   {
    "fieldname": "cb_1",

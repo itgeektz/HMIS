@@ -13,6 +13,13 @@
   "retention_released",
   "net",
   "unrealised",
+  "tax_rule",
+  "tax_rate",
+  "taxable",
+  "tax_period_start",
+  "tax_period_end",
+  "tax_due_date",
+  "tax_note",
   "carried_forward",
   "held",
   "output_doctype",
@@ -71,6 +78,44 @@
    "fieldname": "unrealised",
    "fieldtype": "Currency",
    "label": "Unrealised"
+  },
+  {
+   "fieldname": "tax_rule",
+   "fieldtype": "Link",
+   "label": "Tax Rule",
+   "options": "HMIS Share Tax Rule"
+  },
+  {
+   "fieldname": "tax_rate",
+   "fieldtype": "Float",
+   "label": "Tax Rate"
+  },
+  {
+   "fieldname": "taxable",
+   "fieldtype": "Currency",
+   "label": "Taxable"
+  },
+  {
+   "fieldname": "tax_period_start",
+   "fieldtype": "Date",
+   "label": "Tax Period Start"
+  },
+  {
+   "fieldname": "tax_period_end",
+   "fieldtype": "Date",
+   "label": "Tax Period End"
+  },
+  {
+   "description": "Remit the withheld tax by this date",
+   "fieldname": "tax_due_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Tax Due Date"
+  },
+  {
+   "fieldname": "tax_note",
+   "fieldtype": "Data",
+   "label": "Tax Note"
   },
   {
    "description": "Recoveries left for later payouts",

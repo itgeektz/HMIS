@@ -116,6 +116,8 @@ you switch it off in HMIS IP Settings. Existing beds start as Vacant Clean.
 
 `hmis.patches.v1_4.doctor_share` adds the *HMIS Share Approver* and *HMIS Medical Director* roles; the procedure team on Clinical Procedure; the authorising doctor on Lab Test; and the performing, ordering and authorising doctors on Sales Invoice Item. It seeds the Global, Kenya and India policy packs and the rejection reason codes, and converts old fee-share rules and entries. After migrating, add a Facility policy and doctor contracts, and check the converted rules: their trigger is kept on each rule.
 
+`hmis.patches.v1_4.share_tax_rules` (v1.4.1) seeds the Kenya WHT and India TDS 194J tax rule masters and links them to the country packs. It renames the policy options "Doctor-approved only" to "Marked at billing" and "Recover" to "Recover automatically", and adds the *Discount Adjusts Doctor Share* tick to Sales Invoice. Review the seeded tax rules with your tax adviser and set each rule's liability account.
+
 ## 5. Uninstall
 
 `bench --site <site> uninstall-app hmis` removes all `hmis_` custom fields.

@@ -74,7 +74,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Outcome",
-   "options": "Rejected\nShort Paid\nPaid on Appeal\nMoved to Cash"
+   "options": "Rejected\nShort Paid\nPaid on Appeal\nMoved to Cash\nBad Debt"
   },
   {
    "fieldname": "cb_1",

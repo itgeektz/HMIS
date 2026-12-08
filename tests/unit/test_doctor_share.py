@@ -145,3 +145,46 @@ def test_tax_on_net_after_recovery_threshold_and_retention():
 	st = S.payout([S.PayLine("a", "Cash", D(10000))], [], p, today=date(2026, 12, 31), on_notice=True,
 		retention_held=[S.RetentionHeld("h1", D(400), date(2026, 8, 1)), S.RetentionHeld("h2", D(300), date(2026, 12, 1))])
 	assert st.retention == D("500.00") and st.retention_released == [("h1", D("400.00"))]
+
+
+KE_WHT = S.TaxRule("KE WHT", resident_pct=5, nonresident_pct=20, threshold=24000, threshold_period="Monthly", fy_start_month=7, remittance_day=20)
+IN_TDS = S.TaxRule("IN 194J", resident_pct=10, nonresident_pct=20, no_pin_pct=20, threshold=50000, threshold_period="Financial year", fy_start_month=4,
+	remittance_day=7)
+
+
+def test_period_bounds_and_due_dates():
+	assert S.period_bounds(date(2026, 12, 8), "Monthly") == (date(2026, 12, 1), date(2026, 12, 31))
+	assert S.period_bounds(date(2027, 2, 10), "Financial year", 4) == (date(2026, 4, 1), date(2027, 3, 31))
+	assert S.period_bounds(date(2026, 12, 8), "Quarterly", 4) == (date(2026, 10, 1), date(2026, 12, 31))
+	assert S.period_bounds(date(2026, 12, 8), "Financial year", 7) == (date(2026, 7, 1), date(2027, 6, 30))
+	assert S.remittance_due(date(2026, 12, 8), KE_WHT) == date(2027, 1, 20)
+	assert S.remittance_due(date(2026, 11, 3), S.TaxRule("q", remittance_period="Quarterly", fy_start_month=4, remittance_day=7)) == date(2027, 1, 7)
+
+
+def test_kenya_monthly_threshold_whole_amount():
+	assert S.compute_tax(KE_WHT, 20000, date(2026, 12, 8)).tax == 0  # 24,000 and below in the month: exempt
+	r = S.compute_tax(KE_WHT, 10000, date(2026, 12, 20), period_taxable_before=20000, period_tax_before=0)
+	assert r.tax == D("1500.00")  # month now 30,000: 5% on the whole month
+	assert S.compute_tax(KE_WHT, 10000, date(2026, 12, 25), period_taxable_before=30000, period_tax_before=1500).tax == D("500.00")
+	assert S.compute_tax(KE_WHT, 10000, date(2026, 12, 8), resident=False).tax == D("2000.00")  # no threshold for non-residents
+	assert S.compute_tax(KE_WHT, 30000, date(2026, 12, 8), employee=True).tax == 0
+
+
+def test_india_fy_threshold_catch_up_no_pan_and_lower_certificate():
+	assert S.compute_tax(IN_TDS, 40000, date(2026, 6, 1)).tax == 0
+	assert S.compute_tax(IN_TDS, 20000, date(2026, 9, 1), period_taxable_before=40000).tax == D("6000.00")  # 10% on 60,000
+	assert S.compute_tax(IN_TDS, 60000, date(2026, 9, 1), has_pin=False).tax == D("12000.00")
+	assert S.compute_tax(IN_TDS, 60000, date(2026, 9, 1), lower_rate=2).tax == D("1200.00")
+	ex = S.TaxRule("excess", resident_pct=10, threshold=50000, threshold_period="Financial year", threshold_basis="Excess over threshold", fy_start_month=4)
+	assert S.compute_tax(ex, 60000, date(2026, 9, 1)).tax == D("1000.00")
+	assert S.compute_tax(S.TaxRule("off", enabled=False, resident_pct=10), 60000, date(2026, 9, 1)).tax == 0
+
+
+def test_payout_uses_tax_rule_and_marked_discount():
+	st = S.payout([S.PayLine("a", "Cash", D(8000))], [], pol(collection_fee_pct=3), today=date(2026, 12, 8), tax_rule=KE_WHT)
+	assert (st.tax, st.net) == (D("0.00"), D("7760.00"))  # below the monthly threshold
+	ln = S.BillLine("l", "X", 1, 9000, discount=1000, doctors={S.PERFORMING: [doc("D")]})
+	r = S.Rule("p", value=50)
+	assert S.compute([ln], [r], pol(discount_reduces_base="Marked at billing"))[0].gross == D("5000.00")
+	ln.discount_by_doctor = True
+	assert S.compute([ln], [r], pol(discount_reduces_base="Marked at billing"))[0].gross == D("4500.00")
