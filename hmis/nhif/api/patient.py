@@ -94,7 +94,7 @@ def get_patient_info(card_no=None):
                 card = json.loads(r.text)
                 frappe.msgprint(_(card["Remarks"]), alert=True)
                 add_scheme(card.get("SchemeID"), card.get("SchemeName"))
-                add_product(card.get("ProductCode"), card.get("ProductName"))
+                add_product(company, card.get("ProductCode"), card.get("ProductName"))
                 return card
             else:
                 add_log(

@@ -267,3 +267,11 @@ class TestLaboratory(Base):
 		si.reload()
 		si.cancel()
 		self.assertEqual(frappe.db.get_value("HMIS Lab Request", reqs[0].name, "status"), "Cancelled")
+
+	def test_setup_helper_sets_branch_code_and_points(self):
+		from hmis.lab.importer import setup_lab
+
+		out = setup_lab(fx.COMPANY, "tst", "TST Counter 2", "")
+		self.assertEqual(out["branch_code"], "TST")
+		self.assertTrue(frappe.db.exists("HMIS Collection Point", "TST Counter 2"))
+		self.assertRaises(frappe.ValidationError, setup_lab, fx.COMPANY, "TOO-LONG-CODE")

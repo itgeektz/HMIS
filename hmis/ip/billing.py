@@ -162,6 +162,9 @@ def reverse_charge(charge, reason):
 	if cint(frappe.db.get_value("HMIS Admission", c.admission, "bill_locked")):
 		frappe.throw(_("The bill is locked; use a credit note"))
 	c.db_set({"status": "Reversed", "note": ((c.note or "") + f"\nReversed: {reason}").strip()})
+	from hmis.lab.requests import ip_charge_update
+
+	ip_charge_update(c)  # a reversed lab order cancels its lab request / test
 	refresh_totals(c.admission)
 
 

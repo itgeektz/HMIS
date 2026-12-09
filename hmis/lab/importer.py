@@ -107,6 +107,15 @@ def _ensure(doctype, field, value, **extra):
 		frappe.get_doc({"doctype": doctype, field: value, **extra}).insert(ignore_permissions=True)
 
 
+def _whitelist(fn):
+	try:
+		import frappe
+	except ImportError:  # unit tests run without Frappe
+		return fn
+	return frappe.whitelist(methods=["POST"])(fn)
+
+
+@_whitelist
 def import_mapping(file_url, sheet=None):
 	"""Apply a reviewed mapping sheet to Lab Test Templates; returns counts and the codes not found."""
 	import frappe
@@ -135,6 +144,7 @@ def import_mapping(file_url, sheet=None):
 	return {"updated": done, "not_found": missing}
 
 
+@_whitelist
 def import_analysers(file_url, sheet=None):
 	"""Equipment sheet (Hospital / Center, Department, Equipment Type, Make / Manufacturer, Model, Interface / Connectivity)."""
 	import frappe
@@ -156,3 +166,29 @@ def import_analysers(file_url, sheet=None):
 				"interface": interface, "notes": "; ".join(str(x) for x in (centre, r.get("Remarks")) if x)}).insert(ignore_permissions=True)
 			made.append(name)
 	return made
+
+
+@_whitelist
+def setup_lab(company, branch_code, op_counters=None, wards=None):
+	"""Quick start: the company's lab branch code and its collection points.
+
+	op_counters: comma-separated names; wards: comma-separated HMIS Nursing Station names."""
+	import frappe
+
+	frappe.only_for(("System Manager", "HMIS Administrator", "HMIS Pathologist"))
+	code = (branch_code or "").strip().upper()
+	if not re.fullmatch(r"[A-Z0-9]{1,6}", code):
+		frappe.throw("Branch code: 1 to 6 letters or digits, e.g. NWH")
+	frappe.db.set_value("Company", company, "hmis_lab_branch_code", code)
+	made = []
+	for name in [x.strip() for x in (op_counters or "").split(",") if x.strip()]:
+		if not frappe.db.exists("HMIS Collection Point", name):
+			frappe.get_doc({"doctype": "HMIS Collection Point", "collection_point": name, "company": company, "kind": "OP Counter"}).insert()
+			made.append(name)
+	for station in [x.strip() for x in (wards or "").split(",") if x.strip()]:
+		name = f"{station} (ward)"
+		if not frappe.db.exists("HMIS Collection Point", name):
+			frappe.get_doc({"doctype": "HMIS Collection Point", "collection_point": name, "company": company, "kind": "IPD Ward",
+				"nursing_station": station if frappe.db.exists("HMIS Nursing Station", station) else None}).insert()
+			made.append(name)
+	return {"branch_code": code, "collection_points": made}

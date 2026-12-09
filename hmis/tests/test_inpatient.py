@@ -428,3 +428,33 @@ class TestInpatient(Base):
 		from hmis.ip.seed import seed_all
 
 		seed_all()  # idempotent
+
+	def test_ipd_lab_order_reaches_ward_view_and_reversal_cancels(self):
+		from hmis.ip.billing import post_charge, reverse_charge
+		from hmis.lab.collection import worklist
+		from hmis.lab.seed import seed
+		from hmis.tests.test_laboratory import _template
+
+		seed()
+		was = frappe.db.get_single_value("HMIS Lab Settings", "enabled")
+		frappe.db.set_single_value("HMIS Lab Settings", "enabled", 1)
+		try:
+			tpl = _template("T-IPD-CBC", "Whole Blood", "EDTA", dept=self.dept)
+			item = frappe.db.get_value("Lab Test Template", tpl, "item")
+			adm = self._admit()
+			station = adm.nursing_station or frappe.db.get_value("HMIS Admission", adm.name, "nursing_station")
+			cp = "IPD Lab " + (station or "ward")
+			if not frappe.db.exists("HMIS Collection Point", cp):
+				frappe.get_doc({"doctype": "HMIS Collection Point", "collection_point": cp, "company": adm.company, "kind": "IPD Ward",
+					"nursing_station": station}).insert(ignore_permissions=True)
+			charge = post_charge(adm, item, source="Order", gated=False)
+			req = frappe.get_all("HMIS Lab Request", filters={"ip_charge": charge}, fields=["name", "admission", "collection_point", "status"])
+			self.assertEqual(len(req), 1)
+			self.assertEqual((req[0].admission, req[0].status), (adm.name, "Awaiting Sample"))
+			if station:
+				self.assertEqual(req[0].collection_point, cp)
+				self.assertIn(req[0].name, [r.name for r in worklist(cp, "IPD Ward")["requests"]])
+			reverse_charge(charge, "ordered by mistake")
+			self.assertEqual(frappe.db.get_value("HMIS Lab Request", req[0].name, "status"), "Cancelled")
+		finally:
+			frappe.db.set_single_value("HMIS Lab Settings", "enabled", was or 0)

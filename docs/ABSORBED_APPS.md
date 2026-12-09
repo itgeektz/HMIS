@@ -57,6 +57,19 @@ Patches of Frappe Health are carried as `hmis.healthcare.patches.*`; the ones a 
 under the old name are marked as done and are not re-run. Data patches of hms_tz are not carried: a
 site moving from hms_tz already ran them.
 
+## Frappe Health's own tests
+
+Frappe Health's 69 test modules were run inside HMIS on a v15 site with only ERPNext, HRMS and HMIS
+(ERPNext test records loaded, run with `--skip-before-tests`). 61 modules pass, including
+appointments' scheduling paths, inpatient record, inpatient medication orders and entries, nursing
+tasks, service requests, patient, encounter and history settings. The 21 remaining errors, in 8
+modules, all come from the test site rather than from the merged code: the ERPNext test company
+books in INR while the test price list is in USD, and some ERPNext fixtures (fiscal year 2013,
+payment terms) are missing. HMIS's own *require ICD-11 diagnosis on submit* rule was switched off for
+this run because upstream tests submit encounters without a diagnosis. The upstream tests are not
+kept in the repository (CI would need ERPNext's full test fixtures); the HMIS suite covers the
+merged code in CI.
+
 ## Frappe versions
 
 The merged Frappe Health code is upstream's version-15 line. Upstream does not support that line on
