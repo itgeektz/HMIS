@@ -1,0 +1,141 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "triage_scale",
+  "door_to_triage_minutes",
+  "bay_group",
+  "cb_1",
+  "observation_max_hours",
+  "observation_block_hours",
+  "observation_item",
+  "er_fee_item",
+  "invoice_on_disposition"
+ ],
+ "fields": [
+  {
+   "default": "SATS",
+   "description": "SATS computes the level from TEWS (adult vitals); ESI and Manchester are chosen by the nurse",
+   "fieldname": "triage_scale",
+   "fieldtype": "Select",
+   "label": "Triage Scale",
+   "options": "SATS\nESI\nManchester"
+  },
+  {
+   "default": "10",
+   "fieldname": "door_to_triage_minutes",
+   "fieldtype": "Int",
+   "label": "Door To Triage Minutes"
+  },
+  {
+   "description": "Group service unit whose child units are the ER bays",
+   "fieldname": "bay_group",
+   "fieldtype": "Link",
+   "label": "Bay Group",
+   "options": "Healthcare Service Unit"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "24",
+   "description": "Admit or send home before this; the board flags longer stays",
+   "fieldname": "observation_max_hours",
+   "fieldtype": "Float",
+   "label": "Observation Max Hours"
+  },
+  {
+   "default": "6",
+   "fieldname": "observation_block_hours",
+   "fieldtype": "Float",
+   "label": "Observation Block Hours"
+  },
+  {
+   "description": "Charged once per observation block",
+   "fieldname": "observation_item",
+   "fieldtype": "Link",
+   "label": "Observation Item",
+   "options": "Item"
+  },
+  {
+   "description": "ER attendance fee added when the case starts (optional)",
+   "fieldname": "er_fee_item",
+   "fieldtype": "Link",
+   "label": "Er Fee Item",
+   "options": "Item"
+  },
+  {
+   "default": "1",
+   "description": "Make a draft Sales Invoice when the patient leaves the ER (not when admitted: charges move to the admission)",
+   "fieldname": "invoice_on_disposition",
+   "fieldtype": "Check",
+   "label": "Invoice On Disposition"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Emergency",
+ "name": "HMIS ER Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

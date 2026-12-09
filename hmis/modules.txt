@@ -13,3 +13,4 @@ Hms Tz
 NHIF
 Regency
 HMIS Laboratory
+HMIS Emergency

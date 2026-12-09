@@ -1,0 +1,467 @@
+{
+ "actions": [],
+ "autoname": "ERC-.YY.MM.DD.-.####",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "patient",
+  "patient_name",
+  "status",
+  "arrived_on",
+  "arrival_mode",
+  "cb_1",
+  "company",
+  "registration",
+  "visit",
+  "medico_legal",
+  "police_ob_number",
+  "mci_batch",
+  "sb_triage",
+  "triage_scale",
+  "triage_level",
+  "triage_rank",
+  "triage_colour",
+  "tews",
+  "triaged_on",
+  "triaged_by",
+  "chief_complaint",
+  "cb_2",
+  "mobility",
+  "rr",
+  "hr",
+  "sbp",
+  "temp",
+  "avpu",
+  "trauma",
+  "spo2",
+  "triage_log",
+  "sb_treatment",
+  "bay",
+  "practitioner",
+  "seen_on",
+  "encounter",
+  "cb_3",
+  "observation_start",
+  "observation_end",
+  "charges",
+  "sb_disposition",
+  "disposition",
+  "disposition_on",
+  "disposition_by",
+  "admission",
+  "invoice",
+  "cb_4",
+  "referral_to",
+  "death_on",
+  "cause_of_death",
+  "disposition_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.patient_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Patient Name",
+   "read_only": 1
+  },
+  {
+   "default": "Waiting Triage",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Waiting Triage\nTriaged\nUnder Treatment\nObservation\nDischarged\nAdmitted\nReferred\nLAMA\nAbsconded\nDied\nCancelled"
+  },
+  {
+   "default": "Now",
+   "fieldname": "arrived_on",
+   "fieldtype": "Datetime",
+   "label": "Arrived On",
+   "reqd": 1
+  },
+  {
+   "default": "Walk-in",
+   "fieldname": "arrival_mode",
+   "fieldtype": "Select",
+   "label": "Arrival Mode",
+   "options": "Walk-in\nAmbulance\nPolice\nRefer"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "registration",
+   "fieldtype": "Link",
+   "label": "Registration",
+   "options": "HMIS Emergency Registration",
+   "read_only": 1
+  },
+  {
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "label": "Visit",
+   "options": "Patient Visit",
+   "read_only": 1
+  },
+  {
+   "description": "Medico-legal case (police, assault, accident, poisoning ...)",
+   "fieldname": "medico_legal",
+   "fieldtype": "Check",
+   "label": "Medico Legal"
+  },
+  {
+   "depends_on": "medico_legal",
+   "fieldname": "police_ob_number",
+   "fieldtype": "Data",
+   "label": "Police Ob Number"
+  },
+  {
+   "description": "Mass-casualty batch",
+   "fieldname": "mci_batch",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Mci Batch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_triage",
+   "fieldtype": "Section Break",
+   "label": "Triage"
+  },
+  {
+   "fieldname": "triage_scale",
+   "fieldtype": "Data",
+   "label": "Triage Scale",
+   "read_only": 1
+  },
+  {
+   "fieldname": "triage_level",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Triage Level",
+   "read_only": 1
+  },
+  {
+   "fieldname": "triage_rank",
+   "fieldtype": "Int",
+   "label": "Triage Rank",
+   "read_only": 1
+  },
+  {
+   "fieldname": "triage_colour",
+   "fieldtype": "Color",
+   "label": "Triage Colour",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tews",
+   "fieldtype": "Int",
+   "label": "TEWS",
+   "read_only": 1
+  },
+  {
+   "fieldname": "triaged_on",
+   "fieldtype": "Datetime",
+   "label": "Triaged On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "triaged_by",
+   "fieldtype": "Link",
+   "label": "Triaged By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "chief_complaint",
+   "fieldtype": "Small Text",
+   "label": "Chief Complaint"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "mobility",
+   "fieldtype": "Select",
+   "label": "Mobility",
+   "options": "\nWalking\nWith help\nStretcher/immobile"
+  },
+  {
+   "fieldname": "rr",
+   "fieldtype": "Float",
+   "label": "Respiratory rate"
+  },
+  {
+   "fieldname": "hr",
+   "fieldtype": "Float",
+   "label": "Heart rate"
+  },
+  {
+   "fieldname": "sbp",
+   "fieldtype": "Float",
+   "label": "Systolic BP"
+  },
+  {
+   "fieldname": "temp",
+   "fieldtype": "Float",
+   "label": "Temperature (\u00b0C)"
+  },
+  {
+   "fieldname": "avpu",
+   "fieldtype": "Select",
+   "label": "AVPU",
+   "options": "\nAlert\nVoice\nPain\nUnresponsive"
+  },
+  {
+   "fieldname": "trauma",
+   "fieldtype": "Check",
+   "label": "Trauma"
+  },
+  {
+   "fieldname": "spo2",
+   "fieldtype": "Float",
+   "label": "SpO2 %"
+  },
+  {
+   "fieldname": "triage_log",
+   "fieldtype": "Table",
+   "label": "Triage Log",
+   "options": "HMIS ER Triage Log"
+  },
+  {
+   "fieldname": "sb_treatment",
+   "fieldtype": "Section Break",
+   "label": "Treatment"
+  },
+  {
+   "fieldname": "bay",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Bay",
+   "options": "Healthcare Service Unit"
+  },
+  {
+   "fieldname": "practitioner",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "fieldname": "seen_on",
+   "fieldtype": "Datetime",
+   "label": "Seen by doctor on",
+   "read_only": 1
+  },
+  {
+   "fieldname": "encounter",
+   "fieldtype": "Link",
+   "label": "Encounter",
+   "options": "Patient Encounter",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "fieldname": "observation_start",
+   "fieldtype": "Datetime",
+   "label": "Observation Start",
+   "read_only": 1
+  },
+  {
+   "fieldname": "observation_end",
+   "fieldtype": "Datetime",
+   "label": "Observation End",
+   "read_only": 1
+  },
+  {
+   "fieldname": "charges",
+   "fieldtype": "Table",
+   "label": "Charges",
+   "options": "HMIS ER Charge"
+  },
+  {
+   "fieldname": "sb_disposition",
+   "fieldtype": "Section Break",
+   "label": "Disposition"
+  },
+  {
+   "fieldname": "disposition",
+   "fieldtype": "Select",
+   "label": "Disposition",
+   "options": "\nDischarged\nAdmitted\nReferred\nLAMA\nAbsconded\nDied",
+   "read_only": 1
+  },
+  {
+   "fieldname": "disposition_on",
+   "fieldtype": "Datetime",
+   "label": "Disposition On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "disposition_by",
+   "fieldtype": "Link",
+   "label": "Disposition By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "admission",
+   "fieldtype": "Link",
+   "label": "Admission",
+   "options": "HMIS Admission",
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice",
+   "fieldtype": "Link",
+   "label": "Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break",
+   "label": "Cb 4"
+  },
+  {
+   "fieldname": "referral_to",
+   "fieldtype": "Data",
+   "label": "Referral To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "death_on",
+   "fieldtype": "Datetime",
+   "label": "Death On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cause_of_death",
+   "fieldtype": "Small Text",
+   "label": "Cause Of Death",
+   "read_only": 1
+  },
+  {
+   "fieldname": "disposition_note",
+   "fieldtype": "Small Text",
+   "label": "Disposition Note",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Emergency",
+ "name": "HMIS ER Case",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Front Desk",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "search_fields": "patient,patient_name,triage_level,status",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "patient_name",
+ "track_changes": 1
+}

@@ -84,7 +84,7 @@ doc_events = {
 	},
 	# ---- inpatient
 	"HMIS Admission": {"validate": "hmis.ip.events.admission_validate"},
-	"HMIS Emergency Registration": {"before_insert": "hmis.ip.events.emergency_before_insert"},
+	"HMIS Emergency Registration": {"before_insert": "hmis.ip.events.emergency_before_insert", "after_insert": "hmis.er.case.from_registration"},
 	"HMIS Transfer Request": {"validate": "hmis.ip.events.transfer_validate"},
 	"HMIS Deposit": {"validate": "hmis.ip.events.deposit_validate", "on_submit": "hmis.ip.events.deposit_on_change", "on_cancel": "hmis.ip.events.deposit_on_change"},
 	"HMIS IP Charge": {"validate": "hmis.ip.events.charge_validate"},

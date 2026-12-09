@@ -14,6 +14,7 @@ Global Hospital Management Information System for **Frappe / ERPNext / Healthcar
 - **Inpatient (IPD)**: admission separate from OP registration, care team (admitting, consultant, assistants, ward doctor, referred), master-driven bed status board, transfers, housekeeping, wristbands, quick ER registration for unknown patients, a money gate on every order (advance / credit / payer cover, emergency exempt), credit and discount approvals by designated users with SMS / email / OTP (sandbox dry-run), interim bill and manual payer split, configurable nursing forms, notes with author-only amendment, one-click history, medication chart with scan and double check, IP indent / returns / ward stock, configurable discharge clearances and summary templates, bill lock, reversal and gate pass. See [docs/INPATIENT.md](docs/INPATIENT.md).
 - **Doctor share**: policy layers (global → country → facility → contract) with locks and effective dates; percent or fixed shares per service, package, role and payer; team splits; referral and ordering switches; evidence gate; payable on billing, collection or billing with clawback; reason-coded rejection review (finance → management / medical → doctor accepts or disputes); holds; capped recoveries; collection fee; WHT/TDS tax rule masters with on/off switch, threshold periods (monthly, financial year …) and remittance dates; discounts marked at billing; bad debt write-off, recovery or manual review; retention; payout to HRMS payroll or supplier invoice with statements. See [docs/DOCTOR_SHARE.md](docs/DOCTOR_SHARE.md).
 - **Laboratory**: separate number series for bills, samples (per branch, per day, grouped by specimen and container) and lab tests; OP counter and IPD ward collection with wristband check and handover; barcode reception with reject and recollection; test-wise statuses and bulk actions; outsourced batch; verify, release, send back and versioned amendments with co-sign; reports of selected tests. See [docs/LABORATORY.md](docs/LABORATORY.md).
+- **Emergency (ER)**: arrival and unknown patients, SATS/TEWS triage (ESI and Manchester too) with re-triage log, ER board with bays and target alerts, treat-first charges, observation billed per block, disposition to invoice or emergency admission, medico-legal flag, mass-casualty registration and ER KPIs. See [docs/EMERGENCY.md](docs/EMERGENCY.md).
 - **ERPNext**: pharmacy dispensing with FEFO batches via Stock Entries, insurance claim batches with remittance (Payment Entry, write-off / bill-patient Journal Entries), department cost centers, consumption-based reorder to Material Requests, revenue-by-department report.
 
 ## Install
@@ -45,6 +46,7 @@ with ERPNext, HRMS and Healthcare of the same major.
 - [Inpatient: flow, screens, configuration, safety rules](docs/INPATIENT.md)
 - [Doctor share: policy layers, roles, states, rejections, payout](docs/DOCTOR_SHARE.md)
 - [Laboratory: samples, reception, lab tests, outsourcing, amendments](docs/LABORATORY.md)
+- [Emergency department](docs/EMERGENCY.md)
 
 ## Layout
 
