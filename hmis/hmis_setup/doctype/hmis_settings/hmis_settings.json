@@ -56,6 +56,12 @@
   "reorder_lead_time_days",
   "reorder_safety_days",
   "reorder_cover_days",
+  "sb_hospital_rules",
+  "auto_cancel_stale_appointments",
+  "guard_appointment_cancellation",
+  "block_discharge_unbilled",
+  "discharge_pending_orders",
+  "masters_disable_not_delete",
   "sb_country_packs",
   "tanzania_pack",
   "regency_workflow",
@@ -392,6 +398,49 @@
   },
   {
    "collapsible": 1,
+   "description": "Rules from hms_tz that apply to any hospital",
+   "fieldname": "sb_hospital_rules",
+   "fieldtype": "Section Break",
+   "label": "Hospital Rules"
+  },
+  {
+   "default": "0",
+   "description": "Every night, cancel yesterday's open appointments that have no submitted encounter and no invoice",
+   "fieldname": "auto_cancel_stale_appointments",
+   "fieldtype": "Check",
+   "label": "Auto Cancel Stale Appointments"
+  },
+  {
+   "default": "0",
+   "description": "An appointment cannot be cancelled while it has a submitted encounter or an invoice; draft encounters are removed",
+   "fieldname": "guard_appointment_cancellation",
+   "fieldtype": "Check",
+   "label": "Guard Appointment Cancellation"
+  },
+  {
+   "default": "0",
+   "description": "Inpatient Record: cash patients cannot be discharged with unbilled beds, consultations or appointments (Company can allow it)",
+   "fieldname": "block_discharge_unbilled",
+   "fieldtype": "Check",
+   "label": "Block Discharge Unbilled"
+  },
+  {
+   "default": "Off",
+   "description": "Inpatient Record discharge with open returns / procedures (blocks in Block mode) and draft lab, radiology or delivery notes (always a warning)",
+   "fieldname": "discharge_pending_orders",
+   "fieldtype": "Select",
+   "label": "Discharge Pending Orders",
+   "options": "Off\nWarn\nBlock"
+  },
+  {
+   "default": "0",
+   "description": "Lab test, procedure, therapy and service unit type masters cannot be deleted (disable them) and billable ones need a rate",
+   "fieldname": "masters_disable_not_delete",
+   "fieldtype": "Check",
+   "label": "Masters Disable Not Delete"
+  },
+  {
+   "collapsible": 1,
    "fieldname": "sb_country_packs",
    "fieldtype": "Section Break",
    "label": "Country Packs"
@@ -460,7 +509,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-08 23:59:00.000000",
+ "modified": "2026-12-09 08:00:00.000000",
  "modified_by": "Administrator",
  "module": "HMIS Setup",
  "name": "HMIS Settings",

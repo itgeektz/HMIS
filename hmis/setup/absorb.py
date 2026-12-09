@@ -13,7 +13,11 @@ ABSORBED = {
 	"regency": (("Regency",), {"regency.patches.": "hmis.regency.patches."}),
 }
 # a site that ran these apps gets the matching HMIS switch turned on
-SWITCHES = {"hms_tz": "tanzania_pack", "regency": "regency_workflow"}
+SWITCHES = {
+	"hms_tz": ["tanzania_pack", "auto_cancel_stale_appointments", "guard_appointment_cancellation", "block_discharge_unbilled",
+		"masters_disable_not_delete", ("discharge_pending_orders", "Block")],
+	"regency": ["regency_workflow"],
+}
 
 
 def _installed():
@@ -26,7 +30,7 @@ def before_migrate():
 	if still:
 		installed = [a for a in apps if a not in still]
 		frappe.db.set_global("installed_apps", frappe.as_json(installed))
-		pending = [SWITCHES[a] for a in still if a in SWITCHES]
+		pending = [f for a in still for f in SWITCHES.get(a, [])]
 		if pending:
 			frappe.db.set_global("hmis_switches_after_absorb", frappe.as_json(pending))
 		if frappe.db.table_exists("Installed Application"):
@@ -56,8 +60,9 @@ def apply_switches():
 	if not pending:
 		return
 	meta = frappe.get_meta("HMIS Settings")
-	for field in frappe.parse_json(pending):
+	for item in frappe.parse_json(pending):
+		field, value = (item[0], item[1]) if isinstance(item, list) else (item, 1)
 		if meta.has_field(field):
-			frappe.db.set_single_value("HMIS Settings", field, 1)
+			frappe.db.set_single_value("HMIS Settings", field, value)
 	frappe.db.set_global("hmis_switches_after_absorb", None)
 	frappe.db.commit()

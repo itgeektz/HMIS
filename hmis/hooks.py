@@ -166,11 +166,18 @@ standard_queries = {"Healthcare Practitioner": _HC + "doctype.healthcare_practit
 treeviews = ["Healthcare Service Unit"]
 company_data_to_be_ignored = ["Healthcare Service Unit"]
 
+# ---- hospital rules from hms_tz (global, switches in HMIS Settings > Hospital Rules)
+_add("Inpatient Record", "validate", "hmis.rules.hospital.inpatient_record_validate")
+for _dt in ("Lab Test Template", "Healthcare Service Unit Type", "Clinical Procedure Template", "Therapy Type", "Medication"):
+	doc_events.setdefault(_dt, {})
+	_add(_dt, "on_trash", "hmis.rules.hospital.no_delete_disable_instead")
+	_add(_dt, "validate", "hmis.rules.hospital.billable_rate_required")
+
 # ---- Tanzania pack (from hms_tz / NHIF): handlers run only when the pack is on, see hmis.tz.gate
 from hmis.tz import pack as _tz  # noqa: E402
 from hmis.tz.gate import name_for as _tz_name  # noqa: E402
 
-for _dt, _evs in list(_tz.DOC_EVENTS.items()) + list(_tz.REGENCY_DOC_EVENTS.items()):
+for _dt, _evs in list(_tz.DOC_EVENTS.items()) + list(_tz.REGENCY_DOC_EVENTS.items()) + list(_tz.TZ_EXTRA_DOC_EVENTS.items()):
 	for _ev, _paths in _evs.items():
 		for _p in [_paths] if isinstance(_paths, str) else _paths:
 			_cur = doc_events.setdefault(_dt, {}).get(_ev)
@@ -217,6 +224,7 @@ scheduler_events = {
 	"all": ["hmis.healthcare.doctype.patient_appointment.patient_appointment.send_appointment_reminder"],
 }
 
+scheduler_events["daily"].append("hmis.rules.hospital.cancel_stale_appointments")
 for _k, _v in _tz.SCHEDULER_EVENTS.items():
 	if _k == "cron":
 		for _c, _ps in _v.items():

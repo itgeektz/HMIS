@@ -58,7 +58,7 @@ def handler_paths():
 		for path in events.values():
 			for p in [path] if isinstance(path, str) else path:
 				out[p] = True
-	for events in pack.REGENCY_DOC_EVENTS.values():
+	for events in list(pack.REGENCY_DOC_EVENTS.values()) + list(pack.TZ_EXTRA_DOC_EVENTS.values()):
 		for path in events.values():
 			out[path] = True
 	sched = pack.SCHEDULER_EVENTS

@@ -50,7 +50,7 @@ DOC_EVENTS = {'Clinical Procedure': {'before_submit': 'hmis.nhif.api.clinical_pr
 
 SCHEDULER_EVENTS = {'cron': {'*/10 * * * *': ['hmis.nhif.api.healthcare_utils.create_invoiced_items_if_not_created'],
           '0 3 * * *': ['hmis.nhif.api.healthcare_utils.auto_finalize_patient_encounters'],
-          '0 4 * * *': ['hmis.tz.overrides.cancel_open_appointment'],
+
           '1 0 * * *': ['hmis.nhif.api.healthcare_utils.auto_submit_nhif_patient_claim'],
           '30 2 * * *': ['hmis.nhif.api.healthcare_utils.delete_or_cancel_draft_document']},
  'daily': ['hmis.nhif.api.inpatient_record.daily_update_inpatient_occupancies'],
@@ -95,4 +95,10 @@ REGENCY_DOC_EVENTS = {
         "validate": "hmis.regency.api.sales_order.validate",
         "before_submit": "hmis.regency.api.sales_order.before_submit",
     },
+}
+
+
+# rules hms_tz kept inside its copies of Healthcare doctypes that follow NHIF coverage
+TZ_EXTRA_DOC_EVENTS = {
+    "Therapy Plan": {"before_insert": "hmis.tz.handlers.therapy_plan_before_insert", "after_insert": "hmis.tz.handlers.therapy_plan_after_insert"},
 }

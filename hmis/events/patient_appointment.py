@@ -74,7 +74,9 @@ def update_status(appointment_id, status):
 	"""Wraps healthcare's update_status (a raw set_value that fires no hooks) so
 	the Patient Visit follows cancellations/reopenings made from the calendar."""
 	from hmis.healthcare.doctype.patient_appointment.patient_appointment import update_status as _core
+	from hmis.rules.hospital import guard_cancellation
 
+	guard_cancellation(appointment_id, status)
 	out = _core(appointment_id, status)
 	sync_visit_status(appointment_id)
 	return out

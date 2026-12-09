@@ -30,22 +30,36 @@ Tanzanian hospitals.
 * Healthcare v15 renames applied: *Medical Code* is *Code Value*, *Medical Code Standard* is
   *Code System*. Drug Prescription *quantity* stays an integer (Healthcare's definition).
 
-## Still to merge: logic inside hms_tz's copies of Healthcare doctypes
+## What hms_tz changed inside its copies of Healthcare doctypes
 
-hms_tz carried full copies of 22 Healthcare doctypes. HMIS keeps one definition (Healthcare's).
-The functions the NHIF code calls are served from the saved hms_tz code in
-`hmis/hms_tz/overlap_src/` through `hmis/tz/overrides.py`. The behaviour hms_tz changed inside
-their controllers is being reviewed method by method and moved into the pack as gated handlers:
+hms_tz carried full copies of 22 Healthcare doctypes for two reasons: hospital rules, and fields and
+logic aligned with the NHIF API. HMIS keeps one definition (Healthcare's) and sorts hms_tz's changes:
 
-| Doctype | hms_tz-only functions | Changed methods |
-|---|---|---|
-| Patient Appointment | cancel_open_appointment, check_payment_fields_reqd, make_insurance_claim, event helpers | validate_overlaps, invoice_appointment, update_status, get_available_slots, availability, reminders |
-| Patient Encounter | create_healthcare_service_order, make_insurance_claim, get_quantity, medical-record sync | validate, on_submit, on_cancel, create_therapy_plan, create_patient_referral |
-| Inpatient Record | validate_invoiced_inpatient, add_bed_charge, validate_discharge | admit / transfer / discharge, scheduling, leave |
-| Lab Test | make_insurance_claim, medical-record sync | sample creation, results, creation from encounter / invoice |
-| Patient | billing info, contacts, phone | customer creation, registration invoice, naming |
-| Medication, Lab Test Template, Clinical Procedure Template, Therapy Type, Healthcare Service Unit (Type) | item price helpers | item / item-price sync |
-| Healthcare Practitioner, Therapy Session | medical-record sync | validation, invoicing |
+**Global hospital rules → HMIS core, HMIS Settings > Hospital Rules** (off by default; switched on
+for a site moving from hms_tz)
 
-Until a row is merged, a Tanzanian site gets Healthcare's behaviour for that method plus the hms_tz
-hook-based behaviour (NHIF API handlers), which was already outside those controllers.
+| Rule | From hms_tz |
+|---|---|
+| Nightly cancel of yesterday's open appointments with no submitted encounter and no invoice | `cancel_open_appointment` |
+| Appointment cannot be cancelled with a submitted encounter or an invoice; draft encounters removed | `update_status` |
+| Cash inpatients cannot be discharged with unbilled beds, consultations or appointments (Company flag can allow) | `validate_invoiced_inpatient` |
+| Discharge with open returns / procedures blocked, draft lab, radiology and delivery notes warned; no discharge before admission | `validate_discharge` |
+| Lab test, procedure, therapy, service unit type and medication masters are disabled, not deleted; billable ones need a rate | template `on_trash` / `validate` |
+
+**NHIF alignment → Tanzania pack**
+
+| Rule | From hms_tz |
+|---|---|
+| 179 fields hms_tz added to its copies (coverage plan, limits, approval numbers, NHIF item references ...) | doctype JSON |
+| Therapy plans skip therapies cancelled, over the coverage limit or not available in-house, and carry appointment, age, sex and coverage plan | `create_therapy_plan` |
+| NHIF claims, authorisation, card verification, item and price sync, service orders | NHIF API handlers (already outside those doctypes) |
+
+**Lab rules → the HMIS lab module** (being built): invoiced flag carried from prescription to lab test
+and sample, sample collection per invoice, secondary-unit results with a mandatory conversion factor.
+
+**Not carried over**: code that was older Healthcare code rather than an hms_tz change (practitioner
+naming, item creation details, appointment invoicing that Healthcare v15 does itself), and
+`make_insurance_claim`, which hms_tz had disabled.
+
+The saved hms_tz code stays in `hmis/hms_tz/overlap_src/` for reference; NHIF code still calls a few
+of its helpers through `hmis/tz/overrides.py`.
