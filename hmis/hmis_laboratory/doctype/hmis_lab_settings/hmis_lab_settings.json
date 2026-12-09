@@ -128,8 +128,7 @@
    "options": "0\n1\n2"
   },
   {
-   "default": "HMIS Medical Superintendent",
-   "description": "Co-sign needed to release an amended result",
+   "description": "Co-sign needed to release an amended result (empty = HMIS Medical Superintendent)",
    "fieldname": "amend_cosign_role",
    "fieldtype": "Link",
    "label": "Amend Cosign Role",
