@@ -12,3 +12,4 @@ Healthcare
 Hms Tz
 NHIF
 Regency
+HMIS Laboratory

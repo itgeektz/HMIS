@@ -1,0 +1,221 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "sb_sample_number_lab_005",
+  "sample_number_mode",
+  "include_branch",
+  "date_format",
+  "letter",
+  "seq_len",
+  "sample_preview",
+  "sb_lab_test_number_lab_022",
+  "lab_test_prefix",
+  "lab_test_date_format",
+  "lab_test_seq_len",
+  "sb_workflow",
+  "skip_proceed_to_result",
+  "default_verify_levels",
+  "amend_cosign_role",
+  "cb_1",
+  "label_overdue_minutes",
+  "handover_overdue_minutes",
+  "rejection_alert_count",
+  "print_section_new_page"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "description": "Bills and IPD orders create lab requests; samples, reception and test-wise statuses follow the HMIS lab rules",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Use the HMIS lab workflow"
+  },
+  {
+   "fieldname": "sb_sample_number_lab_005",
+   "fieldtype": "Section Break",
+   "label": "Sample number (LAB-005)"
+  },
+  {
+   "default": "Default",
+   "description": "Default: branch code + YYYYMMDD + S + 5 digits, e.g. NWH20261208S00001",
+   "fieldname": "sample_number_mode",
+   "fieldtype": "Select",
+   "label": "Sample Number Mode",
+   "options": "Default\nCustom"
+  },
+  {
+   "default": "1",
+   "depends_on": "eval:doc.sample_number_mode=='Custom'",
+   "fieldname": "include_branch",
+   "fieldtype": "Check",
+   "label": "Include Branch"
+  },
+  {
+   "default": "YYMMDD",
+   "depends_on": "eval:doc.sample_number_mode=='Custom'",
+   "fieldname": "date_format",
+   "fieldtype": "Select",
+   "label": "Date Format",
+   "options": "YYYYMMDD\nYYMMDD\nDDMMYY\nNone"
+  },
+  {
+   "default": "S",
+   "depends_on": "eval:doc.sample_number_mode=='Custom'",
+   "fieldname": "letter",
+   "fieldtype": "Data",
+   "label": "Letter"
+  },
+  {
+   "default": "5",
+   "depends_on": "eval:doc.sample_number_mode=='Custom'",
+   "fieldname": "seq_len",
+   "fieldtype": "Int",
+   "label": "Sequence digits"
+  },
+  {
+   "fieldname": "sample_preview",
+   "fieldtype": "Data",
+   "label": "Example",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_lab_test_number_lab_022",
+   "fieldtype": "Section Break",
+   "label": "Lab Test Number (LAB-022)"
+  },
+  {
+   "default": "LT-",
+   "description": "Lab Test Number = prefix + date + '-' + sequence, e.g. LT-261208-00001",
+   "fieldname": "lab_test_prefix",
+   "fieldtype": "Data",
+   "label": "Lab Test Prefix"
+  },
+  {
+   "default": "YYMMDD",
+   "fieldname": "lab_test_date_format",
+   "fieldtype": "Select",
+   "label": "Lab Test Date Format",
+   "options": "YYMMDD\nYYYYMMDD\nNone"
+  },
+  {
+   "default": "5",
+   "fieldname": "lab_test_seq_len",
+   "fieldtype": "Int",
+   "label": "Lab Test Seq Len"
+  },
+  {
+   "fieldname": "sb_workflow",
+   "fieldtype": "Section Break",
+   "label": "Workflow"
+  },
+  {
+   "default": "0",
+   "description": "Results can be entered as soon as the sample is received; one setting for the whole installation",
+   "fieldname": "skip_proceed_to_result",
+   "fieldtype": "Check",
+   "label": "Allow result entry without Proceed to Result (LAB-007)"
+  },
+  {
+   "default": "1",
+   "description": "Verification levels before release, unless the test says otherwise",
+   "fieldname": "default_verify_levels",
+   "fieldtype": "Select",
+   "label": "Default Verify Levels",
+   "options": "0\n1\n2"
+  },
+  {
+   "default": "HMIS Medical Superintendent",
+   "description": "Co-sign needed to release an amended result",
+   "fieldname": "amend_cosign_role",
+   "fieldtype": "Link",
+   "label": "Amend Cosign Role",
+   "options": "Role"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "default": "120",
+   "description": "Flag labels issued to a ward and not collected after this long",
+   "fieldname": "label_overdue_minutes",
+   "fieldtype": "Int",
+   "label": "Label Overdue Minutes"
+  },
+  {
+   "default": "60",
+   "description": "Flag tubes handed over and not received after this long",
+   "fieldname": "handover_overdue_minutes",
+   "fieldtype": "Int",
+   "label": "Handover Overdue Minutes"
+  },
+  {
+   "default": "2",
+   "description": "Alert when the same patient and test are rejected this many times",
+   "fieldname": "rejection_alert_count",
+   "fieldtype": "Int",
+   "label": "Rejection Alert Count"
+  },
+  {
+   "default": "1",
+   "fieldname": "print_section_new_page",
+   "fieldtype": "Check",
+   "label": "Start each lab section on a new page (header repeats on every page)"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Laboratory",
+ "name": "HMIS Lab Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Pathologist",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

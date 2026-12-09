@@ -153,6 +153,9 @@ def seed_sha_starter():
 
 
 def seed_workforce_and_operations():
+	from hmis.lab.seed import seed as seed_lab
+
+	seed_lab()
 	seed_sha_starter()
 	if compat.doctype_exists("DHA Settings"):
 		backfill_single_defaults("DHA Settings")

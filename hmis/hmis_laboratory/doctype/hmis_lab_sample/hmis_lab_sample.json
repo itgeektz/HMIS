@@ -1,0 +1,429 @@
+{
+ "actions": [],
+ "autoname": "field:sample_no",
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sample_no",
+  "patient",
+  "patient_name",
+  "status",
+  "specimen_type",
+  "container",
+  "cb_1",
+  "company",
+  "collection_point",
+  "branch_code",
+  "visit",
+  "admission",
+  "order_key",
+  "bed",
+  "sb_tests",
+  "tests",
+  "sb_collection",
+  "planned_collection",
+  "labelled_by",
+  "labelled_on",
+  "label_prints",
+  "issued_by",
+  "issued_on",
+  "cb_2",
+  "collected_by",
+  "collected_on",
+  "handover",
+  "dispatched_by",
+  "dispatched_on",
+  "sb_lab_reception",
+  "received_by",
+  "received_on",
+  "rejected_by",
+  "rejected_on",
+  "cb_3",
+  "rejection_reason",
+  "rejection_note",
+  "recollection_of",
+  "recollected_as"
+ ],
+ "fields": [
+  {
+   "bold": 1,
+   "fieldname": "sample_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Sample No",
+   "read_only": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.patient_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "label": "Patient Name",
+   "read_only": 1
+  },
+  {
+   "default": "Labelled",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Labelled\nIssued to Ward\nCollected\nHanded Over\nDispatched\nReceived\nRejected\nSent Out\nCancelled"
+  },
+  {
+   "fieldname": "specimen_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Specimen Type",
+   "options": "HMIS Specimen Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "container",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Container",
+   "options": "HMIS Container",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "collection_point",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Collection Point",
+   "options": "HMIS Collection Point"
+  },
+  {
+   "fieldname": "branch_code",
+   "fieldtype": "Data",
+   "label": "Branch Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "label": "Visit",
+   "options": "Patient Visit"
+  },
+  {
+   "fieldname": "admission",
+   "fieldtype": "Link",
+   "label": "Admission",
+   "options": "HMIS Admission"
+  },
+  {
+   "description": "Order the tests came from (grouping key)",
+   "fieldname": "order_key",
+   "fieldtype": "Data",
+   "label": "Order Key",
+   "read_only": 1
+  },
+  {
+   "fieldname": "bed",
+   "fieldtype": "Data",
+   "label": "Bed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_tests",
+   "fieldtype": "Section Break",
+   "label": "Tests"
+  },
+  {
+   "fieldname": "tests",
+   "fieldtype": "Table",
+   "label": "Tests",
+   "options": "HMIS Lab Sample Test"
+  },
+  {
+   "fieldname": "sb_collection",
+   "fieldtype": "Section Break",
+   "label": "Collection"
+  },
+  {
+   "fieldname": "planned_collection",
+   "fieldtype": "Datetime",
+   "label": "Planned Collection"
+  },
+  {
+   "fieldname": "labelled_by",
+   "fieldtype": "Link",
+   "label": "Labelled By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "labelled_on",
+   "fieldtype": "Datetime",
+   "label": "Labelled On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "label_prints",
+   "fieldtype": "Int",
+   "label": "Label Prints",
+   "read_only": 1
+  },
+  {
+   "fieldname": "issued_by",
+   "fieldtype": "Link",
+   "label": "Issued By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "issued_on",
+   "fieldtype": "Datetime",
+   "label": "Issued On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "collected_by",
+   "fieldtype": "Link",
+   "label": "Collected By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "description": "Actual collection time",
+   "fieldname": "collected_on",
+   "fieldtype": "Datetime",
+   "label": "Collected On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "handover",
+   "fieldtype": "Link",
+   "label": "Handover",
+   "options": "HMIS Sample Handover",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatched_by",
+   "fieldtype": "Link",
+   "label": "Dispatched By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatched_on",
+   "fieldtype": "Datetime",
+   "label": "Dispatched On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_lab_reception",
+   "fieldtype": "Section Break",
+   "label": "Lab reception"
+  },
+  {
+   "fieldname": "received_by",
+   "fieldtype": "Link",
+   "label": "Received By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "received_on",
+   "fieldtype": "Datetime",
+   "label": "Received On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejected_by",
+   "fieldtype": "Link",
+   "label": "Rejected By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejected_on",
+   "fieldtype": "Datetime",
+   "label": "Rejected On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Link",
+   "label": "Rejection Reason",
+   "options": "HMIS Sample Rejection Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rejection_note",
+   "fieldtype": "Small Text",
+   "label": "Rejection Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recollection_of",
+   "fieldtype": "Link",
+   "label": "Recollection Of",
+   "options": "HMIS Lab Sample",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recollected_as",
+   "fieldtype": "Link",
+   "label": "Recollected As",
+   "options": "HMIS Lab Sample",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Laboratory",
+ "name": "HMIS Lab Sample",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Phlebotomist",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Lab Reception",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Lab Technologist",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Pathologist",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "search_fields": "patient,patient_name,specimen_type",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "sample_no",
+ "track_changes": 1
+}

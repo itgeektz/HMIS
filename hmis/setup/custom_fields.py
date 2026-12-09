@@ -113,9 +113,50 @@ def get_custom_fields():
 		_f("hmis_team", "Table", "Team", "hmis_sb_team", options="HMIS Procedure Team Member", description="Who performed: surgeon, anaesthetist, assistant. Doctor share is paid from this, not from the booking"),
 		_f("hmis_op_note_signed", "Check", "Operation Note Signed", "hmis_team"),
 	]
+	A = {"allow_on_submit": 1}
 	fields["Lab Test"] = [
-		_f("hmis_authorising_practitioner", "Link", "Authorised By (Doctor)", "", options="Healthcare Practitioner", description="Pathologist / radiologist who verified the result"),
+		_f("hmis_authorising_practitioner", "Link", "Authorised By (Doctor)", "", options="Healthcare Practitioner", description="Pathologist / radiologist who verified the result", **A),
+		# HMIS lab workflow (LAB-022): own status per test; bill and sample are references only
+		_f("hmis_sb_lab", "Section Break", "HMIS Lab Workflow", "hmis_authorising_practitioner", collapsible=1),
+		_f("hmis_lab_status", "Select", "Lab Status", "hmis_sb_lab", read_only=1, in_list_view=1, in_standard_filter=1,
+			options="\nReceived\nIn Run\nResult Entered\nVerified L1\nVerified L2\nReleased\nAmending\nOutsourced: Pending\nOutsourced: Sent\nOutsourced: Result Received\nCancelled", **A),
+		_f("hmis_route", "Select", "Route", "hmis_lab_status", options="\nIn-house\nOutsourced", read_only=1, **A),
+		_f("hmis_sample", "Link", "Sample No", "hmis_route", options="HMIS Lab Sample", read_only=1, in_standard_filter=1, **A),
+		_f("hmis_request", "Link", "Lab Request", "hmis_sample", options="HMIS Lab Request", read_only=1, **A),
+		_f("hmis_bill", "Link", "Bill No", "hmis_request", options="Sales Invoice", read_only=1, in_standard_filter=1, **A),
+		_f("hmis_bill_item", "Data", "Bill Line", "hmis_bill", read_only=1, hidden=1, **A),
+		_f("hmis_analyser", "Link", "Analyser", "hmis_bill_item", options="HMIS Analyser", **A),
+		_f("hmis_cb_lab", "Column Break", "", "hmis_analyser"),
+		_f("hmis_version", "Int", "Result Version", "hmis_cb_lab", read_only=1, default="1", **A),
+		_f("hmis_verify_levels", "Int", "Verification Levels", "hmis_version", read_only=1, **A),
+		_f("hmis_verified_levels", "Int", "Levels Verified", "hmis_verify_levels", read_only=1, **A),
+		_f("hmis_verifications", "Small Text", "Verifications", "hmis_verified_levels", read_only=1, **A),
+		_f("hmis_addendum", "Small Text", "Addendum (amendment)", "hmis_verifications", read_only=1, **A),
+		_f("hmis_cosigned_by", "Link", "Co-signed By", "hmis_addendum", options="User", read_only=1, **A),
+		_f("hmis_sb_out", "Section Break", "Outsourced", "hmis_cosigned_by", collapsible=1, depends_on="eval:doc.hmis_route=='Outsourced'"),
+		_f("hmis_external_lab", "Link", "External Lab", "hmis_sb_out", options="HMIS External Lab", read_only=1, **A),
+		_f("hmis_expected_date", "Datetime", "Result Expected", "hmis_external_lab", read_only=1, **A),
+		_f("hmis_outsource_remarks", "Small Text", "Remarks to the External Lab", "hmis_expected_date", read_only=1, **A),
+		_f("hmis_sent_on", "Datetime", "Sent to Centre On", "hmis_outsource_remarks", read_only=1, **A),
+		_f("hmis_result_mode", "Select", "Result Mode", "hmis_sent_on", options="\nEntry\nUpload", read_only=1, **A),
+		_f("hmis_external_report", "Attach", "External Report", "hmis_result_mode", read_only=1, **A),
 	]
+	fields["Lab Test Template"] = [
+		_f("hmis_sb_lab", "Section Break", "Sample (HMIS)", "", collapsible=0),
+		_f("hmis_specimen_type", "Link", "Specimen Type", "hmis_sb_lab", options="HMIS Specimen Type",
+			description="Required for a sample number: tests with the same specimen and container share a tube"),
+		_f("hmis_container", "Link", "Container", "hmis_specimen_type", options="HMIS Container"),
+		_f("hmis_collection_qty", "Float", "Collection Quantity", "hmis_container"),
+		_f("hmis_collection_uom", "Data", "Collection Unit", "hmis_collection_qty", default="ml"),
+		_f("hmis_cb_lab", "Column Break", "", "hmis_collection_uom"),
+		_f("hmis_tat_minutes", "Int", "TAT (minutes)", "hmis_cb_lab"),
+		_f("hmis_outsourced", "Check", "Outsourced", "hmis_tat_minutes"),
+		_f("hmis_external_lab", "Link", "Default External Lab", "hmis_outsourced", options="HMIS External Lab", depends_on="hmis_outsourced"),
+		_f("hmis_verify_levels", "Select", "Verification Levels", "hmis_external_lab", options="\n0\n1\n2", description="Empty = HMIS Lab Settings default"),
+	]
+	fields.setdefault("Company", []).append(
+		_f("hmis_lab_branch_code", "Data", "Lab Branch Code", "abbr", description="Short code in lab sample numbers, e.g. NWH. A collection point can have its own.")
+	)
 	fields["Healthcare Service Unit"] = [
 		_f("hmis_sb_bed", "Section Break", "Bed (HMIS)", "", collapsible=1),
 		_f("hmis_bed_status", "Link", "Bed Status", "hmis_sb_bed", options="HMIS Bed Status", read_only=1, in_list_view=1, in_standard_filter=1),
@@ -172,7 +213,26 @@ def install_custom_fields():
 			todo[dt] = changed
 	if todo:
 		create_custom_fields(todo, update=True)
+	_lab_result_property_setters()
 	return list(todo)
+
+
+# Lab results can be corrected after release only through an amendment (hmis.lab.tests checks it)
+LAB_RESULT_FIELDS = {"Normal Test Result": ("result_value", "secondary_uom_result", "lab_test_comment"), "Descriptive Test Result": ("result_value",),
+	"Organism Test Result": ("colony_population", "colony_uom"), "Sensitivity Test Result": ("antibiotic_sensitivity",)}
+
+
+def _lab_result_property_setters():
+	import frappe
+	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+
+	for dt, fields in LAB_RESULT_FIELDS.items():
+		if not frappe.db.exists("DocType", dt):
+			continue
+		meta = frappe.get_meta(dt)
+		for f in fields:
+			if meta.has_field(f) and not meta.get_field(f).allow_on_submit:
+				make_property_setter(dt, f, "allow_on_submit", 1, "Check", validate_fields_for_doctype=False)
 
 
 _COMPARE = ("fieldtype", "label", "options", "insert_after", "read_only", "hidden", "depends_on", "fetch_from", "allow_on_submit", "default")

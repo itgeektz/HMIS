@@ -1,0 +1,73 @@
+{#- Combined lab report of selected, released tests (LAB-010/015/017).
+    The header sits in <thead>, which browsers repeat on every printed page, so a page started by a
+    new section or by overflow still carries hospital, patient and order details. -#}
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>{{ _("Lab Report") }} - {{ patient.patient_name }}</title>
+<style>
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #111; margin: 0; }
+  table.page { width: 100%; border-collapse: collapse; }
+  .hdr { border-bottom: 2px solid #333; padding: 6px 0 8px; }
+  .hdr h1 { font-size: 15pt; margin: 0; } .hdr h2 { font-size: 12pt; margin: 2px 0 6px; }
+  .pt td { padding: 1px 12px 1px 0; font-size: 10pt; vertical-align: top; }
+  .section { page-break-inside: auto; margin-top: 10px; }
+  .section.newpage { page-break-before: always; }
+  .section h3 { font-size: 12pt; margin: 8px 0 4px; border-bottom: 1px solid #999; }
+  table.res { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  table.res th { text-align: left; font-size: 10pt; border-bottom: 1px solid #666; padding: 3px; }
+  table.res td { padding: 3px; font-size: 10pt; border-bottom: 1px dotted #ccc; vertical-align: top; }
+  .test { font-weight: bold; padding-top: 6px; }
+  .amended { color: #a00; font-weight: bold; }
+  .sig { font-size: 9pt; color: #333; padding: 2px 3px 8px; }
+  @media print { thead { display: table-header-group; } }
+</style></head>
+<body>
+<table class="page">
+<thead><tr><td>
+  <div class="hdr">
+    <h1>{{ company }}</h1>
+    <h2>{{ _("Lab Report") }}</h2>
+    <table class="pt"><tr>
+      <td><b>{{ _("Patient") }}:</b> {{ patient.patient_name }}</td>
+      <td><b>{{ _("UHID") }}:</b> {{ patient.name }}</td>
+      <td><b>{{ _("Age / Sex") }}:</b> {{ patient.get_age() if patient.dob else "" }} / {{ patient.sex or "" }}</td>
+    </tr><tr>
+      <td><b>{{ _("Bill No") }}:</b> {{ rows | map(attribute="doc.hmis_bill") | reject("none") | unique | join(", ") }}</td>
+      <td><b>{{ _("Referring doctor") }}:</b> {{ rows[0].doc.practitioner_name or "" }}</td>
+      <td><b>{{ _("Printed") }}:</b> {{ frappe.utils.format_datetime(printed_on) }}</td>
+    </tr></table>
+  </div>
+</td></tr></thead>
+<tbody><tr><td>
+{%- set ns = namespace(section=None, first=True) -%}
+{%- for row in rows | sort(attribute="doc.department") %}
+  {%- set d = row.doc %}{% set v = row.version %}
+  {%- if d.department != ns.section %}
+    {%- if not ns.first %}</div>{% endif %}
+    <div class="section{% if section_new_page and not ns.first %} newpage{% endif %}"><h3>{{ d.department or _("Laboratory") }}</h3>
+    {%- set ns.section = d.department %}{% set ns.first = False %}
+  {%- endif %}
+  <table class="res">
+    <tr><td class="test" colspan="4">{{ d.lab_test_name or d.template }}
+      <span style="font-weight:normal;font-size:9pt"> &middot; {{ _("Lab Test No") }} {{ d.name }}{% if d.hmis_sample %} &middot; {{ _("Sample") }} {{ d.hmis_sample }}{% endif %}</span>
+      {%- if v.amended %} <span class="amended">{{ _("Amended report") }} (v{{ v.version }})</span>{% endif %}</td></tr>
+    {%- set normals = v.results.get("normal_test_items", []) %}
+    {%- if normals %}
+    <tr><th>{{ _("Parameter") }}</th><th>{{ _("Result") }}</th><th>{{ _("Unit") }}</th><th>{{ _("Normal range") }}</th></tr>
+    {%- for r in normals %}
+    <tr><td>{{ r.lab_test_name or r.lab_test_event or "" }}{% if r.lab_test_event and r.lab_test_name %} - {{ r.lab_test_event }}{% endif %}</td>
+      <td><b>{{ r.result_value or "" }}</b>{% if r.lab_test_comment %}<br><small>{{ r.lab_test_comment }}</small>{% endif %}</td>
+      <td>{{ r.lab_test_uom or "" }}</td><td>{{ r.normal_range or "" }}</td></tr>
+    {%- endfor %}{% endif %}
+    {%- for r in v.results.get("descriptive_test_items", []) %}
+    <tr><td>{{ r.lab_test_particulars or "" }}</td><td colspan="3">{{ r.result_value or "" }}</td></tr>
+    {%- endfor %}
+    {%- if v.amended and v.addendum %}<tr><td colspan="4"><b>{{ _("Addendum") }}:</b> {{ v.addendum }}</td></tr>{% endif %}
+    <tr><td class="sig" colspan="4">{{ _("Released") }} {{ frappe.utils.format_datetime(v.released_on) }}
+      {%- if v.signatory %} &middot; {{ frappe.db.get_value("Healthcare Practitioner", v.signatory, "practitioner_name") }}{% endif %}
+      {%- if v.cosigned_by %} &middot; {{ _("Co-signed") }} {{ v.cosigned_by }}{% endif %}</td></tr>
+  </table>
+{%- endfor %}
+{%- if not ns.first %}</div>{% endif %}
+</td></tr></tbody>
+</table>
+</body></html>

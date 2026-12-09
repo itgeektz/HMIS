@@ -1,0 +1,331 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "patient",
+  "patient_name",
+  "company",
+  "template",
+  "status",
+  "priority",
+  "planned_collection",
+  "cb_1",
+  "specimen_type",
+  "container",
+  "outsourced_in_master",
+  "route",
+  "sample",
+  "lab_test",
+  "sb_episode_and_order",
+  "visit",
+  "admission",
+  "collection_point",
+  "order_doctype",
+  "order_name",
+  "cb_2",
+  "bill",
+  "bill_item",
+  "ip_charge",
+  "ordering_practitioner",
+  "previous_samples"
+ ],
+ "fields": [
+  {
+   "fieldname": "patient",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Patient",
+   "options": "Patient",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "patient.patient_name",
+   "fieldname": "patient_name",
+   "fieldtype": "Data",
+   "label": "Patient Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "template",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Template",
+   "options": "Lab Test Template",
+   "reqd": 1
+  },
+  {
+   "default": "Awaiting Sample",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Awaiting Sample\nAwaiting Recollection\nLabelled\nIssued to Ward\nCollected\nHanded Over\nDispatched\nIn Lab\nCancelled"
+  },
+  {
+   "default": "Routine",
+   "fieldname": "priority",
+   "fieldtype": "Select",
+   "label": "Priority",
+   "options": "Routine\nUrgent\nStat"
+  },
+  {
+   "fieldname": "planned_collection",
+   "fieldtype": "Datetime",
+   "label": "Planned Collection"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "specimen_type",
+   "fieldtype": "Link",
+   "label": "Specimen Type",
+   "options": "HMIS Specimen Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "container",
+   "fieldtype": "Link",
+   "label": "Container",
+   "options": "HMIS Container",
+   "read_only": 1
+  },
+  {
+   "fieldname": "outsourced_in_master",
+   "fieldtype": "Check",
+   "label": "Outsourced In Master",
+   "read_only": 1
+  },
+  {
+   "fieldname": "route",
+   "fieldtype": "Select",
+   "label": "Route",
+   "options": "\nIn-house\nOutsourced",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sample",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Sample",
+   "options": "HMIS Lab Sample",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lab_test",
+   "fieldtype": "Link",
+   "label": "Lab Test",
+   "options": "Lab Test",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_episode_and_order",
+   "fieldtype": "Section Break",
+   "label": "Episode and order"
+  },
+  {
+   "fieldname": "visit",
+   "fieldtype": "Link",
+   "label": "Visit",
+   "options": "Patient Visit"
+  },
+  {
+   "fieldname": "admission",
+   "fieldtype": "Link",
+   "label": "Admission",
+   "options": "HMIS Admission"
+  },
+  {
+   "fieldname": "collection_point",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Collection Point",
+   "options": "HMIS Collection Point"
+  },
+  {
+   "fieldname": "order_doctype",
+   "fieldtype": "Link",
+   "label": "Order Doctype",
+   "options": "DocType"
+  },
+  {
+   "description": "Encounter, bill or IPD charge that ordered the test",
+   "fieldname": "order_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Order Name",
+   "options": "order_doctype"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "bill",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Bill",
+   "options": "Sales Invoice"
+  },
+  {
+   "fieldname": "bill_item",
+   "fieldtype": "Data",
+   "label": "Bill Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ip_charge",
+   "fieldtype": "Link",
+   "label": "Ip Charge",
+   "options": "HMIS IP Charge"
+  },
+  {
+   "fieldname": "ordering_practitioner",
+   "fieldtype": "Link",
+   "label": "Ordering Practitioner",
+   "options": "Healthcare Practitioner"
+  },
+  {
+   "description": "Samples rejected for this request",
+   "fieldname": "previous_samples",
+   "fieldtype": "Small Text",
+   "label": "Previous Samples",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Laboratory",
+ "name": "HMIS Lab Request",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Phlebotomist",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Lab Reception",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Lab Technologist",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Nurse",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Pathologist",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Physician",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "template",
+ "track_changes": 1
+}

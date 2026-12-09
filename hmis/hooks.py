@@ -31,7 +31,8 @@ doctype_js = {
 	"Vital Signs": "public/js/vital_signs.js",
 	"Patient": "public/js/patient.js",
 	"Patient Appointment": "public/js/patient_appointment.js",
-	"Sales Invoice": ["public/js/healthcare/sales_invoice.js", "public/js/sales_invoice.js"],
+	"Sales Invoice": ["public/js/healthcare/sales_invoice.js", "public/js/sales_invoice.js", "public/js/hmis_lab_bill.js"],
+	"Lab Test": "public/js/hmis_lab_test.js",
 	"Employee": "public/js/employee.js",
 	"Healthcare Practitioner": "public/js/healthcare_practitioner.js",
 }
@@ -166,6 +167,17 @@ standard_queries = {"Healthcare Practitioner": _HC + "doctype.healthcare_practit
 treeviews = ["Healthcare Service Unit"]
 company_data_to_be_ignored = ["Healthcare Service Unit"]
 
+# ---- laboratory (HMIS Lab Settings > enabled; spec rev 3)
+_add("Sales Invoice", "on_submit", "hmis.lab.requests.invoice_submitted")
+_add("Sales Invoice", "on_cancel", "hmis.lab.requests.cancel_invoice")
+_add("HMIS IP Charge", "after_insert", "hmis.lab.requests.from_ip_charge")
+_add("HMIS IP Charge", "on_update", "hmis.lab.requests.ip_charge_update")
+for _ev in ("validate", "before_update_after_submit"):
+	_add("Lab Test", _ev, "hmis.lab.tests.on_validate")
+for _ev in ("on_update", "on_update_after_submit"):
+	_add("Lab Test", _ev, "hmis.lab.tests.after_save")
+_add("HMIS Lab Settings", "validate", "hmis.lab.common.validate_settings")
+
 # ---- hospital rules from hms_tz (global, switches in HMIS Settings > Hospital Rules)
 _add("Inpatient Record", "validate", "hmis.rules.hospital.inpatient_record_validate")
 for _dt in ("Lab Test Template", "Healthcare Service Unit Type", "Clinical Procedure Template", "Therapy Type", "Medication"):
@@ -225,6 +237,7 @@ scheduler_events = {
 }
 
 scheduler_events["daily"].append("hmis.rules.hospital.cancel_stale_appointments")
+scheduler_events.setdefault("hourly", []).append("hmis.lab.collection.flag_overdue")
 for _k, _v in _tz.SCHEDULER_EVENTS.items():
 	if _k == "cron":
 		for _c, _ps in _v.items():

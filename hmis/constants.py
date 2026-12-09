@@ -33,6 +33,11 @@ ROLES = {
 	"HMIS Security": "Checks gate passes at the exit",
 	"HMIS Share Approver": "Holds / releases doctor share, confirms rejection reasons, approves payouts",
 	"HMIS Medical Director": "Senior medical team: confirms doctor-caused rejection reasons",
+	"HMIS Phlebotomist": "Generates sample numbers, labels, collects and dispatches samples (LAB_COLLECT, LAB_LABEL_REPRINT)",
+	"HMIS Lab Reception": "Receives or rejects samples at the lab (LAB_RECEIVE, LAB_REJECT)",
+	"HMIS Lab Technologist": "Runs tests, enters and verifies results, handles outsourced tests",
+	"HMIS Pathologist": "Authorises and releases lab results, amends released results",
+	"HMIS Medical Superintendent": "Co-signs the release of amended lab results (LAB_AMEND_RELEASE_COSIGN)",
 }
 
 # Encounter order tables across healthcare versions and hms_tz:
