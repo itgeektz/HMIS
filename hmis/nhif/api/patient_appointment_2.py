@@ -6,7 +6,7 @@
 from __future__ import unicode_literals
 import frappe
 from frappe import _
-from hmis.hms_tz.overlap_src.patient_appointment.patient_appointment import (
+from hmis.tz.appointment import (
     get_appointment_item,
 )
 from hmis.healthcare.doctype.healthcare_settings.healthcare_settings import (
@@ -21,7 +21,7 @@ from hmis.nhif.doctype.nhif_scheme.nhif_scheme import add_scheme
 from hmis.nhif.doctype.nhif_response_log.nhif_response_log import add_log
 from hmis.nhif.api.healthcare_utils import get_item_rate
 from frappe.utils import date_diff, getdate, nowdate
-from hmis.hms_tz.overlap_src.patient.patient import create_customer
+from hmis.tz.patient import create_customer
 from hmis.tz.compat import console
 def before_insert(doc, method):
     if doc.inpatient_record:

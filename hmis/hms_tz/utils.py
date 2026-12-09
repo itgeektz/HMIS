@@ -14,7 +14,7 @@ from hmis.healthcare.doctype.healthcare_settings.healthcare_settings import (
     get_income_account,
 )
 from hmis.healthcare.doctype.fee_validity.fee_validity import create_fee_validity
-from hmis.hms_tz.overlap_src.lab_test.lab_test import create_multiple
+from hmis.healthcare.doctype.lab_test.lab_test import create_multiple
 from frappe.core.doctype.communication.email import make
 # import datetime
 # from frappe import db

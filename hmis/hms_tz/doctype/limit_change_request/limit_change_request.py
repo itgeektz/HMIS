@@ -7,7 +7,7 @@ from hmis.nhif.api.patient_encounter import (
     create_healthcare_docs_per_encounter,
     create_delivery_note_per_encounter,
 )
-from hmis.hms_tz.overlap_src.patient_encounter.patient_encounter import (
+from hmis.healthcare.doctype.patient_encounter.patient_encounter import (
     create_therapy_plan,
 )
 

@@ -5,6 +5,7 @@ through hmis.tz.gate, which skips it unless HMIS Settings > Enable Tanzania Pack
 document's company is in Tanzania. Client scripts check frappe.boot.hmis_tanzania themselves.
 """
 
+# hms_tz also hooked Delivery Note on_update_after_submit to a function it never defined; left out.
 DOC_EVENTS = {'Clinical Procedure': {'before_submit': 'hmis.nhif.api.clinical_procedure.before_submit',
                         'on_submit': 'hmis.nhif.api.clinical_procedure.on_submit',
                         'validate': 'hmis.nhif.api.clinical_procedure.validate'},
@@ -12,7 +13,6 @@ DOC_EVENTS = {'Clinical Procedure': {'before_submit': 'hmis.nhif.api.clinical_pr
                    'before_submit': 'hmis.nhif.api.delivery_note.before_submit',
                    'on_cancel': 'hmis.nhif.api.delivery_note.on_cancel',
                    'on_submit': 'hmis.nhif.api.delivery_note.on_submit',
-                   'on_update_after_submit': 'hmis.nhif.api.delivery_note.on_update_after_submit',
                    'onload': 'hmis.nhif.api.delivery_note.onload',
                    'validate': 'hmis.nhif.api.delivery_note.validate'},
  'Healthcare Insurance Subscription': {'before_cancel': 'hmis.nhif.api.insurance_subscription.on_cancel',

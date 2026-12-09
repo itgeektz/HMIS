@@ -182,7 +182,7 @@ def reset_invoiced_status(doc):
     for row in doc.items:
         if row.reference_dt and row.reference_dn:
             if row.reference_dt == "Patient Appointment":
-                from hmis.hms_tz.overlap_src.patient_appointment.patient_appointment import update_status
+                from hmis.events.patient_appointment import update_status
                 appointment = frappe.qb.DocType("Patient Appointment")
                 (
                     frappe.qb.update(appointment)

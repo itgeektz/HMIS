@@ -21,6 +21,7 @@ after_install = "hmis.setup.install.after_install"
 after_migrate = "hmis.setup.install.after_migrate"
 before_uninstall = "hmis.setup.install.before_uninstall"
 before_migrate = "hmis.setup.absorb.before_migrate"
+before_install = "hmis.setup.absorb.before_install"
 
 app_include_css = ["/assets/hmis/css/hmis.css"]
 app_include_js = ["healthcare.bundle.js", "/assets/hmis/js/hmis_ui.js", "/assets/hmis/js/hmis_ip.js"]

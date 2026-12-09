@@ -26,6 +26,9 @@ def after_install():
 
 	narrow_all()
 	frappe.db.commit()
+	from hmis.setup.absorb import after_install as adopt_after_install
+
+	adopt_after_install()
 
 
 def after_migrate():

@@ -61,5 +61,10 @@ and sample, sample collection per invoice, secondary-unit results with a mandato
 naming, item creation details, appointment invoicing that Healthcare v15 does itself), and
 `make_insurance_claim`, which hms_tz had disabled.
 
-The saved hms_tz code stays in `hmis/hms_tz/overlap_src/` for reference; NHIF code still calls a few
-of its helpers through `hmis/tz/overrides.py`.
+The helpers the NHIF code called from hms_tz's copies now live in the Tanzania pack
+(`hmis/tz/appointment.py`: availability by Practitioner Availability, appointment item for insurance
+plans, payment-field check; `hmis/tz/patient.py`: customer creation and patient details) or come from
+Healthcare (lab tests from an invoice, therapy plans, with the pack's coverage rules applied by hooks).
+Appointment status changes go through HMIS (`hmis.events.patient_appointment.update_status`), which
+applies the cancellation guard. The saved hms_tz copies in `hmis/hms_tz/overlap_src/` are kept only as
+reference and to rebuild `overlap_fields.json`; nothing imports them.

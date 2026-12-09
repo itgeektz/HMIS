@@ -155,7 +155,7 @@ var get_patient_age = function (frm) {
     var patient_age = 0
     if (frm.doc.patient) {
         frappe.call({
-            'method': 'hmis.hms_tz.overlap_src.patient.patient.get_patient_detail',
+            'method': 'hmis.tz.patient.get_patient_detail',
             args: { patient: frm.doc.patient },
             async: false,
             callback: function (data) {

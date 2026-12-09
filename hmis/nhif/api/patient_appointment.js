@@ -346,7 +346,7 @@ frappe.ui.form.on('Patient Appointment', {
                         });
                     } else {
                         frappe.call({
-                            method: 'hmis.hms_tz.overlap_src.patient_appointment.patient_appointment.check_payment_fields_reqd',
+                            method: 'hmis.tz.appointment.check_payment_fields_reqd',
                             args: { 'patient': frm.doc.patient },
                             callback: function (data) {
                                 if (data.message == true) {
@@ -526,7 +526,7 @@ const check_and_set_availability = (frm) => {
         if (d.get_value('appointment_date') && d.get_value('practitioner')) {
             fd.available_slots.html('');
             frappe.call({
-                method: 'hmis.hms_tz.overlap_src.patient_appointment.patient_appointment.get_availability_data',
+                method: 'hmis.tz.appointment.get_availability_data',
                 args: {
                     practitioner: d.get_value('practitioner'),
                     date: d.get_value('appointment_date')

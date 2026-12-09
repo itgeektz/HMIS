@@ -56,3 +56,10 @@ class TestTanzaniaPack(Base):
 		frappe.db.set_value("HMIS Company Settings", fx.COMPANY, {"opd_cash_warehouse": wh, "opd_insurance_warehouse": None, "ipd_warehouse": None})
 		self.assertEqual(encounter_warehouse(frappe._dict(company=fx.COMPANY)), wh)
 		self.assertEqual(encounter_warehouse(frappe._dict(company=fx.COMPANY, insurance_subscription="X")), wh)  # falls back to cash
+
+	def test_every_pack_handler_and_helper_resolves(self):
+		from hmis.tz import gate, pack
+
+		for path in list(gate.handler_paths()) + list(pack.JINJA) + ["hmis.tz.appointment.get_availability_data", "hmis.tz.appointment.get_appointment_item",
+			"hmis.tz.appointment.check_payment_fields_reqd", "hmis.tz.patient.create_customer", "hmis.tz.patient.get_patient_detail"]:
+			self.assertTrue(callable(frappe.get_attr(path)), path)

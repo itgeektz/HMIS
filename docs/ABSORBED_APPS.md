@@ -21,19 +21,41 @@ HMIS is now licensed GPL-3.0 (see `license.txt` and `NOTICE.md`).
 
 ## Moving an existing site
 
-1. Back up the site.
-2. Update HMIS on the bench and run `bench --site <site> migrate`.
-   HMIS removes `healthcare` from the site's installed apps (tables and data stay), re-points the
-   **Healthcare** module to HMIS, copies the patch history, and stops with "Run migrate again".
-3. Run `bench --site <site> migrate` again. It finishes the schema sync from HMIS.
-4. Remove the old apps from the bench once every site on it is migrated (`bench remove-app healthcare`,
-   and hms_tz / regency if present). Until then Frappe warns that module `healthcare` is found in two apps.
+Back up first. Move **every site on a bench together**: Frappe maps a module name (Healthcare,
+Hms Tz, NHIF, Regency) to one app for the whole bench, and once HMIS is on the bench it owns them.
+`bench get-app` adds HMIS at the end of `sites/apps.txt`, which is what makes HMIS win; keep it after
+the old apps until they are removed.
 
-A site that ran hms_tz or regency gets *Enable Tanzania Pack* or *Create Sales Orders from
-Encounters* switched on automatically during the second migrate.
+### A. Site without HMIS (healthcare / hms_tz / regency only)
+
+1. `bench get-app hmis <repo>` (HMIS is listed after the old apps in `sites/apps.txt`).
+2. `bench --site <site> install-app hmis`. HMIS then:
+   * takes healthcare, hms_tz and regency off the site (their tables and data stay);
+   * carries their patch history over and runs the Frappe Health data patches this site never ran,
+     renames first (e.g. *Medical Code* -> *Code Value*, *Medical Code Standard* -> *Code System*,
+     codification rows renamed) and the rest after the doctypes are synced;
+   * switches on the Tanzania pack, the regency workflow and the hospital rules for a site that ran
+     hms_tz / regency, and installs the hms_tz fields and property setters.
+3. `bench --site <site> migrate`.
+
+Tested on Frappe v14 with Frappe Health 14.1.3, hms_tz 14.12.0 and regency: patients, practitioners,
+encounters with codification rows, insurance companies and the old ICD-10 codes came across
+(the code A09 became Code Value "ICD-10 A09"), modules moved to HMIS and the switches came on.
+
+### B. Site that already runs HMIS 1.x next to healthcare
+
+1. Update HMIS on the bench and run `bench --site <site> migrate`. HMIS takes the old apps off the
+   site, re-points their modules and patch history, and stops with "Run migrate again".
+2. Run `bench --site <site> migrate` again.
+
+### After all sites on the bench are moved
+
+`bench remove-app healthcare` (and hms_tz / regency). Until then Frappe warns that module `healthcare`
+is found in two apps.
 
 Patches of Frappe Health are carried as `hmis.healthcare.patches.*`; the ones a site already ran
-under the old name are marked as done and are not re-run.
+under the old name are marked as done and are not re-run. Data patches of hms_tz are not carried: a
+site moving from hms_tz already ran them.
 
 ## Frappe versions
 
