@@ -47,6 +47,7 @@ with ERPNext, HRMS and Healthcare of the same major.
 - [Doctor share: policy layers, roles, states, rejections, payout](docs/DOCTOR_SHARE.md)
 - [Laboratory: samples, reception, lab tests, outsourcing, amendments](docs/LABORATORY.md)
 - [Emergency department](docs/EMERGENCY.md)
+- [Demo data for a test site](docs/DEMO.md)
 
 ## Layout
 

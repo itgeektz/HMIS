@@ -161,5 +161,7 @@ class TestEmergency(Base):
 	def test_known_patient_cannot_have_two_open_cases(self):
 		from hmis.er import case as C
 
-		c = self._arrive()
-		self.assertRaises(frappe.ValidationError, C.open_case, c.patient, fx.COMPANY)
+		pat = fx.patient(sex="Female")
+		name = C.open_case(pat, fx.COMPANY, chief_complaint="Headache")
+		self.assertEqual(frappe.db.get_value("HMIS ER Case", name, ["patient", "status"]), (pat, "Waiting Triage"))
+		self.assertRaisesRegex(frappe.ValidationError, "already has an open ER case", C.open_case, pat, fx.COMPANY)

@@ -75,7 +75,8 @@ def open_case(patient, company, arrival_mode="Walk-in", chief_complaint=None, me
 	open_ = frappe.db.get_value("HMIS ER Case", {"patient": patient, "status": ("in", E.OPEN)})
 	if open_:
 		frappe.throw(_("{0} already has an open ER case {1}").format(patient, open_))
-	reg = frappe.get_doc({"doctype": "HMIS Emergency Registration", "patient": patient, "company": company, "arrival_mode": arrival_mode,
+	reg = frappe.get_doc({"doctype": "HMIS Emergency Registration", "patient": patient, "sex": frappe.db.get_value("Patient", patient, "sex"),
+		"company": company, "arrival_mode": arrival_mode,
 		"chief_complaint": chief_complaint, "medico_legal": cint(medico_legal), "police_ob_number": police_ob_number})
 	reg.insert(ignore_permissions=True)
 	return frappe.db.get_value("HMIS ER Case", {"registration": reg.name})
