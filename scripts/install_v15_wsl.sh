@@ -31,7 +31,8 @@ die() { printf '\033[1;31mxx %s\033[0m\n' "$*" >&2; exit 1; }
 trap 'die "Failed at line $LINENO: $BASH_COMMAND"' ERR
 
 # ----------------------------------------------------------------------------- checks
-[ "$(id -u)" -ne 0 ] || die "Run as your normal user, not root (sudo is used where needed)."
+[ "$(id -u)" -ne 0 ] || warn "Running as root: bench files will be owned by root. Prefer the user who owns the bench."
+SITE=$(echo "$SITE" | tr "[:upper:]" "[:lower:]")  # browsers send lower-case host names
 grep -qi microsoft /proc/version 2>/dev/null || warn "This does not look like WSL; continuing anyway."
 case "$BENCH_DIR" in /mnt/*) die "Put the bench in the Linux file system (e.g. ~/frappe-bench), not under /mnt: it is very slow and breaks file permissions.";; esac
 . /etc/os-release
