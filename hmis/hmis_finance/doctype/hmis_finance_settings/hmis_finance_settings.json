@@ -1,0 +1,378 @@
+{
+ "actions": [],
+ "creation": "2026-12-08 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "sb_wa",
+  "whatsapp_enabled",
+  "whatsapp_dry_run",
+  "wa_phone_number_id",
+  "wa_business_account_id",
+  "wa_api_version",
+  "cb_1",
+  "wa_access_token",
+  "wa_app_secret",
+  "wa_verify_token",
+  "wa_webhook_url",
+  "wa_send_receipts",
+  "wa_send_payment_requests",
+  "sb_mpesa",
+  "mpesa_enabled",
+  "mpesa_dry_run",
+  "mpesa_environment",
+  "mpesa_consumer_key",
+  "mpesa_consumer_secret",
+  "cb_2",
+  "mpesa_shortcode",
+  "mpesa_passkey",
+  "mpesa_transaction_type",
+  "mpesa_till_number",
+  "mpesa_mode_of_payment",
+  "mpesa_callback_token",
+  "mpesa_callback_url",
+  "sb_b2c",
+  "b2c_enabled",
+  "b2c_shortcode",
+  "b2c_initiator_name",
+  "cb_3",
+  "b2c_security_credential",
+  "b2c_command",
+  "sb_returns",
+  "refund_approval_above",
+  "return_approval_required",
+  "return_approval_above",
+  "cb_4",
+  "return_window_days",
+  "restock_warehouse",
+  "sb_billing",
+  "opd_drug_billing",
+  "submit_ip_invoices",
+  "cb_5",
+  "require_open_shift",
+  "cash_mode_of_payment"
+ ],
+ "fields": [
+  {
+   "fieldname": "sb_wa",
+   "fieldtype": "Section Break",
+   "label": "Approvals by WhatsApp"
+  },
+  {
+   "description": "Approval polls to approvers, payment requests and receipts to patients (WhatsApp Cloud API)",
+   "fieldname": "whatsapp_enabled",
+   "fieldtype": "Check",
+   "label": "Use WhatsApp"
+  },
+  {
+   "default": "1",
+   "fieldname": "whatsapp_dry_run",
+   "fieldtype": "Check",
+   "label": "Dry Run (log only, send nothing)"
+  },
+  {
+   "fieldname": "wa_phone_number_id",
+   "fieldtype": "Data",
+   "label": "Phone Number ID"
+  },
+  {
+   "fieldname": "wa_business_account_id",
+   "fieldtype": "Data",
+   "label": "Business Account ID"
+  },
+  {
+   "default": "v21.0",
+   "fieldname": "wa_api_version",
+   "fieldtype": "Data",
+   "label": "Graph API Version"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break",
+   "label": "Cb 1"
+  },
+  {
+   "fieldname": "wa_access_token",
+   "fieldtype": "Password",
+   "label": "Access Token"
+  },
+  {
+   "description": "Verifies that webhook calls come from Meta",
+   "fieldname": "wa_app_secret",
+   "fieldtype": "Password",
+   "label": "App Secret"
+  },
+  {
+   "fieldname": "wa_verify_token",
+   "fieldtype": "Data",
+   "label": "Webhook Verify Token"
+  },
+  {
+   "description": "Paste this in the Meta app's WhatsApp webhook settings",
+   "fieldname": "wa_webhook_url",
+   "fieldtype": "Data",
+   "label": "Webhook URL",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wa_send_receipts",
+   "fieldtype": "Check",
+   "label": "Send Receipts to Patients"
+  },
+  {
+   "fieldname": "wa_send_payment_requests",
+   "fieldtype": "Check",
+   "label": "Send Payment Requests to Patients"
+  },
+  {
+   "fieldname": "sb_mpesa",
+   "fieldtype": "Section Break",
+   "label": "M-Pesa (Daraja)"
+  },
+  {
+   "description": "Ask the patient's phone to pay (deposit, consultation fee, bill); the payment is posted when M-Pesa confirms",
+   "fieldname": "mpesa_enabled",
+   "fieldtype": "Check",
+   "label": "Use M-Pesa STK Push"
+  },
+  {
+   "default": "1",
+   "fieldname": "mpesa_dry_run",
+   "fieldtype": "Check",
+   "label": "Dry Run (simulate M-Pesa)"
+  },
+  {
+   "default": "Sandbox",
+   "fieldname": "mpesa_environment",
+   "fieldtype": "Select",
+   "label": "Environment",
+   "options": "Sandbox\nProduction"
+  },
+  {
+   "fieldname": "mpesa_consumer_key",
+   "fieldtype": "Data",
+   "label": "Consumer Key"
+  },
+  {
+   "fieldname": "mpesa_consumer_secret",
+   "fieldtype": "Password",
+   "label": "Consumer Secret"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break",
+   "label": "Cb 2"
+  },
+  {
+   "fieldname": "mpesa_shortcode",
+   "fieldtype": "Data",
+   "label": "Business Shortcode"
+  },
+  {
+   "fieldname": "mpesa_passkey",
+   "fieldtype": "Password",
+   "label": "Passkey"
+  },
+  {
+   "default": "CustomerPayBillOnline",
+   "fieldname": "mpesa_transaction_type",
+   "fieldtype": "Select",
+   "label": "Transaction Type",
+   "options": "CustomerPayBillOnline\nCustomerBuyGoodsOnline"
+  },
+  {
+   "depends_on": "eval:doc.mpesa_transaction_type=='CustomerBuyGoodsOnline'",
+   "fieldname": "mpesa_till_number",
+   "fieldtype": "Data",
+   "label": "Till Number (Buy Goods)"
+  },
+  {
+   "default": "M-Pesa",
+   "fieldname": "mpesa_mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Mode of Payment",
+   "options": "Mode of Payment"
+  },
+  {
+   "fieldname": "mpesa_callback_token",
+   "fieldtype": "Data",
+   "label": "Callback Token",
+   "read_only": 1
+  },
+  {
+   "fieldname": "mpesa_callback_url",
+   "fieldtype": "Data",
+   "label": "Callback URL",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sb_b2c",
+   "fieldtype": "Section Break",
+   "label": "M-Pesa payouts (B2C refunds)"
+  },
+  {
+   "description": "Otherwise an M-Pesa refund is recorded as paid by hand",
+   "fieldname": "b2c_enabled",
+   "fieldtype": "Check",
+   "label": "Pay M-Pesa Refunds by B2C"
+  },
+  {
+   "fieldname": "b2c_shortcode",
+   "fieldtype": "Data",
+   "label": "B2C Shortcode"
+  },
+  {
+   "fieldname": "b2c_initiator_name",
+   "fieldtype": "Data",
+   "label": "Initiator Name"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break",
+   "label": "Cb 3"
+  },
+  {
+   "fieldname": "b2c_security_credential",
+   "fieldtype": "Password",
+   "label": "Security Credential"
+  },
+  {
+   "default": "BusinessPayment",
+   "fieldname": "b2c_command",
+   "fieldtype": "Select",
+   "label": "Command",
+   "options": "BusinessPayment\nSalaryPayment\nPromotionPayment"
+  },
+  {
+   "fieldname": "sb_returns",
+   "fieldtype": "Section Break",
+   "label": "Refunds and returns"
+  },
+  {
+   "default": "0",
+   "description": "0 = every refund needs approval (Approver Rule: Refund)",
+   "fieldname": "refund_approval_above",
+   "fieldtype": "Currency",
+   "label": "Refunds Need Approval Above"
+  },
+  {
+   "default": "1",
+   "fieldname": "return_approval_required",
+   "fieldtype": "Check",
+   "label": "Returns Need Approval"
+  },
+  {
+   "default": "0",
+   "fieldname": "return_approval_above",
+   "fieldtype": "Currency",
+   "label": "Returns Need Approval Above"
+  },
+  {
+   "fieldname": "cb_4",
+   "fieldtype": "Column Break",
+   "label": "Cb 4"
+  },
+  {
+   "default": "30",
+   "description": "0 = no limit",
+   "fieldname": "return_window_days",
+   "fieldtype": "Int",
+   "label": "Return Window (days)"
+  },
+  {
+   "description": "Returned items go back to the warehouse they were issued from, else here",
+   "fieldname": "restock_warehouse",
+   "fieldtype": "Link",
+   "label": "Default Restock Warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "sb_billing",
+   "fieldtype": "Section Break",
+   "label": "Billing and cashiers"
+  },
+  {
+   "default": "On prescription",
+   "description": "On dispense: drugs leave the visit bill and are invoiced for the quantity the pharmacy gives",
+   "fieldname": "opd_drug_billing",
+   "fieldtype": "Select",
+   "label": "OPD Drugs Billed",
+   "options": "On prescription\nOn dispense"
+  },
+  {
+   "default": "1",
+   "fieldname": "submit_ip_invoices",
+   "fieldtype": "Check",
+   "label": "Submit Inpatient Invoices at Bill Lock"
+  },
+  {
+   "fieldname": "cb_5",
+   "fieldtype": "Column Break",
+   "label": "Cb 5"
+  },
+  {
+   "description": "Collections and refunds are refused until the cashier opens a shift",
+   "fieldname": "require_open_shift",
+   "fieldtype": "Check",
+   "label": "Cashiers Need an Open Shift"
+  },
+  {
+   "default": "Cash",
+   "fieldname": "cash_mode_of_payment",
+   "fieldtype": "Link",
+   "label": "Cash Mode of Payment",
+   "options": "Mode of Payment"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-08 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "HMIS Finance",
+ "name": "HMIS Finance Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Administrator",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HMIS Billing",
+   "share": 1,
+   "write": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

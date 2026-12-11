@@ -11,7 +11,15 @@
   "max_amount",
   "enabled",
   "sb_designated_approvers",
-  "approvers"
+  "approvers",
+  "sb_automation",
+  "auto_approve_below",
+  "timeout_minutes",
+  "on_timeout",
+  "escalate_to",
+  "cb_auto",
+  "whatsapp_poll",
+  "options"
  ],
  "fields": [
   {
@@ -19,7 +27,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Request Type",
-   "options": "Credit Limit\nDiscount\nRefund\nSplit\nReversal",
+   "options": "Credit Limit\nDiscount\nRefund\nSplit\nReversal\nReturn\nFee Waiver\nWrite Off",
    "reqd": 1
   },
   {
@@ -58,11 +66,60 @@
    "label": "Approvers",
    "options": "HMIS User Link",
    "reqd": 1
+  },
+  {
+   "fieldname": "sb_automation",
+   "fieldtype": "Section Break",
+   "label": "Automation"
+  },
+  {
+   "description": "Requests below this amount are approved without a person (0 = never)",
+   "fieldname": "auto_approve_below",
+   "fieldtype": "Currency",
+   "label": "Auto Approve Below"
+  },
+  {
+   "description": "0 = wait until someone decides",
+   "fieldname": "timeout_minutes",
+   "fieldtype": "Int",
+   "label": "Timeout (minutes)"
+  },
+  {
+   "default": "Wait",
+   "fieldname": "on_timeout",
+   "fieldtype": "Select",
+   "label": "On Timeout",
+   "options": "Wait\nEscalate\nApprove\nReject"
+  },
+  {
+   "depends_on": "eval:doc.on_timeout=='Escalate'",
+   "fieldname": "escalate_to",
+   "fieldtype": "Table",
+   "label": "Escalate To",
+   "options": "HMIS User Link"
+  },
+  {
+   "fieldname": "cb_auto",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "description": "Approvers answer by tapping an option (needs WhatsApp on in HMIS Finance Settings and a mobile number on the user)",
+   "fieldname": "whatsapp_poll",
+   "fieldtype": "Check",
+   "label": "Send WhatsApp Poll to Approvers"
+  },
+  {
+   "description": "Empty = Approve / Reject. Up to 3 show as buttons, up to 10 as a list",
+   "fieldname": "options",
+   "fieldtype": "Table",
+   "label": "Reply Options",
+   "options": "HMIS Approval Option"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-08 12:00:00.000000",
+ "modified": "2026-12-11 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "HMIS Inpatient",
  "name": "HMIS Approver Rule",

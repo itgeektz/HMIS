@@ -21,6 +21,15 @@
   "decided_by",
   "decided_on",
   "decision_note",
+  "sb_auto",
+  "reference_doctype",
+  "reference_name",
+  "rule",
+  "approved_amount",
+  "cb_auto",
+  "decision_channel",
+  "escalated",
+  "wa_message_ids",
   "otp_hash",
   "otp_expires"
  ],
@@ -30,7 +39,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Request Type",
-   "options": "Credit Limit\nDiscount\nRefund\nSplit\nReversal",
+   "options": "Credit Limit\nDiscount\nRefund\nSplit\nReversal\nReturn\nFee Waiver\nWrite Off",
    "reqd": 1
   },
   {
@@ -132,6 +141,62 @@
    "read_only": 1
   },
   {
+   "fieldname": "sb_auto",
+   "fieldtype": "Section Break",
+   "label": "Automation"
+  },
+  {
+   "fieldname": "reference_doctype",
+   "fieldtype": "Link",
+   "label": "Reference Type",
+   "options": "DocType",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Dynamic Link",
+   "label": "Reference",
+   "options": "reference_doctype",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rule",
+   "fieldtype": "Link",
+   "label": "Approver Rule",
+   "options": "HMIS Approver Rule",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_amount",
+   "fieldtype": "Currency",
+   "label": "Approved Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cb_auto",
+   "fieldtype": "Column Break",
+   "label": ""
+  },
+  {
+   "fieldname": "decision_channel",
+   "fieldtype": "Select",
+   "label": "Decided By",
+   "options": "\nDesk\nSMS Code\nWhatsApp\nAuto Rule\nTimeout",
+   "read_only": 1
+  },
+  {
+   "fieldname": "escalated",
+   "fieldtype": "Int",
+   "label": "Escalations",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wa_message_ids",
+   "fieldtype": "Small Text",
+   "label": "WhatsApp Messages",
+   "read_only": 1
+  },
+  {
    "fieldname": "otp_hash",
    "fieldtype": "Data",
    "hidden": 1,
@@ -148,7 +213,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-08 12:00:00.000000",
+ "modified": "2026-12-11 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "HMIS Inpatient",
  "name": "HMIS Approval Request",

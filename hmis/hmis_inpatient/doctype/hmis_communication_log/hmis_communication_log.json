@@ -20,7 +20,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Channel",
-   "options": "SMS\nEmail\nEvent"
+   "options": "SMS\nEmail\nEvent\nWhatsApp\nM-Pesa"
   },
   {
    "fieldname": "recipient",
@@ -65,7 +65,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-08 12:00:00.000000",
+ "modified": "2026-12-11 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "HMIS Inpatient",
  "name": "HMIS Communication Log",

@@ -33,7 +33,12 @@ def _bill_lines(visit):
 	price_list = _price_list(visit, plan_doc)
 	rules = {}
 	bl = []
+	from hmis.finance.opd_drugs import on_dispense
+
+	drugs_later = on_dispense() and not enc.get("inpatient_record")
 	for line, res in zip(lines, result.lines):
+		if drugs_later and line.kind == "Drug":
+			continue  # billed when the pharmacy dispenses
 		rule = find_rule(ctx.plan, line) if ctx.plan else None
 		bl.append(
 			BillLine(

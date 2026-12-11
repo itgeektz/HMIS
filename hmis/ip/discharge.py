@@ -275,12 +275,21 @@ def lock_bill(admission):
 	from hmis.share.accrual import accrue_admission
 
 	accrue_admission(adm)  # doctor share lines for the finalised inpatient bill
-	return billing.interim_bill(admission)
+	from hmis.finance import common as FC
+	from hmis.finance.ip_invoice import make_invoices
+
+	invoices = FC.as_system(make_invoices, frappe.get_doc("HMIS Admission", admission))
+	out = billing.interim_bill(admission)
+	out["invoices"] = invoices
+	out["balance_due"] = round(flt(frappe.db.get_value("Sales Invoice", invoices["patient"], "outstanding_amount")), 2) if invoices.get("patient") else out["balance_due"]
+	return out
 
 
 # ------------------------------------------------------------------ gate pass
 def gate_facts(adm):
 	bill = billing.interim_bill(adm.name) if adm.status in ("Bill Locked", "Discharged") else {"balance_due": 0}
+	if adm.get("patient_invoice"):  # final invoice made: what is still owed on it
+		bill["balance_due"] = flt(frappe.db.get_value("Sales Invoice", adm.patient_invoice, "outstanding_amount"))
 	signed = bool(adm.discharge_summary and frappe.db.get_value("HMIS Discharge Summary", adm.discharge_summary, "status") == "Signed")
 	meds = frappe.db.get_value("HMIS Discharge Clearance", {"admission": adm.name, "clearance_type": "Discharge Medicines"}, "status")
 	return I.GatePassFacts(
@@ -356,6 +365,12 @@ def reverse(admission, reason, approval=None):
 	from hmis.share.accrual import reverse_source
 
 	reverse_source("HMIS Admission", adm.name, _("Discharge reversed: {0}").format(reason))
+	if adm.patient_invoice or adm.payer_invoices:
+		from hmis.finance import common as FC
+		from hmis.finance.ip_invoice import undo_invoices
+
+		FC.as_system(undo_invoices, adm, reason)
+		adm.patient_invoice = adm.payer_invoices = None
 	adm.status = "Admitted"
 	adm.bill_locked = 0
 	adm.discharged_on = None

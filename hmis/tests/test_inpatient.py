@@ -386,12 +386,15 @@ class TestInpatient(Base):
 		D.lock_bill(d.name)
 		self.assertRaises(frappe.ValidationError, BL.post_charge, frappe.get_doc("HMIS Admission", d.name), fx.stock_item(), 1, 10, "Manual", gated=False)
 		self.assertRaises(frappe.ValidationError, D.issue_gate_pass, d.name, 1)  # refund pending (advance > bill)
+		frappe.get_single("HMIS Finance Settings").db_set("refund_approval_above", 0)  # every refund needs approval
+		frappe.clear_document_cache("HMIS Finance Settings", "HMIS Finance Settings")
 		out = BL.raise_refund(d.name)
-		self.assertIn("approval", out)  # threshold 0: every refund needs approval
+		self.assertEqual(out["status"], "Awaiting Approval")
+		self.assertEqual(BL.raise_refund(d.name)["refund"], out["refund"])  # asking again shows the same refund
 		frappe.set_user(self.u_fin)
 		BL.decide(out["approval"], 1, last_code(out["approval"]))
 		frappe.set_user("Administrator")
-		self.assertIn("refund", BL.raise_refund(d.name))
+		self.assertEqual(frappe.db.get_value("HMIS Refund", out["refund"], "status"), "Paid")  # approval pays it out
 		self.assertRaises(frappe.ValidationError, D.issue_gate_pass, d.name, 0)  # wristband not removed
 		gp = D.issue_gate_pass(d.name, 1)
 		D.scan_gate_pass(gp)

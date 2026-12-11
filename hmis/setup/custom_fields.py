@@ -95,6 +95,17 @@ def get_custom_fields():
 			_f("hmis_patient_policy", "Link", "Patient Policy", "hmis_cb", options="HMIS Patient Policy", depends_on="eval:doc.hmis_payer_role=='Payer'"),
 			_f("hmis_payer_plan", "Link", "Payer Plan", "hmis_patient_policy", options="HMIS Payer Plan", read_only=1, fetch_from="hmis_patient_policy.payer_plan"),
 			_f("hmis_preauth_number", "Data", "Pre-auth No.", "hmis_payer_plan"),
+			_f("hmis_admission", "Link", "Admission", "hmis_preauth_number", options="HMIS Admission", read_only=1),
+		],
+		"Payment Entry": [
+			_f("hmis_sb", "Section Break", "HMIS", "remarks", collapsible=1),
+			_f("hmis_patient", "Link", "Patient (HMIS)", "hmis_sb", options="Patient", read_only=1),
+			_f("hmis_admission", "Link", "Admission", "hmis_patient", options="HMIS Admission", read_only=1),
+			_f("hmis_cb", "Column Break", "", "hmis_admission"),
+			_f("hmis_cashier_shift", "Link", "Cashier Shift", "hmis_cb", options="HMIS Cashier Shift", read_only=1),
+			_f("hmis_cashier", "Link", "Cashier", "hmis_cashier_shift", options="User", read_only=1),
+			_f("hmis_payment_request", "Link", "Payment Request", "hmis_cashier", options="HMIS Payment Request", read_only=1),
+			_f("hmis_refund", "Link", "Refund", "hmis_payment_request", options="HMIS Refund", read_only=1),
 		],
 		"Sales Invoice Item": [
 			_f("hmis_payer_share_reason", "Data", "Share Reason", "description", read_only=1),

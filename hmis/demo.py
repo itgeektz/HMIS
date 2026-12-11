@@ -103,7 +103,7 @@ def load(company=None, activity=1):
 	ctx = _context(company)
 	results = []
 	for title, fn in (("Settings", _settings), ("Departments", _departments), ("Items and prices", _items), ("Opening stock", _stock),
-		("Users and doctors", _people), ("Service units, wards, ER bays", _units), ("OPD set-up", _opd_setup), ("Laboratory", _lab), ("Patients", _patients)):
+		("Users and doctors", _people), ("Service units, wards, ER bays", _units), ("OPD set-up", _opd_setup), ("Money and approvals", _finance_setup), ("Laboratory", _lab), ("Patients", _patients)):
 		results.append(_run(title, fn, ctx))
 	if int(activity):
 		results.append(_run("Today's activity", _activity, ctx))
@@ -405,6 +405,45 @@ def _opd_setup(ctx):
 	return f"service point {sp.name} (tokens OP-), 3 appointment types, schedules for {len(DOCTORS)} doctors (Mon-Sat), Cash / M-Pesa / Card, fee at registration, 7-day free follow-up"
 
 
+def _finance_setup(ctx):
+	"""M-Pesa and WhatsApp in dry run, approver rules with WhatsApp polls, auto-approval and escalation."""
+	_set_single("HMIS Finance Settings", whatsapp_enabled=1, whatsapp_dry_run=1, wa_send_receipts=1, wa_send_payment_requests=1, mpesa_enabled=1,
+		mpesa_dry_run=1, mpesa_environment="Sandbox", mpesa_shortcode="174379", b2c_enabled=1, refund_approval_above=0, return_approval_required=1,
+		return_approval_above=5000, return_window_days=30, opd_drug_billing="On prescription", submit_ip_invoices=1, require_open_shift=0)
+	billing, ms = f"esther.akinyi@{DOMAIN}", f"samuel.kariuki@{DOMAIN}"
+	for u, mobile in ((billing, "+254700100201"), (ms, "+254700100202")):
+		if frappe.db.exists("User", u) and not frappe.db.get_value("User", u, "mobile_no"):
+			if not frappe.db.exists("User", {"mobile_no": mobile}):
+				frappe.db.set_value("User", u, "mobile_no", mobile)
+	poll = [{"label": "Approve", "action": "Approve"}, {"label": "Reject", "action": "Reject"},
+		{"label": "Approve 50%", "action": "Approve Partial", "percent": 50}, {"label": "Need info", "action": "Need Info"}]
+	rules = {  # type: (approvers, auto below, timeout min, on timeout, escalate, poll)
+		"Refund": ([billing], 2000, 60, "Escalate", [ms], 1),
+		"Return": ([billing], 0, 60, "Escalate", [ms], 1),
+		"Discount": ([billing, ms], 500, 120, "Escalate", [ms], 1),
+		"Credit Limit": ([ms], 0, 240, "Wait", [], 1),
+		"Reversal": ([ms], 0, 0, "Wait", [], 1),
+		"Fee Waiver": ([billing], 0, 30, "Reject", [], 1),
+		"Write Off": ([ms], 0, 0, "Wait", [], 1),
+	}
+	for rtype, (appr, auto, tmo, on_t, esc, wa) in rules.items():
+		appr = [u for u in appr if frappe.db.exists("User", u)]
+		name = frappe.db.get_value("HMIS Approver Rule", {"request_type": rtype, "company": ctx.company, "min_amount": 0})
+		vals = {"request_type": rtype, "company": ctx.company, "min_amount": 0, "max_amount": 0, "enabled": 1, "auto_approve_below": auto, "timeout_minutes": tmo,
+			"on_timeout": on_t, "whatsapp_poll": wa}
+		if name:
+			doc = frappe.get_doc("HMIS Approver Rule", name)
+			doc.update(vals)
+		else:
+			doc = frappe.get_doc(dict({"doctype": "HMIS Approver Rule"}, **vals))
+		doc.set("approvers", [{"user": u} for u in appr])
+		doc.set("escalate_to", [{"user": u} for u in esc if frappe.db.exists("User", u)])
+		doc.set("options", poll if rtype != "Reversal" else poll[:2])
+		doc.flags.ignore_permissions = True
+		doc.save()
+	return "M-Pesa STK + B2C and WhatsApp in dry run; 7 approver rules (WhatsApp polls with Approve / Reject / Approve 50% / Need info, auto-approve small refunds, escalation to the medical superintendent)"
+
+
 def _lab(ctx):
 	from hmis.lab.seed import seed
 
@@ -460,7 +499,7 @@ def _activity(ctx):
 	P = [_patient(f, l) for f, l, *_ in PATIENTS]
 	if not all(P):
 		frappe.throw("Load the demo patients first: bench --site <site> execute hmis.demo.load")
-	parts = [_opd(ctx, P), _lab_today(ctx, P), _er(ctx, P), _ipd(ctx, P)]
+	parts = [_opd(ctx, P), _lab_today(ctx, P), _er(ctx, P), _ipd(ctx, P), _ipd_money(ctx, P), _opd_return(ctx, P)]
 	return "; ".join(p for p in parts if p)
 
 
@@ -657,6 +696,77 @@ def _ipd(ctx, P):
 		A.receive_at_ward(adm, scan=pat)
 		made.append(adm)
 	return f"{len(made)} patients admitted" if made else "admitted patients already in bed"
+
+
+def _ipd_money(ctx, P):
+	"""Catherine Moraa: admitted, deposit by M-Pesa, a day of charges, discharged, final bill with the deposit applied,
+	the unused deposit refunded by cheque, gate pass."""
+	from hmis.ip import admission as A
+	from hmis.ip import billing as BL
+	from hmis.ip import discharge as D
+
+	pat = P[17]
+	if A.active_admission(pat):
+		return "inpatient billing journey already done"
+	ward = frappe.db.get_value("Healthcare Service Unit", {"healthcare_service_unit_name": "General Ward A", "company": ctx.company})
+	bed = frappe.db.get_value("Healthcare Service Unit", {"parent_healthcare_service_unit": ward, "hmis_bed_status": "Vacant Clean"}, "name", order_by="name")
+	if not bed:
+		return "no free bed for the billing journey"
+	doc = _doctor("Internal Medicine")
+	adm = A.request_admission(pat, "Acute gastroenteritis with dehydration", company=ctx.company, admitting_practitioner=doc, consultant=doc,
+		medical_department="Internal Medicine")
+	A.reserve_bed(adm, bed)
+	A.receive_at_ward(adm, scan=pat)
+	from hmis.finance import mpesa
+
+	mpesa.request_payment(pat, 20000, "Deposit", phone=frappe.db.get_value("Patient", pat, "mobile"), company=ctx.company, admission=adm)
+	a = frappe.get_doc("HMIS Admission", adm)
+	for item, qty in (("CEF1G", 3), ("NS500", 4), ("IVSET", 1), ("CANN20", 1), ("XR-CHEST", 1)):
+		BL.post_charge(a, item, qty, None, "Order", gated=False)
+	st = D.initiate(adm)
+	ds = frappe.get_doc("HMIS Discharge Summary", st["summary"])
+	for sec in ds.sections:
+		sec.content = sec.content or f"<p>{sec.title}: recovered, tolerating oral fluids.</p>"
+	ds.save(ignore_permissions=True)
+	D.sign_summary(ds.name)
+	for c in st["clearances"]:
+		if frappe.db.get_value("HMIS Discharge Clearance", c.name, "status") == "Pending":
+			D.clear(c.name, "Cleared", waive=0 if c.mandatory else 1)
+	D.lock_bill(adm)
+	a.reload()
+	refund = BL.raise_refund(adm, reason="Deposit more than the final bill", payout_method="Cheque", cheque_no="004512", cheque_date=nowdate())
+	step = f"refund {refund['refund']} {refund['status']}"
+	if refund.get("approval") and refund["status"] == "Awaiting Approval":
+		from hmis.finance import approvals
+
+		appr = (frappe.db.get_value("HMIS Approval Request", refund["approval"], "approvers") or "").split("\n")[0]
+		if appr:
+			approvals.decide_option(refund["approval"], 0, appr, "WhatsApp")  # as if the approver tapped Approve
+			step = f"refund {refund['refund']} approved on WhatsApp and paid by cheque 004512"
+	if not BL.refund_pending(adm):
+		D.scan_gate_pass(D.issue_gate_pass(adm, 1))
+	return (f"Catherine Moraa: M-Pesa deposit 20,000, final bill {a.patient_invoice} "
+		f"({frappe.format_value(frappe.db.get_value('Sales Invoice', a.patient_invoice, 'grand_total'), {'fieldtype': 'Currency'})}) paid from the deposit, {step}, discharged")
+
+
+def _opd_return(ctx, P):
+	"""Fatuma Said brings back 6 paracetamol tablets: partial return, stock back to the pharmacy, cash refunded."""
+	pat = P[3]
+	found = frappe.db.sql("""select si.name from `tabSales Invoice` si join `tabSales Invoice Item` i on i.parent=si.name
+		where si.hmis_patient=%s and si.docstatus=1 and si.is_return=0 and si.outstanding_amount<=0 and i.item_code='PCM500'
+		order by si.creation desc limit 1""", pat)
+	if not found:
+		return None
+	inv = found[0][0]
+	row = frappe.db.get_value("Sales Invoice Item", {"parent": inv, "item_code": "PCM500"}, ["name", "qty"], as_dict=True)
+	if not row or frappe.db.exists("HMIS Return", {"sales_invoice": inv, "docstatus": 1}):
+		return None
+	ret = frappe.get_doc({"doctype": "HMIS Return", "sales_invoice": inv, "reason": "Fever settled, unused tablets returned", "refund_now": 1,
+		"payout_method": "Cash", "items": [{"invoice_item": row.name, "item_code": "PCM500", "qty": 6}]})
+	ret.insert(ignore_permissions=True)
+	ret.submit()
+	ret.reload()
+	return f"Fatuma Said returned 6 paracetamol ({ret.name}: credit note {ret.credit_note}, back to stock, {ret.status.lower()}, refund {ret.refund})"
 
 
 def summary():

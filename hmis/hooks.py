@@ -24,7 +24,7 @@ before_migrate = "hmis.setup.absorb.before_migrate"
 before_install = "hmis.setup.absorb.before_install"
 
 app_include_css = ["/assets/hmis/css/hmis.css"]
-app_include_js = ["healthcare.bundle.js", "/assets/hmis/js/hmis_ui.js", "/assets/hmis/js/hmis_ip.js", "/assets/hmis/js/hmis_opd.js"]
+app_include_js = ["healthcare.bundle.js", "/assets/hmis/js/hmis_ui.js", "/assets/hmis/js/hmis_ip.js", "/assets/hmis/js/hmis_opd.js", "/assets/hmis/js/hmis_finance.js"]
 
 # --------------------------------------------------------------------------- client scripts
 doctype_js = {
@@ -239,6 +239,9 @@ scheduler_events = {
 
 scheduler_events["daily"].append("hmis.rules.hospital.cancel_stale_appointments")
 scheduler_events["daily"].append("hmis.api.opd.auto_close_visits")
+scheduler_events.setdefault("cron", {}).setdefault("*/5 * * * *", []).append("hmis.finance.approvals.process_timeouts")
+_add("Payment Entry", "validate", "hmis.finance.common.payment_entry_validate")
+_add("HMIS Dispense", "on_submit", "hmis.finance.opd_drugs.dispense_on_submit")
 scheduler_events.setdefault("hourly", []).append("hmis.lab.collection.flag_overdue")
 for _k, _v in _tz.SCHEDULER_EVENTS.items():
 	if _k == "cron":

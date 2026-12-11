@@ -14,6 +14,9 @@
   "amount",
   "mode_of_payment",
   "reference_no",
+  "reference_date",
+  "payment_request",
+  "cashier_shift",
   "posting_date",
   "approval",
   "payment_entry",
@@ -80,6 +83,25 @@
    "label": "Reference No"
   },
   {
+   "fieldname": "reference_date",
+   "fieldtype": "Date",
+   "label": "Reference Date"
+  },
+  {
+   "fieldname": "payment_request",
+   "fieldtype": "Link",
+   "label": "Payment Request",
+   "options": "HMIS Payment Request",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cashier_shift",
+   "fieldtype": "Link",
+   "label": "Cashier Shift",
+   "options": "HMIS Cashier Shift",
+   "read_only": 1
+  },
+  {
    "default": "Today",
    "fieldname": "posting_date",
    "fieldtype": "Date",
@@ -111,7 +133,7 @@
  "index_web_pages_for_search": 0,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-08 12:00:00.000000",
+ "modified": "2026-12-11 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "HMIS Inpatient",
  "name": "HMIS Deposit",

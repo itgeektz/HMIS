@@ -168,6 +168,11 @@ def seed_workforce_and_operations():
 	seed_sha_starter()
 	if compat.doctype_exists("DHA Settings"):
 		backfill_single_defaults("DHA Settings")
+	if compat.doctype_exists("HMIS Finance Settings"):
+		backfill_single_defaults("HMIS Finance Settings")
+		for mop, kind in (("M-Pesa", "Phone"), ("Cheque", "Bank")):
+			if not frappe.db.exists("Mode of Payment", mop):
+				frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": mop, "type": kind, "enabled": 1}).insert(ignore_permissions=True)
 	if compat.doctype_exists("HMIS Share Policy"):
 		from hmis.share.policy import seed as seed_share
 

@@ -41,6 +41,8 @@
   "deposits",
   "running_total",
   "bill_locked",
+  "patient_invoice",
+  "payer_invoices",
   "sb_discharge",
   "discharge_type",
   "fit_for_discharge",
@@ -284,6 +286,19 @@
    "read_only": 1
   },
   {
+   "fieldname": "patient_invoice",
+   "fieldtype": "Link",
+   "label": "Patient Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payer_invoices",
+   "fieldtype": "Small Text",
+   "label": "Payer Invoices",
+   "read_only": 1
+  },
+  {
    "fieldname": "sb_discharge",
    "fieldtype": "Section Break",
    "label": "Discharge"
@@ -364,7 +379,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-08 12:00:00.000000",
+ "modified": "2026-12-11 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "HMIS Inpatient",
  "name": "HMIS Admission",

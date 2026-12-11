@@ -92,9 +92,12 @@ def shares(adm, item_code, qty, rate, override=None, copay_pct=0, copay_amount=0
 
 # ------------------------------------------------------------------ purse and gate
 def deposits_total(adm_name):
+	"""Advance money held for the admission: deposits less money already refunded (or being paid out)."""
 	r = frappe.db.sql("""select coalesce(sum(case when deposit_type='Deposit' then amount else -amount end), 0)
 		from `tabHMIS Deposit` where admission=%s and docstatus=1""", adm_name)
-	return flt(r[0][0]) if r else 0
+	refunded = frappe.db.sql("""select coalesce(sum(amount), 0) from `tabHMIS Refund` where admission=%s and docstatus=1
+		and source='Deposit Balance' and status in ('Approved', 'Processing', 'Paid')""", adm_name)
+	return (flt(r[0][0]) if r else 0) - (flt(refunded[0][0]) if refunded else 0)
 
 
 def cash_billed(adm_name):
@@ -257,45 +260,29 @@ def daily_room_charges():
 def _rules(request_type, company):
 	out = []
 	for r in frappe.get_all("HMIS Approver Rule", filters={"request_type": request_type, "enabled": 1}, fields=["name", "company", "min_amount", "max_amount"]):
-		users = frappe.get_all("HMIS User Link", filters={"parent": r.name, "parenttype": "HMIS Approver Rule"}, pluck="user")
+		users = frappe.get_all("HMIS User Link", filters={"parent": r.name, "parenttype": "HMIS Approver Rule", "parentfield": "approvers"}, pluck="user")
 		out.append(I.ApproverRule(request_type, flt(r.min_amount), flt(r.max_amount), users, r.company))
 	return out
 
 
 @frappe.whitelist(methods=["POST"])
 def request_approval(request_type, amount, reason, admission=None, charge=None, target=None, adjust_doctor_share=0):
+	"""Kept for callers of the inpatient API; the work is in hmis.finance.approvals (bands, auto rules, WhatsApp, timeouts)."""
+	from hmis.finance import approvals
+
+	adm = None
 	if admission:
 		adm = frappe.get_doc("HMIS Admission", admission)
 		adm.check_permission("read")
-	else:
-		adm = None
-	try:
-		approvers = I.pick_approvers(_rules(request_type, adm.company if adm else None), request_type, amount, frappe.session.user, adm.company if adm else None)
-	except I.RuleStop as e:
-		frappe.throw(str(e), title=_("No approver"))
-	req = frappe.get_doc({
-		"doctype": "HMIS Approval Request", "request_type": request_type, "admission": admission, "patient": adm.patient if adm else None,
-		"company": adm.company if adm else None, "amount": flt(amount), "reason": reason, "charge": charge, "target": target,
-		"requested_by": frappe.session.user, "approvers": "\n".join(approvers), "status": "Pending", "adjust_doctor_share": cint(adjust_doctor_share),
-	}).insert(ignore_permissions=True)
-	_send_approval(req, approvers)
+	req = approvals.request(request_type, amount, reason, company=adm.company if adm else None, patient=adm.patient if adm else None,
+		admission=admission, charge=charge, target=target, adjust_doctor_share=adjust_doctor_share)
 	return req.name
 
 
 def _send_approval(req, approvers):
-	code = comms.new_otp(req) if flag("approval_by_otp") else None
-	text = _("{0} request {1}: {2} for {3}. Reason: {4}.").format(req.request_type, req.name, frappe.format_value(req.amount, {"fieldtype": "Currency"}),
-		req.patient or "-", req.reason)
-	if code:
-		text += " " + _("Approval code: {0}").format(code)
-	for u in approvers:
-		mobile, email = comms.user_contacts(u)
-		if flag("approval_by_sms") and mobile:
-			comms.send_sms(mobile, text, ("HMIS Approval Request", req.name))
-		if flag("approval_by_email") and email:
-			comms.send_email(email, _("Approval needed: {0}").format(req.name), text, ("HMIS Approval Request", req.name))
-		comms.event("approval_request", text.split(" Approval code")[0], [u], ("HMIS Approval Request", req.name))
-	return code
+	from hmis.finance import approvals
+
+	return approvals.send(req, approvers)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -308,40 +295,15 @@ def resend_code(request):
 
 @frappe.whitelist(methods=["POST"])
 def decide(request, approve, otp=None, note=None):
-	req = frappe.get_doc("HMIS Approval Request", request)
-	user = frappe.session.user
-	if req.status != "Pending":
-		frappe.throw(_("Request is already {0}").format(req.status))
-	if user not in (req.approvers or "").split("\n"):
-		frappe.throw(_("You are not a designated approver for this request"), frappe.PermissionError)
-	if user == req.requested_by:
-		frappe.throw(_("The requester cannot approve their own request"))
-	if cint(approve) and flag("approval_by_otp"):
-		comms.check_otp(req, otp)
-	req.db_set({"status": "Approved" if cint(approve) else "Rejected", "decided_by": user, "decided_on": now_datetime(), "decision_note": note,
-		"otp_hash": None})
-	if cint(approve):
-		_apply(req)
-	mobile, email = comms.user_contacts(req.requested_by)
-	comms.event("approval_decided", f"{req.name} {req.status}", [req.requested_by], ("HMIS Approval Request", req.name))
-	return req.status
+	from hmis.finance import approvals
+
+	return approvals.decide(request, approve, otp, note)
 
 
 def _apply(req):
-	if req.request_type == "Credit Limit" and req.admission:
-		cur = flt(frappe.db.get_value("HMIS Admission", req.admission, "credit_limit"))
-		frappe.db.set_value("HMIS Admission", req.admission, "credit_limit", cur + flt(req.amount))
-		frappe.get_doc("HMIS Admission", req.admission).add_comment("Info", _("Credit limit raised by {0} ({1})").format(req.amount, req.name))
-	elif req.request_type == "Discount" and req.charge:
-		c = frappe.get_doc("HMIS IP Charge", req.charge)
-		if flt(req.amount) > flt(c.cash_share) + flt(c.discount_amount):
-			frappe.throw(_("A discount cannot exceed the patient's share of the line; payer shares are never discounted"))
-		c.db_set({"discount_amount": flt(c.discount_amount) + flt(req.amount),
-			"discount_adjusts_doctor_share": cint(req.get("adjust_doctor_share")) or cint(c.get("discount_adjusts_doctor_share"))})
-		recompute_charge(c.name)
-	elif req.request_type == "Split" and req.charge:
-		frappe.db.set_value("HMIS IP Charge", req.charge, "payer_override", req.target)
-		recompute_charge(req.charge)
+	from hmis.finance import approvals
+
+	approvals._apply(req)
 
 
 # ------------------------------------------------------------------ bill changes
@@ -400,28 +362,32 @@ def collect_deposit(admission, amount, mode_of_payment=None, reference_no=None):
 
 
 @frappe.whitelist(methods=["POST"])
-def raise_refund(admission, reason="Advance more than final bill"):
+def raise_refund(admission, reason="Advance more than final bill", payout_method="Cash", mode_of_payment=None, cheque_no=None, cheque_date=None,
+	bank_reference=None, phone=None, amount=None):
+	"""Refund the unused deposit (money only) as an HMIS Refund: approval, then cash, cheque, bank, card or M-Pesa."""
+	from hmis.finance import common as FC
+
 	adm = frappe.get_doc("HMIS Admission", admission)
-	frappe.has_permission("HMIS Deposit", "create", throw=True)
-	amount = round(deposits_total(adm.name) - cash_billed(adm.name), 2)
+	FC.need(FC.MONEY_OUT_ROLES, _("refund deposits"))
+	pending = frappe.db.get_value("HMIS Refund", {"admission": adm.name, "source": "Deposit Balance", "docstatus": 1, "status": ("in", ["Awaiting Approval", "Processing"])},
+		["name", "status", "approval"], as_dict=True)
+	if pending:
+		return {"refund": pending.name, "status": pending.status, "approval": pending.approval}
+	if adm.patient_invoice:
+		avail = FC.admission_credit(adm.name)
+	else:
+		avail = round(deposits_total(adm.name) - cash_billed(adm.name), 2)
+	amount = flt(amount) or avail
 	if amount <= 0:
 		frappe.throw(_("Nothing to refund"))
-	if I.refund_needs_approval(amount, num("refund_approval_above", 0)):
-		existing = frappe.db.get_value("HMIS Approval Request", {"admission": adm.name, "request_type": "Refund", "status": ["in", ["Pending", "Approved"]],
-			"amount": amount}, ["name", "status"], as_dict=True)
-		if not existing:
-			return {"approval": request_approval("Refund", amount, reason, adm.name)}
-		if existing.status != "Approved":
-			return {"approval": existing.name}
-		approval = existing.name
-	else:
-		approval = None
-	d = frappe.get_doc({"doctype": "HMIS Deposit", "deposit_type": "Refund", "patient": adm.patient, "admission": adm.name, "visit": adm.visit,
-		"company": adm.company, "amount": amount, "approval": approval})
-	d.insert(ignore_permissions=True)
-	d.submit()
+	r = frappe.get_doc({"doctype": "HMIS Refund", "patient": adm.patient, "company": adm.company, "source": "Deposit Balance", "admission": adm.name,
+		"visit": adm.visit, "amount": amount, "reason": reason, "payout_method": payout_method, "mode_of_payment": mode_of_payment, "cheque_no": cheque_no,
+		"cheque_date": cheque_date, "bank_reference": bank_reference, "phone": phone})
+	r.insert(ignore_permissions=True)
+	r.submit()
+	r.reload()
 	refresh_totals(adm.name)
-	return {"refund": d.name, "amount": amount}
+	return {"refund": r.name, "status": r.status, "approval": r.approval, "amount": amount}
 
 
 def hmis_ip_bill(admission):
@@ -430,4 +396,11 @@ def hmis_ip_bill(admission):
 
 
 def refund_pending(adm_name):
+	"""Money still owed back to the patient (blocks the gate pass)."""
+	if frappe.db.exists("HMIS Refund", {"admission": adm_name, "docstatus": 1, "status": ("in", ["Awaiting Approval", "Approved", "Processing"])}):
+		return True
+	if frappe.db.get_value("HMIS Admission", adm_name, "patient_invoice"):
+		from hmis.finance import common as FC
+
+		return FC.admission_credit(adm_name) > 0.005
 	return round(deposits_total(adm_name) - cash_billed(adm_name), 2) > 0

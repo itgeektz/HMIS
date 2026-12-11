@@ -15,6 +15,7 @@ Global Hospital Management Information System for **Frappe / ERPNext / Healthcar
 - **Doctor share**: policy layers (global → country → facility → contract) with locks and effective dates; percent or fixed shares per service, package, role and payer; team splits; referral and ordering switches; evidence gate; payable on billing, collection or billing with clawback; reason-coded rejection review (finance → management / medical → doctor accepts or disputes); holds; capped recoveries; collection fee; WHT/TDS tax rule masters with on/off switch, threshold periods (monthly, financial year …) and remittance dates; discounts marked at billing; bad debt write-off, recovery or manual review; retention; payout to HRMS payroll or supplier invoice with statements. See [docs/DOCTOR_SHARE.md](docs/DOCTOR_SHARE.md).
 - **Laboratory**: separate number series for bills, samples (per branch, per day, grouped by specimen and container) and lab tests; OP counter and IPD ward collection with wristband check and handover; barcode reception with reject and recollection; test-wise statuses and bulk actions; outsourced batch; verify, release, send back and versioned amendments with co-sign; reports of selected tests. See [docs/LABORATORY.md](docs/LABORATORY.md).
 - **OPD**: walk-in tokens and appointments, consultation fee at registration or on the visit bill, free follow-ups, vitals with NEWS2, consultation, visit bill and payment (Cash, M-Pesa, card), lab and pharmacy from the encounter, closing the visit; one OPD Desk screen. See [docs/OPD.md](docs/OPD.md).
+- **Money**: deposits as advances, inpatient final invoices per payer and patient with deposits applied, refunds (cash, cheque, bank, card, M-Pesa B2C) and returns (stock and services, partial), M-Pesa STK push, approvals by desk, SMS code, WhatsApp poll, auto rule or timeout with escalation, cashier shifts and collections report. See [docs/FINANCE.md](docs/FINANCE.md).
 - **Emergency (ER)**: arrival and unknown patients, SATS/TEWS triage (ESI and Manchester too) with re-triage log, ER board with bays and target alerts, treat-first charges, observation billed per block, disposition to invoice or emergency admission, medico-legal flag, mass-casualty registration and ER KPIs. See [docs/EMERGENCY.md](docs/EMERGENCY.md).
 - **ERPNext**: pharmacy dispensing with FEFO batches via Stock Entries, insurance claim batches with remittance (Payment Entry, write-off / bill-patient Journal Entries), department cost centers, consumption-based reorder to Material Requests, revenue-by-department report.
 
@@ -48,6 +49,7 @@ with ERPNext, HRMS and Healthcare of the same major.
 - [Doctor share: policy layers, roles, states, rejections, payout](docs/DOCTOR_SHARE.md)
 - [Laboratory: samples, reception, lab tests, outsourcing, amendments](docs/LABORATORY.md)
 - [Outpatient department (OPD)](docs/OPD.md)
+- [Money: payments, deposits, final bills, refunds, returns, approvals](docs/FINANCE.md)
 - [Emergency department](docs/EMERGENCY.md)
 - [Demo data for a test site](docs/DEMO.md)
 
