@@ -189,7 +189,7 @@ def _je_refund(company, customer, amount, mode_of_payment, reference_no=None, re
 		"company": company, "posting_date": nowdate(), "cheque_no": reference_no or frappe.generate_hash(length=10).upper(),
 		"cheque_date": reference_date or nowdate(), "user_remark": remarks, "mode_of_payment": mode_of_payment})
 	je.append("accounts", {"account": get_party_account("Customer", customer, company), "party_type": "Customer", "party": customer,
-		"debit_in_account_currency": flt(amount), "is_advance": "Yes"})
+		"debit_in_account_currency": flt(amount)})
 	je.append("accounts", {"account": mode_account(mode_of_payment, company), "credit_in_account_currency": flt(amount)})
 	for k, v in (links or {}).items():
 		if v and je.meta.has_field(k):
