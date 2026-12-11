@@ -62,6 +62,9 @@
   "block_discharge_unbilled",
   "discharge_pending_orders",
   "masters_disable_not_delete",
+  "opd_consultation_billing",
+  "free_follow_up_days",
+  "auto_close_opd_visits",
   "sb_country_packs",
   "tanzania_pack",
   "regency_workflow",
@@ -440,6 +443,28 @@
    "label": "Masters Disable Not Delete"
   },
   {
+   "fieldname": "opd_consultation_billing",
+   "fieldtype": "Select",
+   "label": "OPD Consultation Fee",
+   "options": "At registration\nOn the visit bill",
+   "default": "At registration",
+   "description": "Cash patients pay the doctor's consultation fee at registration, or it goes on the visit bill with the orders. Insured patients: always on the visit bill (payer share)."
+  },
+  {
+   "fieldname": "free_follow_up_days",
+   "fieldtype": "Int",
+   "label": "Free Follow-up Days",
+   "default": "0",
+   "description": "A visit to the same doctor within these days of a paid consultation has no fee (0 = off)"
+  },
+  {
+   "fieldname": "auto_close_opd_visits",
+   "fieldtype": "Check",
+   "label": "Auto Close OPD Visits",
+   "default": "1",
+   "description": "Every night, OPD visits of earlier days still in Orders Pending are marked Completed"
+  },
+  {
    "collapsible": 1,
    "fieldname": "sb_country_packs",
    "fieldtype": "Section Break",
@@ -509,7 +534,7 @@
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-09 08:00:00.000000",
+ "modified": "2026-12-11 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "HMIS Setup",
  "name": "HMIS Settings",

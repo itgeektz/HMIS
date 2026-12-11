@@ -24,7 +24,7 @@ before_migrate = "hmis.setup.absorb.before_migrate"
 before_install = "hmis.setup.absorb.before_install"
 
 app_include_css = ["/assets/hmis/css/hmis.css"]
-app_include_js = ["healthcare.bundle.js", "/assets/hmis/js/hmis_ui.js", "/assets/hmis/js/hmis_ip.js"]
+app_include_js = ["healthcare.bundle.js", "/assets/hmis/js/hmis_ui.js", "/assets/hmis/js/hmis_ip.js", "/assets/hmis/js/hmis_opd.js"]
 
 # --------------------------------------------------------------------------- client scripts
 doctype_js = {
@@ -63,7 +63,7 @@ doc_events = {
 	"Patient": {
 		"validate": ["hmis.events.patient.validate", "hmis.dha.events.patient_validate"],
 	},
-	"Patient Visit": {"validate": "hmis.dha.events.patient_visit_validate"},
+	"Patient Visit": {"validate": "hmis.dha.events.patient_visit_validate", "on_update": "hmis.api.opd.visit_on_update"},
 	"Inpatient Record": {"on_update": "hmis.dha.events.inpatient_record_on_update"},
 	"Lab Test": {
 		"before_cancel": "hmis.dha.events.lab_test_before_cancel",
@@ -238,6 +238,7 @@ scheduler_events = {
 }
 
 scheduler_events["daily"].append("hmis.rules.hospital.cancel_stale_appointments")
+scheduler_events["daily"].append("hmis.api.opd.auto_close_visits")
 scheduler_events.setdefault("hourly", []).append("hmis.lab.collection.flag_overdue")
 for _k, _v in _tz.SCHEDULER_EVENTS.items():
 	if _k == "cron":

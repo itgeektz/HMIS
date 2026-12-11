@@ -30,6 +30,8 @@
   "preauth_number",
   "payer_invoice",
   "patient_invoice",
+  "consultation_fee_status",
+  "consultation_invoice",
   "sb_clinical",
   "vital_signs",
   "news2_score",
@@ -37,6 +39,8 @@
   "cb_4",
   "encounter",
   "notes",
+  "completed_on",
+  "completed_by",
   "sb_dha",
   "service_type",
   "cr_id",
@@ -228,6 +232,21 @@
    "read_only": 1
   },
   {
+   "fieldname": "consultation_fee_status",
+   "fieldtype": "Select",
+   "label": "Consultation Fee",
+   "options": "\nTo Collect\nBilled\nPaid\nOn Visit Bill\nFree Follow-up\nWaived",
+   "read_only": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "consultation_invoice",
+   "fieldtype": "Link",
+   "label": "Consultation Invoice",
+   "options": "Sales Invoice",
+   "read_only": 1
+  },
+  {
    "fieldname": "sb_clinical",
    "fieldtype": "Section Break",
    "label": "Clinical"
@@ -267,6 +286,19 @@
    "fieldname": "notes",
    "fieldtype": "Small Text",
    "label": "Notes"
+  },
+  {
+   "fieldname": "completed_on",
+   "fieldtype": "Datetime",
+   "label": "Completed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "completed_by",
+   "fieldtype": "Link",
+   "label": "Completed By",
+   "options": "User",
+   "read_only": 1
   },
   {
    "collapsible": 1,
@@ -391,7 +423,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-08 14:00:00.000000",
+ "modified": "2026-12-11 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "Patient Flow",
  "name": "Patient Visit",

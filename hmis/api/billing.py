@@ -50,7 +50,25 @@ def _bill_lines(visit):
 			)
 		)
 		rules[line.row_name] = line.kind
+	fee = _consultation_line(visit, ctx, price_list)
+	if fee:
+		bl.insert(0, fee)
+		rules[fee.reference] = "Consultation"
 	return bl, ctx, plan_doc, price_list, rules
+
+
+def _consultation_line(visit, ctx, price_list):
+	"""The doctor's fee goes on the visit bill unless it was collected at registration, waived or free."""
+	if visit.get("consultation_invoice") or visit.get("consultation_fee_status") not in ("On Visit Bill", "To Collect"):
+		return None
+	from hmis.api.opd import consultation_charge
+
+	item, rate = consultation_charge(visit)
+	if not item:
+		return None
+	covered = bool(ctx.plan)
+	return BillLine(item_code=item, qty=1, rate=rate or price_for(item, price_list), payer="Insurance" if covered else "Patient",
+		coverage_pct=100 if covered else 0, reference="consultation")
 
 
 @frappe.whitelist()
@@ -155,6 +173,9 @@ def make_split_invoices(visit):
 		if not customer:
 			frappe.throw(_("Link a Customer to patient {0} before billing").format(v.patient))
 		out["patient_invoice"] = _make_invoice(v, customer, "Patient", res.patient_lines, price_list, kinds)
+	if v.consultation_fee_status == "To Collect" and not v.consultation_invoice and any(x.reference == "consultation" for x in bl):
+		out["consultation_fee_status"] = "On Visit Bill"
 	v.db_set(out)
+	out.pop("consultation_fee_status", None)
 	return out
 

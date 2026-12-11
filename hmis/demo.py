@@ -91,6 +91,7 @@ WARDS = [  # name, unit type, beds, charge item, station
 	("ICU", "ICU", 2, "BED-ICU", "Station ICU"),
 ]
 ER_GROUP, ER_BAYS = "Emergency Department", 4
+OPD_POINT = "OPD Reception"
 
 
 # ============================================================================= entry points
@@ -102,7 +103,7 @@ def load(company=None, activity=1):
 	ctx = _context(company)
 	results = []
 	for title, fn in (("Settings", _settings), ("Departments", _departments), ("Items and prices", _items), ("Opening stock", _stock),
-		("Users and doctors", _people), ("Service units, wards, ER bays", _units), ("Laboratory", _lab), ("Patients", _patients)):
+		("Users and doctors", _people), ("Service units, wards, ER bays", _units), ("OPD set-up", _opd_setup), ("Laboratory", _lab), ("Patients", _patients)):
 		results.append(_run(title, fn, ctx))
 	if int(activity):
 		results.append(_run("Today's activity", _activity, ctx))
@@ -366,6 +367,44 @@ def _units(ctx):
 	return f"3 OPD rooms, {beds_total} beds in {len(WARDS)} wards with nursing stations and room charges, {ER_BAYS + 1} ER bays"
 
 
+def _opd_setup(ctx):
+	"""Service point and token queue, appointment types, doctor schedules, pharmacy stores, payment modes, OPD rules."""
+	pharm = _warehouse(ctx, "Main Pharmacy")
+	cs = {"company": ctx.company, "opd_cash_warehouse": pharm, "opd_insurance_warehouse": pharm, "ipd_warehouse": _warehouse(ctx, "Ward Stock")}
+	_upsert("HMIS Company Settings", ctx.company, cs)
+	_set_single("HMIS Settings", require_vitals_before_consultation=1, auto_create_dispense=1, opd_consultation_billing="At registration",
+		free_follow_up_days=7, auto_close_opd_visits=1, require_icd11_on_submit=0)
+	room1 = frappe.db.get_value("Healthcare Service Unit", {"healthcare_service_unit_name": "OPD Room 1", "company": ctx.company})
+	sp = _upsert("HMIS Service Point", OPD_POINT, {"service_point_name": OPD_POINT, "company": ctx.company, "medical_department": "General OPD",
+		"healthcare_service_unit": room1, "token_prefix": "OP", "enabled": 1, "avg_service_minutes": 12, "active_counters": 2})
+	for name, minutes in (("Consultation", 15), ("Follow-up", 10), ("Antenatal Visit", 20)):
+		_upsert("Appointment Type", name, {"appointment_type": name, "default_duration": minutes, "allow_booking_for": "Practitioner"})
+	rooms = frappe.get_all("Healthcare Service Unit", filters={"healthcare_service_unit_name": ("like", "OPD Room %"), "company": ctx.company}, pluck="name",
+		order_by="name")
+	days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+	for i, (first, last, dept, _fee, _g) in enumerate(DOCTORS):
+		sched = f"Dr {first} {last} - OPD"
+		if not frappe.db.exists("Practitioner Schedule", sched):
+			frappe.get_doc({"doctype": "Practitioner Schedule", "schedule_name": sched, "time_slots": [
+				{"day": d, "from_time": f"{h:02d}:{m:02d}:00", "to_time": f"{h + (m + 15) // 60:02d}:{(m + 15) % 60:02d}:00"}
+				for d in days for h in range(8, 17) for m in (0, 15, 30, 45) if not (d == "Saturday" and h >= 13)]}).insert(ignore_permissions=True)
+		prac = frappe.get_doc("Healthcare Practitioner", {"user_id": f"{first.lower()}.{last.lower()}@{DOMAIN}"})
+		if not any(r.schedule == sched for r in prac.get("practitioner_schedules") or []):
+			prac.append("practitioner_schedules", {"schedule": sched, "service_unit": rooms[i % len(rooms)] if rooms else None})
+			prac.flags.ignore_permissions = True
+			prac.save()
+	cash = frappe.db.get_value("Company", ctx.company, "default_cash_account")
+	for mop, kind in (("Cash", "Cash"), ("M-Pesa", "Phone"), ("Card", "Bank")):
+		if not frappe.db.exists("Mode of Payment", mop):
+			frappe.get_doc({"doctype": "Mode of Payment", "mode_of_payment": mop, "type": kind, "enabled": 1}).insert(ignore_permissions=True)
+		m = frappe.get_doc("Mode of Payment", mop)
+		if cash and not any(a.company == ctx.company for a in m.accounts):
+			m.append("accounts", {"company": ctx.company, "default_account": cash})
+			m.flags.ignore_permissions = True
+			m.save()
+	return f"service point {sp.name} (tokens OP-), 3 appointment types, schedules for {len(DOCTORS)} doctors (Mon-Sat), Cash / M-Pesa / Card, fee at registration, 7-day free follow-up"
+
+
 def _lab(ctx):
 	from hmis.lab.seed import seed
 
@@ -426,25 +465,109 @@ def _activity(ctx):
 
 
 def _opd(ctx, P):
-	gp, peds = _doctor("General OPD"), _doctor("Paediatrics")
-	rows = [(P[0], gp, "General OPD", "Registered"), (P[1], gp, "General OPD", "Awaiting Vitals"), (P[4], peds, "Paediatrics", "Registered"),
-		(P[5], gp, "General OPD", "Registered"), (P[11], gp, "General OPD", "Registered")]
-	visits = []
-	for pat, doc, dept, status in rows:
-		v = frappe.get_doc({"doctype": "Patient Visit", "patient": pat, "company": ctx.company, "visit_date": nowdate(), "practitioner": doc,
-			"medical_department": dept, "payer_type": "Cash", "status": status})
-		v.insert(ignore_permissions=True)
-		visits.append(v.name)
-	# vitals for one patient: the visit moves to Ready for Consultation
-	vs = frappe.get_doc({"doctype": "Vital Signs", "patient": P[3], "company": ctx.company, "signs_date": nowdate(), "signs_time": "08:40:00",
-		"temperature": "38.6", "pulse": "104", "respiratory_rate": "22", "bp_systolic": "128", "bp_diastolic": "84", "hmis_spo2": 96,
-		"height": 1.62, "weight": 70})
-	v = frappe.get_doc({"doctype": "Patient Visit", "patient": P[3], "company": ctx.company, "visit_date": nowdate(), "practitioner": gp,
-		"medical_department": "General OPD", "payer_type": "Cash", "status": "Awaiting Vitals"}).insert(ignore_permissions=True)
-	vs.hmis_visit = v.name
+	"""Walk-ins and appointments at every OPD step; one patient goes all the way to a closed visit."""
+	from hmis.api import opd
+	from hmis.api.visit import book_appointment_with_registration, check_in_appointment, start_encounter
+
+	gp, peds, obs = _doctor("General OPD"), _doctor("Paediatrics"), _doctor("Obstetrics and Gynaecology")
+
+	def busy(pat):
+		return frappe.db.exists("Patient Visit", {"patient": pat, "visit_date": nowdate(), "status": ("in", opd.OPEN)})
+
+	if any(busy(P[i]) for i in (0, 1, 5, 11, 3)):
+		return "OPD: demo patients already have open visits today"
+
+	def walk_in(pat, doc=gp, fee=1, mop="Cash"):
+		return opd.register_walk_in(ctx.company, practitioner=doc, patient=pat, service_point=OPD_POINT, collect_fee=fee, mode_of_payment=mop)["visit"]
+
+	def vitals(pat, visit, temp="36.8", pulse="78", rr="16", sbp="122", dbp="78", spo2=98):
+		vs = frappe.get_doc({"doctype": "Vital Signs", "patient": pat, "company": ctx.company, "signs_date": nowdate(), "signs_time": now_datetime().strftime("%H:%M:%S"),
+			"temperature": temp, "pulse": pulse, "respiratory_rate": rr, "bp_systolic": sbp, "bp_diastolic": dbp, "hmis_spo2": spo2, "height": 1.65, "weight": 68,
+			"hmis_visit": visit})
+		vs.insert(ignore_permissions=True)
+		vs.submit()
+
+	steps = []
+	walk_in(P[0])  # paid, awaiting vitals
+	steps.append("John Kamau awaiting vitals")
+	v = walk_in(P[1], mop="M-Pesa")
+	vitals(P[1], v)
+	steps.append("Mary Wanjiru ready for the doctor")
+	v = walk_in(P[5])
+	vitals(P[5], v, temp="37.4")
+	start_encounter(v)
+	steps.append("Agnes Atieno with the doctor")
+	walk_in(P[11], fee=0)  # fee still to collect
+	steps.append("Zawadi Mwakio registered, fee to collect")
+
+	# appointments: one booked for later today, one checked in, one tomorrow
+	t = now_datetime()
+	for i in (4, 8, 13):
+		if busy(P[i]):
+			frappe.db.set_value("Patient Visit", busy(P[i]), "status", "Cancelled")
+	book_appointment_with_registration(P[4], peds, nowdate(), f"{min(t.hour + 2, 16):02d}:00:00", ctx.company, appointment_type="Consultation")
+	a = book_appointment_with_registration(P[8], gp, nowdate(), f"{max(min(t.hour, 16), 8):02d}:30:00", ctx.company, appointment_type="Follow-up")
+	check_in_appointment(a["appointment"], OPD_POINT)
+	book_appointment_with_registration(P[13], obs, frappe.utils.add_days(nowdate(), 1), "10:00:00", ctx.company, appointment_type="Antenatal Visit")
+	steps.append("3 appointments (later today, checked in, tomorrow)")
+
+	steps.append(_opd_full_journey(ctx, P[3], gp))
+	return "OPD: " + "; ".join(steps)
+
+
+def _opd_full_journey(ctx, pat, doc):
+	"""Fatuma Said: walk-in → fee paid → vitals → consultation (malaria) → bill paid by M-Pesa → lab result released
+	→ drugs dispensed → visit closed."""
+	from hmis.api import opd
+	from hmis.api.visit import start_encounter
+	from hmis.lab import tests as LT
+	from hmis.lab.collection import collect, dispatch, generate
+	from hmis.lab.reception import receive
+	from hmis.tests.fixtures import drug_row
+
+	v = opd.register_walk_in(ctx.company, practitioner=doc, patient=pat, service_point=OPD_POINT, collect_fee=1, mode_of_payment="Cash")["visit"]
+	vs = frappe.get_doc({"doctype": "Vital Signs", "patient": pat, "company": ctx.company, "signs_date": nowdate(), "signs_time": now_datetime().strftime("%H:%M:%S"),
+		"temperature": "38.9", "pulse": "108", "respiratory_rate": "21", "bp_systolic": "112", "bp_diastolic": "70", "hmis_spo2": 96, "hmis_visit": v})
 	vs.insert(ignore_permissions=True)
 	vs.submit()
-	return f"{len(visits) + 1} OPD visits (one with vitals and NEWS2)"
+	enc = frappe.get_doc("Patient Encounter", start_encounter(v))
+	enc.append("hmis_icd11_diagnoses", {"icd11_code": "1F4Z", "diagnosis_title": "Malaria, unspecified"})
+	for code in ("MPS", "CBC"):
+		tmpl = frappe.db.get_value("Lab Test Template", {"lab_test_code": code})
+		if tmpl:
+			enc.append("lab_test_prescription", {"lab_test_code": tmpl})
+	for item, qty in (("AL20", 24), ("PCM500", 18)):
+		row = drug_row(item, qty=qty)
+		row["drug_name"] = frappe.db.get_value("Item", item, "item_name")
+		enc.append("drug_prescription", row)
+	enc.flags.hmis_skip_checks = True
+	enc.save(ignore_permissions=True)
+	enc.submit()
+	bills = opd.bill_visit(v)
+	opd.collect_payment(bills["patient_invoice"], "M-Pesa", reference_no="SJK4T7Q2LM")
+	reqs = frappe.get_all("HMIS Lab Request", filters={"bill": bills["patient_invoice"]}, pluck="name")
+	samples = generate(reqs, "OP Lab Counter")
+	collect(samples)
+	dispatch(reqs, 0)
+	for smp in samples:
+		receive(smp)
+	tests = [frappe.db.get_value("HMIS Lab Request", r, "lab_test") for r in reqs]
+	tests = [x for x in tests if x]
+	LT.load(tests, "")
+	results = {"MPS": "Seen: P. falciparum ++", "CBC": "11.2"}
+	for lt in tests:
+		doc_lt = frappe.get_doc("Lab Test", lt)
+		code = frappe.db.get_value("Lab Test Template", doc_lt.template, "lab_test_code")
+		for row in doc_lt.get("normal_test_items") or []:
+			row.result_value = results.get(code, "Normal")
+		doc_lt.save(ignore_permissions=True)
+	LT.verify(tests)
+	LT.release(tests)
+	d = frappe.db.get_value("HMIS Dispense", {"encounter": enc.name, "docstatus": 0})
+	if d:
+		frappe.get_doc("HMIS Dispense", d).submit()
+	opd.complete_visit(v, note="Malaria treated: AL for 3 days; review if fever persists")
+	return f"Fatuma Said walked through to a closed visit ({v}: bill paid by M-Pesa, {len(tests)} lab results released, drugs dispensed)"
 
 
 def _lab_today(ctx, P):
@@ -454,7 +577,7 @@ def _lab_today(ctx, P):
 	def t(code):
 		return frappe.db.get_value("Lab Test Template", {"lab_test_code": code}) or frappe.db.get_value("Lab Test Template", {"name": code})
 
-	orders = [(P[0], ["CBC", "MPS", "UREA", "CREAT"]), (P[3], ["CBC", "WIDAL", "VITD"]), (P[8], ["RBS", "HBA1C", "URINE"])]
+	orders = [(P[0], ["CBC", "MPS", "UREA", "CREAT"]), (P[19], ["CBC", "WIDAL", "VITD"]), (P[8], ["RBS", "HBA1C", "URINE"])]
 	reqs_all = []
 	for pat, codes in orders:
 		reqs = [_make(t(c), pat, ctx.company, order_doctype="Patient", order_name=pat) for c in codes if t(c)]
@@ -470,6 +593,9 @@ def _er(ctx, P):
 	doc = _doctor("Emergency Medicine")
 	bays = frappe.get_all("Healthcare Service Unit", filters={"parent_healthcare_service_unit": frappe.db.get_value("HMIS ER Settings", None, "bay_group")},
 		pluck="name", order_by="name")
+	from hmis.engine.er import OPEN as ER_OPEN
+
+	bays = [b for b in bays if not frappe.db.exists("HMIS ER Case", {"bay": b, "status": ("in", ER_OPEN)})]
 
 	def arrive(pat=None, level=None, complaint="", mode="Walk-in", minutes_ago=0, **kw):
 		reg = {"doctype": "HMIS Emergency Registration", "company": ctx.company, "arrival_mode": mode, "chief_complaint": f"{complaint} {TAG}",

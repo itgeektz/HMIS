@@ -3,6 +3,12 @@ frappe.ui.form.on("Patient Visit", {
 	refresh(frm) {
 		if (frm.is_new()) return;
 		frm.trigger("render_journey");
+		const step = __("OPD");
+		const v = Object.assign({}, frm.doc, { bill: null });
+		hmis_opd.actions(v).forEach(([k, label]) => {
+			frm.add_custom_button(label, () => hmis_opd.run(k, frm.doc, () => frm.reload_doc()), step);
+		});
+		frm.add_custom_button(__("OPD Desk"), () => frappe.set_route("opd-desk"), step);
 		const g = __("Kenya DHA");
 		frm.add_custom_button(__("Payer split preview"), () => frm.trigger("split_preview"), __("Billing"));
 		frm.add_custom_button(__("Create payer invoices"), () =>

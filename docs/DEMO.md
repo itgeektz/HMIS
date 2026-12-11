@@ -14,8 +14,9 @@ Set-up (matched by name and updated on every run, never duplicated):
 - Services (ER fee, observation, bed days, X-ray, dressing ...) and 11 drugs and consumables with selling prices; opening stock in *Main Pharmacy*.
 - 3 OPD rooms; General Ward A (6 beds), Maternity (4), ICU (2) with nursing stations, room charges and an IP advance rule; ER with 4 bays and a resuscitation bay.
 - 11 lab tests with specimen and container (one outsourced), OP and ward collection points, a reference lab; HMIS lab workflow on.
+- OPD: service point *OPD Reception* (tokens OP-), appointment types, Mon–Sat schedules for every doctor, Cash / M-Pesa / Card, fee at registration, 7-day free follow-up, pharmacy stores.
 - 20 patients.
 
-Today's activity (once a day; `force=1` adds more): OPD queue with one patient's vitals, lab orders for 3 patients with one set of samples collected, 6 ER cases (Red in a bay under treatment, Orange from TEWS, a child waiting past the triage target, an unknown medico-legal casualty, one in observation, one discharged to a draft invoice) and 3 admitted patients.
+Today's activity (once a day; `force=1` adds more): OPD Desk with a patient at each step (awaiting vitals, ready for the doctor, with the doctor, fee to collect, a booked and a checked-in appointment, one tomorrow) and Fatuma Said walked through the whole journey (fee, vitals, malaria consultation, bill paid by M-Pesa, lab results released, drugs dispensed, visit closed); lab orders for 3 patients with one set of samples collected, 6 ER cases (Red in a bay under treatment, Orange from TEWS, a child waiting past the triage target, an unknown medico-legal casualty, one in observation, one discharged to a draft invoice) and 3 admitted patients.
 
 Messages (SMS, e-mail) are set to dry-run on the demo site.

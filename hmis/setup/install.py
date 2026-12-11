@@ -16,6 +16,9 @@ def after_install():
 
 	setup_healthcare()  # Frappe Health masters, domain, custom fields on ERPNext doctypes
 	create_roles()
+	from hmis.setup.role_permissions import ensure as ensure_role_permissions
+
+	ensure_role_permissions()
 	install_custom_fields()
 	seed_settings()
 	seed_workforce_and_operations()
@@ -33,6 +36,9 @@ def after_install():
 
 def after_migrate():
 	create_roles()
+	from hmis.setup.role_permissions import ensure as ensure_role_permissions
+
+	ensure_role_permissions()
 	install_custom_fields()
 	seed_settings(only_missing=True)
 	seed_workforce_and_operations()
