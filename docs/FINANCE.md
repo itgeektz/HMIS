@@ -56,3 +56,7 @@ Both start in **Dry Run**: nothing leaves the server, M-Pesa confirmations are s
 
 - **M-Pesa (Daraja)**: consumer key and secret, shortcode, passkey, Paybill or Till; for refunds the B2C shortcode, initiator and security credential. Register the *Callback URL* shown in the settings (it carries a secret token). Switch *Environment* to Production and untick Dry Run.
 - **WhatsApp Cloud API**: phone number ID, access token, app secret; in the Meta app set the webhook to the *Webhook URL* shown, with the *Verify Token*, and subscribe to `messages`. Untick Dry Run. Approvers need their mobile number on their user.
+
+## Versions
+
+On ERPNext v14 a refund of an advance (deposit balance, overpayment) is booked as a Journal Entry, because v14 refuses a Payment Entry paying a customer without a credit note; refunds against a credit note stay Payment Entries. v15 and later use Payment Entries throughout. Journal Entry refunds do not appear in the cashier shift totals on v14.
