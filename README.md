@@ -73,3 +73,9 @@ hmis/tests/         Frappe integration tests
 ```
 
 License: GPL-3.0-only (see license.txt and NOTICE.md)
+
+## HMIS workspace
+
+The **HMIS** workspace (`/app/hmis`) is generated from the code on every install and `bench migrate` (`hmis/setup/workspace.py`): every HMIS doctype, page and report is found from the metadata and placed on a card by its module, so a new module or doctype appears after the next migrate without editing the workspace. Desks and boards (OPD Desk, ER Board, Bed Board, lab pages ...) are shortcuts; configuration doctypes go to "... Setup" cards, single settings to Settings, logs to Logs and Audit. Users see only what their roles allow. A test fails CI if anything is missing.
+
+To place a new module or move a doctype, edit `CARDS`, `MOVE` or `EXTRA` in that file. To keep hand edits, untick HMIS Settings > *Keep HMIS Workspace in Sync*; *Rebuild HMIS Workspace* on HMIS Settings rebuilds it on demand.

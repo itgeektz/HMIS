@@ -32,6 +32,7 @@ def after_install():
 	from hmis.setup.absorb import after_install as adopt_after_install
 
 	adopt_after_install()
+	_workspace()
 
 
 def after_migrate():
@@ -53,6 +54,7 @@ def after_migrate():
 	apply_switches()
 
 	tz_after_migrate()
+	_workspace()
 
 
 def before_uninstall():
@@ -194,3 +196,13 @@ def seed_workforce_and_operations():
 		).insert(ignore_permissions=True)
 	if compat.doctype_exists("Salary Component") and not frappe.db.get_single_value("HMIS Settings", "fee_salary_component"):
 		frappe.db.set_single_value("HMIS Settings", "fee_salary_component", "Clinician Fee Share")
+
+
+def _workspace():
+	"""Rebuild the HMIS workspace from the code (never fails an install or migrate)."""
+	from hmis.setup.workspace import sync
+
+	try:
+		sync()
+	except Exception:
+		frappe.log_error(frappe.get_traceback(), "HMIS workspace")

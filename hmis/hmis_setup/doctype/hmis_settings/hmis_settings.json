@@ -65,6 +65,7 @@
   "opd_consultation_billing",
   "free_follow_up_days",
   "auto_close_opd_visits",
+  "workspace_auto_sync",
   "sb_country_packs",
   "tanzania_pack",
   "regency_workflow",
@@ -463,6 +464,13 @@
    "label": "Auto Close OPD Visits",
    "default": "1",
    "description": "Every night, OPD visits of earlier days still in Orders Pending are marked Completed"
+  },
+  {
+   "fieldname": "workspace_auto_sync",
+   "fieldtype": "Check",
+   "label": "Keep HMIS Workspace in Sync",
+   "default": "1",
+   "description": "On every migrate the HMIS workspace is rebuilt from the code, so new modules, doctypes, pages and reports appear. Untick to keep your own edits to it."
   },
   {
    "collapsible": 1,
