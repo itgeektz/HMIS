@@ -187,7 +187,7 @@
    "label": "Till Number (Buy Goods)"
   },
   {
-   "default": "M-Pesa",
+   "description": "Empty = M-Pesa",
    "fieldname": "mpesa_mode_of_payment",
    "fieldtype": "Link",
    "label": "Mode of Payment",
@@ -318,7 +318,7 @@
    "label": "Cashiers Need an Open Shift"
   },
   {
-   "default": "Cash",
+   "description": "Empty = Cash",
    "fieldname": "cash_mode_of_payment",
    "fieldtype": "Link",
    "label": "Cash Mode of Payment",
