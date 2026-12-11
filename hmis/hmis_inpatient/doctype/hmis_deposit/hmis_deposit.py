@@ -31,7 +31,10 @@ class HMISDeposit(Document):
 		fn = C.receive if self.deposit_type == "Deposit" else C.pay_out
 		pe = fn(self.company, customer, self.amount, self.mode_of_payment, reference_no=self.reference_no, reference_date=self.reference_date,
 			remarks=_("{0} {1} for admission {2}").format(self.deposit_type, self.name, self.admission or "-"), links=links)
-		self.db_set("payment_entry", pe)
+		if pe.startswith("Journal Entry:"):  # ERPNext v14 refund
+			self.add_comment("Info", _("Booked as {0}").format(pe))
+		else:
+			self.db_set("payment_entry", pe)
 
 	def on_cancel(self):
 		from hmis.finance import common as C

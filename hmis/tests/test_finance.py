@@ -127,7 +127,10 @@ class TestFinance(Base):
 		r = BL.raise_refund(adm.name, payout_method="Cheque", cheque_no="000451", cheque_date=nowdate())
 		ref = frappe.get_doc("HMIS Refund", r["refund"])
 		self.assertEqual((ref.status, ref.amount, ref.mode_of_payment), ("Paid", 22000, "Cheque"))
-		self.assertEqual(frappe.db.get_value("Payment Entry", ref.payment_entry, ["payment_type", "reference_no", "paid_amount"]), ("Pay", "000451", 22000))
+		if ref.payment_entry:
+			self.assertEqual(frappe.db.get_value("Payment Entry", ref.payment_entry, ["payment_type", "reference_no", "paid_amount"]), ("Pay", "000451", 22000))
+		else:  # ERPNext v14 books the refund as a Journal Entry
+			self.assertEqual(frappe.db.get_value("Journal Entry", ref.journal_entry, ["cheque_no", "total_debit"]), ("000451", 22000))
 		self.assertFalse(BL.refund_pending(adm.name))
 		D.scan_gate_pass(D.issue_gate_pass(adm.name, 1))
 

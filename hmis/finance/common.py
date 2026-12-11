@@ -170,8 +170,33 @@ def receive(company, customer, amount, mode_of_payment, **kw):
 
 
 def pay_out(company, customer, amount, mode_of_payment, **kw):
-	"""Money out to the patient (refund of an advance or credit)."""
-	return _pe("Pay", company, customer, amount, mode_of_payment, **kw)
+	"""Money out to the patient (refund of an advance or credit). ERPNext v14 refuses a Payment Entry paying a customer
+	without a credit note, so there the refund is a Journal Entry instead (returned as 'Journal Entry:<name>')."""
+	try:
+		return _pe("Pay", company, customer, amount, mode_of_payment, **kw)
+	except Exception as e:
+		if type(e).__name__ != "InvalidPaymentEntry":
+			raise
+		frappe.clear_messages()
+		return "Journal Entry:" + as_system(_je_refund, company, customer, amount, mode_of_payment, **kw)
+
+
+def _je_refund(company, customer, amount, mode_of_payment, reference_no=None, reference_date=None, remarks=None, links=None):
+	from erpnext.accounts.party import get_party_account
+
+	je = frappe.new_doc("Journal Entry")
+	je.update({"voucher_type": "Bank Entry" if frappe.db.get_value("Mode of Payment", mode_of_payment, "type") == "Bank" else "Cash Entry",
+		"company": company, "posting_date": nowdate(), "cheque_no": reference_no or frappe.generate_hash(length=10).upper(),
+		"cheque_date": reference_date or nowdate(), "user_remark": remarks, "mode_of_payment": mode_of_payment})
+	je.append("accounts", {"account": get_party_account("Customer", customer, company), "party_type": "Customer", "party": customer,
+		"debit_in_account_currency": flt(amount), "is_advance": "Yes"})
+	je.append("accounts", {"account": mode_account(mode_of_payment, company), "credit_in_account_currency": flt(amount)})
+	for k, v in (links or {}).items():
+		if v and je.meta.has_field(k):
+			je.set(k, v)
+	je.insert(ignore_permissions=True)
+	je.submit()
+	return je.name
 
 
 def pay_invoice(*a, **kw):
@@ -241,7 +266,11 @@ def admission_credit(admission):
 	"""Advance left for one admission after its final invoice drew on it: unallocated receipts less refunds paid."""
 	r = frappe.db.sql("""select coalesce(sum(case when payment_type='Receive' then unallocated_amount else -unallocated_amount end), 0)
 		from `tabPayment Entry` where docstatus=1 and party_type='Customer' and hmis_admission=%s""", admission)
-	return round(max(0, flt(r[0][0]) if r else 0), 2)
+	je = 0
+	if frappe.get_meta("Journal Entry").has_field("hmis_admission"):  # v14 refunds
+		je = frappe.db.sql("""select coalesce(sum(a.debit_in_account_currency), 0) from `tabJournal Entry Account` a join `tabJournal Entry` j on j.name=a.parent
+			where j.docstatus=1 and j.hmis_admission=%s and a.party_type='Customer'""", admission)[0][0]
+	return round(max(0, (flt(r[0][0]) if r else 0) - flt(je)), 2)
 
 
 def cancel_pe(name):
@@ -249,6 +278,12 @@ def cancel_pe(name):
 
 
 def _cancel_pe(name):
+	if name and name.startswith("Journal Entry:"):
+		je = frappe.get_doc("Journal Entry", name.split(":", 1)[1])
+		if je.docstatus == 1:
+			je.flags.ignore_permissions = True
+			je.cancel()
+		return
 	if name and frappe.db.get_value("Payment Entry", name, "docstatus") == 1:
 		pe = frappe.get_doc("Payment Entry", name)
 		pe.flags.ignore_permissions = True

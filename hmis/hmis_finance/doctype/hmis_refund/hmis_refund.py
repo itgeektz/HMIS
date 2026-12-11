@@ -101,7 +101,10 @@ class HMISRefund(Document):
 		else:
 			pe = C.pay_out(self.company, C.customer_for(self.patient), self.amount, self.mode_of_payment, reference_no=reference_no, reference_date=ref_date,
 				remarks=remarks, links=links)
-		self.db_set({"payment_entry": pe, "status": "Paid", "paid_on": now_datetime()})
+		if pe.startswith("Journal Entry:"):  # ERPNext v14
+			self.db_set({"journal_entry": pe.split(":", 1)[1], "status": "Paid", "paid_on": now_datetime()})
+		else:
+			self.db_set({"payment_entry": pe, "status": "Paid", "paid_on": now_datetime()})
 		if self.admission:
 			from hmis.ip.billing import refresh_totals
 
@@ -114,6 +117,8 @@ class HMISRefund(Document):
 		if self.status == "Processing":
 			frappe.throw(_("An M-Pesa payout is in progress; wait for its result"))
 		C.cancel_pe(self.payment_entry)
+		if self.get("journal_entry"):
+			C.cancel_pe("Journal Entry:" + self.journal_entry)
 		self.db_set("status", "Cancelled")
 		if self.approval and frappe.db.get_value("HMIS Approval Request", self.approval, "status") == "Pending":
 			frappe.db.set_value("HMIS Approval Request", self.approval, "status", "Cancelled")

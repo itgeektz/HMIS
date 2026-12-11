@@ -97,6 +97,10 @@ def get_custom_fields():
 			_f("hmis_preauth_number", "Data", "Pre-auth No.", "hmis_payer_plan"),
 			_f("hmis_admission", "Link", "Admission", "hmis_preauth_number", options="HMIS Admission", read_only=1),
 		],
+		"Journal Entry": [
+			_f("hmis_admission", "Link", "Admission (HMIS)", "user_remark", options="HMIS Admission", read_only=1),
+			_f("hmis_refund", "Link", "Refund (HMIS)", "hmis_admission", options="HMIS Refund", read_only=1),
+		],
 		"Payment Entry": [
 			_f("hmis_sb", "Section Break", "HMIS", "remarks", collapsible=1),
 			_f("hmis_patient", "Link", "Patient (HMIS)", "hmis_sb", options="Patient", read_only=1),
